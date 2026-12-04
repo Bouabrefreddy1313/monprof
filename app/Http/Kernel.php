@@ -70,6 +70,9 @@ class Kernel extends HttpKernel
         'espace.entreprise' => \App\Http\Middleware\Entreprises\EspaceEntreprise::class,
         'entreprises.visite' => \App\Http\Middleware\Entreprises\EnregistrerVisite::class,
         'entreprises.admin' => \App\Http\Middleware\Entreprises\AdminMiddleware::class,
+
+        // Dashboard unique /admin
+        'admin.acces' => \App\Http\Middleware\AccesAdmin::class,
     ];
     
     protected $routeMiddleware = [

@@ -2554,6 +2554,10 @@
             <p class="section-subtitle">Des activités en petits groupes de 3 à 8 enfants, adaptées à chaque âge, pour apprendre l'anglais naturellement, en jouant, en échangeant et en vivant des expériences en anglais.</p>
         </div>
 
+        {{-- Tarifs gérés dans le dashboard (Soutien scolaire / Petits Bilingues). Ancien affichage conservé en secours. --}}
+        @if (\App\Support\Tarifs::disponible('petit'))
+            @include('partials.tarifs.bilingues', ['page' => 'petit'])
+        @else
         <!-- Tabs -->
         <div class="age-tabs-container animate-scroll">
             <ul class="age-tabs">
@@ -3189,6 +3193,7 @@
                 </div>
             </div>
         </section>
+        @endif
     </div>
 </section>
 

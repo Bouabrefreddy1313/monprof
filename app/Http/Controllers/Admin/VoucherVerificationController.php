@@ -10,6 +10,10 @@ use Illuminate\Http\Request;
 
 class VoucherVerificationController extends Controller
 {
+    /** Vue et route de retour : redéfinies par le nouveau dashboard (Admin\BonVerificationController). */
+    protected string $vue = 'admin.vouchers.verify';
+    protected string $routeRetour = 'particuliers.admin.bons.verifier';
+
     /**
      * Affiche la page de vérification et liaison des bons cadeaux.
      */
@@ -36,7 +40,7 @@ class VoucherVerificationController extends Controller
                 ->first();
         }
 
-        return view('admin.vouchers.verify', compact('formations', 'availableVouchers', 'recentVerified', 'searchedOrder', 'searchedCode'));
+        return view($this->vue, compact('formations', 'availableVouchers', 'recentVerified', 'searchedOrder', 'searchedCode'));
     }
 
     /**
@@ -85,7 +89,7 @@ class VoucherVerificationController extends Controller
             ->latest()
             ->get();
 
-        return view('admin.vouchers.verify', [
+        return view($this->vue, [
             'formations' => $formations,
             'availableVouchers' => $availableVouchers,
             'recentVerified' => $recentVerified,
@@ -163,7 +167,7 @@ class VoucherVerificationController extends Controller
         }
 
         return redirect()
-            ->route('particuliers.admin.bons.verifier', ['code' => $order->code])
+            ->route($this->routeRetour, ['code' => $order->code])
             ->with('success', "✅ Le bon {$order->code} a été validé et lié avec succès à la formation « {$formation->titre} » !");
     }
 }

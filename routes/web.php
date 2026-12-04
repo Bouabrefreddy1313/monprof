@@ -35,6 +35,14 @@ Route::prefix('entreprises')
     ->middleware(['espace.entreprise', 'entreprises.visite'])
     ->group(base_path('routes/entreprises.php'));
 
+// ===== DASHBOARD ADMIN UNIQUE =====
+Route::prefix('admin')
+    ->name('admin.')
+    ->group(base_path('routes/admin.php'));
+
+// Anciennes pages admin -> /admin (301) et protection des anciennes actions d'écriture
+require base_path('routes/admin-redirections.php');
+
 // Dans un groupe name('xxx.'), Laravel nomme "xxx." les routes qui n'ont pas de nom :
 // ce nom partagé ferait échouer `php artisan route:cache`. On le retire.
 foreach (Route::getRoutes()->getRoutes() as $route) {

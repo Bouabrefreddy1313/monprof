@@ -2122,6 +2122,10 @@ body {
             <p class="section-subtitle">Choisissez le type d'accompagnement adapté aux besoins de votre enfant et inscrivez-vous en un clic.</p>
         </div>
 
+        {{-- Tarifs gérés dans le dashboard (Soutien scolaire / Petits Bilingues). Ancien affichage conservé en secours. --}}
+        @if (\App\Support\Tarifs::disponible('accompagnement'))
+            @include('partials.tarifs.cartes', ['page' => 'accompagnement'])
+        @else
         <div class="row g-4 justify-content-center">
             <!-- DIFFICULTÉS SCOLAIRES -->
             <div class="col-lg-4 col-md-6 animate-scroll animate-delay-1">
@@ -2223,6 +2227,7 @@ body {
                 </div>
             </div>
         </div>
+        @endif
 
         <!-- CONDITIONS GÉNÉRALES -->
         <div class="row justify-content-center mt-5">

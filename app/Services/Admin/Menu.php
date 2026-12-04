@@ -1,0 +1,161 @@
+<?php
+
+namespace App\Services\Admin;
+
+use App\Services\Admin\Ressources\Registre;
+
+/**
+ * Sidebar et onglets des rubriques du dashboard /admin.
+ *
+ * Une rubrique = un élément de la sidebar. Elle a soit une page propre (route), soit des onglets :
+ *   ['ressource', cle]                       : table gérée par le moteur générique (Registre)
+ *   ['route', libellé, nom de route, params]  : page dédiée
+ *   ['commandes', libellé, catégorie]         : raccourci vers Commandes › Particuliers filtrées
+ */
+final class Menu
+{
+    /** cle => [libellé, icône, rôle minimum (null = toute l'équipe), route propre | onglets] */
+    public static function rubriques(): array
+    {
+        return [
+            'commandes' => ['Commandes', 'panier', null, 'admin.commandes.index'],
+            'formations' => ['Formations professionnelles', 'chapeau', null, [ // commerciaux : onglet Formateurs seulement
+                ['ressource', 'pro-domaines'], ['ressource', 'pro-formations'], ['ressource', 'pro-sous-formations'],
+                ['ressource', 'pro-cours'], ['ressource', 'pro-catalogues'], ['ressource', 'pro-formateurs'],
+                ['ressource', 'formations'], ['ressource', 'sous-formations'], ['ressource', 'cours'],
+            ]],
+            'bons' => ['Bons de formation', 'ticket', null, 'admin.bons.index'],
+            'devis' => ['Demandes de devis', 'document', null, 'admin.devis.index'],
+            'soutien' => ['Soutien scolaire', 'livre', 'admin', [
+                ['route', 'Tarifs et programmes', 'admin.tarifs.index', ['rubrique' => 'soutien']],
+                ['commandes', 'Inscriptions et commandes', 'soutien'],
+                ['ressource', 'demandes-soutien'],
+            ]],
+            'bilingues' => ['Les Petits Bilingues', 'bulle', 'admin', [
+                ['route', 'Ateliers et tarifs', 'admin.tarifs.index', ['rubrique' => 'bilingues']],
+                ['ressource', 'bilingues-groupes'],
+                ['commandes', 'Inscriptions', 'bilingues'],
+            ]],
+            'autres' => ['Autres services', 'grille', 'admin', [
+                ['ressource', 'videos'], ['ressource', 'matieres'], ['ressource', 'lecons'],
+                ['commandes', 'Activités et ateliers', 'activites'],
+                ['commandes', 'Formations et réservations', 'formations'],
+                ['commandes', 'Achats de vidéos', 'videos'],
+            ]],
+            'clients' => ['Clients et utilisateurs', 'personnes', 'admin', [
+                ['ressource', 'clients-particuliers'], ['ressource', 'clients-entreprises'],
+            ]],
+            'avis' => ['Avis', 'etoile', 'admin', [['ressource', 'avis'], ['ressource', 'liens-evaluation']]],
+            'telechargements' => ['Téléchargements', 'telechargement', 'admin', [
+                ['ressource', 'telechargements'], ['ressource', 'telechargements-pdf'],
+            ]],
+            'statistiques' => ['Statistiques / Visites', 'graphique', 'admin', 'admin.statistiques'],
+            'prospection' => ['Prospection', 'cible', 'admin', [
+                ['route', 'Leads du diagnostic', 'admin.leads.index', []],
+                ['ressource', 'rappels'],
+                ['ressource', 'newsletter'],
+                ['route', 'Envoyer une campagne', 'admin.newsletter.campagne', []],
+                ['ressource', 'notifications'],
+            ]],
+            'parametres' => ['Paramètres', 'reglages', 'admin', [
+                ['ressource', 'paiement'],
+                ['ressource', 'admins'], ['ressource', 'super-admins'], ['ressource', 'commerciaux'],
+                ['route', 'Diagnostic', 'admin.parametres.diagnostic', []],
+                ['route', 'Liens utiles', 'admin.parametres.liens', []],
+            ]],
+        ];
+    }
+
+    /** Rubriques visibles par ce membre de l'équipe (sidebar). */
+    public static function pour(Equipe $equipe): array
+    {
+        $courante = self::rubriqueCourante();
+        $items = [];
+        foreach (self::rubriques() as $cle => [$libelle, $icone, $role, $cible]) {
+            if ($role === 'admin' && ! $equipe->estAdmin()) {
+                continue;
+            }
+            $onglets = is_array($cible) ? self::onglets($cle, $equipe) : [];
+            $url = is_array($cible) ? ($onglets[0]['url'] ?? null) : route($cible);
+            if (! $url) {
+                continue;
+            }
+            $actif = $courante === $cle;
+            $items[] = compact('cle', 'libelle', 'icone', 'url', 'actif');
+        }
+
+        return $items;
+    }
+
+    /** Onglets d'une rubrique visibles par ce membre de l'équipe. */
+    public static function onglets(string $rubrique, Equipe $equipe): array
+    {
+        $cible = self::rubriques()[$rubrique][3] ?? null;
+        if (! is_array($cible)) {
+            return [];
+        }
+
+        $req = request();
+        $onglets = [];
+        foreach ($cible as $o) {
+            switch ($o[0]) {
+                case 'ressource':
+                    $r = Registre::trouver($o[1]);
+                    if (($r->role() === 'superadmin' && ! $equipe->estSuperAdmin()) || ! $r->existe()
+                        || (! $equipe->estAdmin() && ! ($r->commercial ?? false))) {
+                        continue 2;
+                    }
+                    $onglets[] = [
+                        'libelle' => $r->titre(), 'groupe' => $r->groupe,
+                        'url' => route('admin.ressources.index', $r->cle()),
+                        'actif' => $req->routeIs('admin.ressources.*') && $req->route('ressource') === $r->cle(),
+                    ];
+                    break;
+                case 'route':
+                    $onglets[] = [
+                        'libelle' => $o[1], 'groupe' => null, 'url' => route($o[2], $o[3]),
+                        'actif' => $req->routeIs(str_replace('.index', '.*', $o[2]))
+                            && collect($o[3])->every(fn ($v, $k) => $req->route($k) === $v || $req->query($k) === $v),
+                    ];
+                    break;
+                case 'commandes':
+                    $onglets[] = [
+                        'libelle' => $o[1], 'groupe' => null, 'raccourci' => true,
+                        'url' => route('admin.commandes.index', ['section' => 'particuliers', 'categorie' => $o[2]]),
+                        'actif' => false,
+                    ];
+                    break;
+            }
+        }
+
+        return $onglets;
+    }
+
+    /** Rubrique de la page affichée (pour la sidebar et les onglets). */
+    public static function rubriqueCourante(): ?string
+    {
+        $req = request();
+
+        return match (true) {
+            $req->routeIs('admin.commandes.*') => 'commandes',
+            $req->routeIs('admin.bons.*') => 'bons',
+            $req->routeIs('admin.devis.*') => 'devis',
+            $req->routeIs('admin.ressources.*') => rescue(fn () => Registre::trouver((string) $req->route('ressource'))->rubrique, null, false),
+            $req->routeIs('admin.tarifs.*') => $req->route('rubrique') ?? $req->query('rubrique'),
+            $req->routeIs('admin.statistiques') => 'statistiques',
+            $req->routeIs('admin.leads.*', 'admin.newsletter.*', 'admin.notifications.*') => 'prospection',
+            $req->routeIs('admin.parametres.*') => 'parametres',
+            default => null,
+        };
+    }
+
+    /** Liens utiles (anciennement dans le dashboard admin particuliers). */
+    public static function liensUtiles(): array
+    {
+        return [
+            ['AppSheet – Bibliothèque Formation', 'https://www.appsheet.com/start/933fa91a-f650-4656-baed-96af45dcc013?platform=desktop#appName=BIBLIFORMATIONPROFESSIONNELLEMPCM-201748984&vss=H4sIAAAAAAAAA6XOsQ7CIBgE4He5mSdgM9qhMa1DjYs4YPmbEFtoClUbwrtL1cZZHTny3X8BV023ysv6An4Mn9eWJnAEgf3UkwAXWFvjB9sKMIFSdq9wsytWeZlVAhHxxBbvyYGH7zj_7zqDVmS8bjQNc9csU8fbpe9ZpWAxiAzd6OW5pefgZGJMWWPr0ZE6pCk_THC5ye69NKqwKlU2snUUHze2GRllAQAA&view=DOMAINES'],
+            ['AppSheet – VentePILOT', 'https://www.appsheet.com/start/510585af-da97-43cb-bbce-5c6727751961?platform=desktop#appName=VENTEETSTATCLIENTSENT-201748984&vss=H4sIAAAAAAAAA63PvwrCMBAG8FcpN-cJspYiIrooLsYhNlcIpknppdUS8u5e_YObix3z5fjddwlGi7d91PUV5Cl9XxucQEJScJg6VCAVlMHHPjgFQsFOt69whRRt8EVROos-UlHxEHa9JSQFGfJZfMyIBDL9T8rlWwqwhnPbWOxnf9bYfVv8PUsc_HIgC2iHqC8On8eykzNnTagHQnPkygtVpbWv7p32ZhsMr2m0I8wPR7EHx8kBAAA=&view=Gestion%20%20Clients%20Entreprises'],
+            ['Tableau de bord des commandes (Lovable)', 'https://tableau-debord-commande.lovable.app'],
+        ];
+    }
+}

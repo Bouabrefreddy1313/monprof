@@ -23,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
             return new ContentIndexerService();
         });
 
+        // Dashboard admin : une seule lecture des tables de commandes par requête
+        $this->app->scoped(\App\Services\Admin\Commandes\CommandeService::class);
+
         // Register EnhancedChatbotService as singleton
         $this->app->singleton(EnhancedChatbotService::class, function ($app) {
             return new EnhancedChatbotService($app->make(ContentIndexerService::class));
@@ -40,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
         // (isolés des composants du site particuliers, qui portent les mêmes noms)
         Blade::componentNamespace('App\\View\\Components\\Entreprises', 'entreprises');
         Blade::anonymousComponentPath(resource_path('views/entreprises/components'), 'entreprises');
+
+        // Composants du dashboard /admin : <x-admin::icone>, <x-admin::statut>...
+        Blade::anonymousComponentPath(resource_path('views/admin/components'), 'admin');
 
         // Les routes d'authentification sont préfixées par espace : "password.reset" et
         // "verification.verify" n'existent plus sans préfixe.

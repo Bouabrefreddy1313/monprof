@@ -2243,6 +2243,10 @@ body {
             <p class="section-subtitle">Des tarifs adaptés à chaque programme scolaire. Choisissez votre formule et inscrivez-vous en un clic.</p>
         </div>
 
+        {{-- Tarifs gérés dans le dashboard (Soutien scolaire / Petits Bilingues). Ancien affichage conservé en secours. --}}
+        @if (\App\Support\Tarifs::disponible('primaire'))
+            @include('partials.tarifs.cartes', ['page' => 'primaire'])
+        @else
         <div class="row g-4 justify-content-center">
             <!-- PROGRAMME IVOIRIEN -->
             <div class="col-lg-4 col-md-6 animate-scroll animate-delay-1">
@@ -2408,6 +2412,7 @@ body {
                 </div>
             </div>
         </div>
+        @endif
 
         <!-- CONDITIONS GÉNÉRALES -->
         <div class="row justify-content-center mt-5">

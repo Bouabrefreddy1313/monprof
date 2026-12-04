@@ -13,6 +13,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DiagnosticLeadController extends Controller
 {
+    /** Vue de la liste : redéfinie par le nouveau dashboard (Admin\LeadController). */
+    protected string $vueIndex = 'admin.leads.index';
+
     /**
      * Liste paginée des leads avec filtres avancés.
      */
@@ -70,7 +73,7 @@ class DiagnosticLeadController extends Controller
         $leads = $query->paginate(20)->withQueryString();
         $admins = Admin::all();
 
-        return view('admin.leads.index', compact('leads', 'counts', 'admins'));
+        return view($this->vueIndex, compact('leads', 'counts', 'admins'));
     }
 
     /**

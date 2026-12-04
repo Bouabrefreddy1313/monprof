@@ -249,8 +249,12 @@ class ReservationController extends Controller
     ]);
 
     // Convertir le prix
-    $prixRaw = $request->input('prix_formule', '0');
-    $prixNumerique = (float) preg_replace('/[^0-9]/', '', $prixRaw);
+    // Les pages envoient « 40000 FCFA (4 séances) » : on ne garde que le PREMIER nombre.
+    // (Avant, tous les chiffres étaient gardés : « 40000 FCFA (4 séances) » donnait 400004.)
+    $prixRaw = (string) $request->input('prix_formule', '0');
+    $prixNumerique = preg_match('/\d[\d\s.\x{00A0}\x{202F}]*/u', $prixRaw, $m)
+        ? (float) preg_replace('/\D/', '', $m[0])
+        : 0;
     $validated['prix_formule'] = $prixNumerique > 0 ? $prixNumerique : 0;
 
     // Frais de réservation

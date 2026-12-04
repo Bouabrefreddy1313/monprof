@@ -2114,6 +2114,10 @@ body {
             <p class="section-subtitle">Choisissez la formule adaptée aux besoins de votre enfant et inscrivez-vous en un clic.</p>
         </div>
 
+        {{-- Tarifs gérés dans le dashboard (Soutien scolaire / Petits Bilingues). Ancien affichage conservé en secours. --}}
+        @if (\App\Support\Tarifs::disponible('methode'))
+            @include('partials.tarifs.cartes', ['page' => 'methode'])
+        @else
         <div class="row g-4 justify-content-center">
             <!-- FORMULE INDIVIDUELLE -->
             <div class="col-lg-4 col-md-6 animate-scroll animate-delay-1">
@@ -2213,6 +2217,7 @@ body {
                 </div>
             </div>
         </div>
+        @endif
 
         <!-- CONDITIONS GÉNÉRALES -->
         <div class="row justify-content-center mt-5">

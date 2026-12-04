@@ -1,0 +1,85 @@
+/* Dashboard /admin — Tailwind CSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    /* Cartes */
+    .adm-carte {
+        @apply rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70;
+    }
+
+    /* Boutons */
+    .adm-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition
+               focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+    .adm-btn-primaire {
+        @apply adm-btn bg-marque-orange text-white shadow-sm hover:bg-marque-orange-fonce focus-visible:ring-marque-orange;
+    }
+    .adm-btn-bleu {
+        @apply adm-btn bg-marque-bleu-vif text-white shadow-sm hover:bg-blue-700 focus-visible:ring-marque-bleu-vif;
+    }
+    .adm-btn-secondaire {
+        @apply adm-btn bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50 focus-visible:ring-slate-400;
+    }
+    .adm-btn-danger {
+        @apply adm-btn bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500;
+    }
+    .adm-btn-sm {
+        @apply px-3 py-1.5 text-xs;
+    }
+
+    /* Champs de formulaire */
+    .adm-label {
+        @apply mb-1.5 block text-sm font-bold text-slate-700;
+    }
+    .adm-champ {
+        @apply block w-full rounded-xl border-slate-300 bg-white text-sm text-slate-800 shadow-sm
+               focus:border-marque-orange focus:ring-marque-orange;
+    }
+
+    /* Tableaux */
+    .adm-table {
+        @apply min-w-full divide-y divide-slate-200 text-sm;
+    }
+    .adm-table thead th {
+        @apply whitespace-nowrap bg-slate-50 px-4 py-3 text-left text-xs font-extrabold uppercase tracking-wide text-slate-500;
+    }
+    .adm-table tbody td {
+        @apply px-4 py-3 align-top text-slate-700;
+    }
+    .adm-table tbody tr {
+        @apply transition hover:bg-orange-50/40;
+    }
+
+    /* Badges */
+    .adm-badge {
+        @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset;
+    }
+
+    /* Onglets */
+    .adm-onglet {
+        @apply inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-bold transition;
+    }
+    .adm-onglet-actif {
+        @apply border-marque-orange text-marque-bleu;
+    }
+    .adm-onglet-inactif {
+        @apply border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+@media print {
+    .adm-pas-imprimer {
+        display: none !important;
+    }
+    .adm-zone-impression {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+}

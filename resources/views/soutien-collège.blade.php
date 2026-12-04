@@ -2122,6 +2122,10 @@ body {
             <p class="section-subtitle">Cours à domicile, en ligne ou au centre — Durée d'une séance : 2 heures. Choisissez votre programme et inscrivez-vous.</p>
         </div>
 
+        {{-- Tarifs gérés dans le dashboard (Soutien scolaire / Petits Bilingues). Ancien affichage conservé en secours. --}}
+        @if (\App\Support\Tarifs::disponible('soutien-collège'))
+            @include('partials.tarifs.cartes', ['page' => 'soutien-collège'])
+        @else
         <div class="row g-4 justify-content-center">
             <!-- PROGRAMME IVOIRIEN -->
             <div class="col-lg-4 col-md-6 animate-scroll animate-delay-1">
@@ -2288,6 +2292,7 @@ body {
                 </div>
             </div>
         </div>
+        @endif
 
         <!-- CONDITIONS GÉNÉRALES -->
         <div class="row justify-content-center mt-5">

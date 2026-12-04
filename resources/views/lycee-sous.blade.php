@@ -1502,6 +1502,10 @@ body {
             <p class="section-subtitle">Cours à domicile, en ligne ou au centre — Durée d'une séance : 2 heures. Choisissez votre programme et inscrivez-vous.</p>
         </div>
 
+        {{-- Tarifs gérés dans le dashboard (Soutien scolaire / Petits Bilingues). Ancien affichage conservé en secours. --}}
+        @if (\App\Support\Tarifs::disponible('lycee-sous'))
+            @include('partials.tarifs.cartes', ['page' => 'lycee-sous'])
+        @else
         <div class="row g-4 justify-content-center">
             @foreach ($programmes as $p)
                 <div class="col-lg-4 col-md-6 animate-scroll">
@@ -1546,6 +1550,7 @@ body {
                 </div>
             @endforeach
         </div>
+        @endif
 
         <!-- Conditions générales -->
         <div class="row justify-content-center mt-5">

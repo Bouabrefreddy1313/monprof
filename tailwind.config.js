@@ -13,6 +13,19 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                admin: ['Nunito', ...defaultTheme.fontFamily.sans],
+            },
+            // Couleurs du site (dashboard /admin)
+            colors: {
+                marque: {
+                    orange: '#FF6B35',
+                    'orange-fonce': '#E85A2B',
+                    'orange-clair': '#FFF3EE',
+                    bleu: '#0A1628',
+                    'bleu-moyen': '#1E3A5F',
+                    'bleu-vif': '#2563EB',
+                    'bleu-clair': '#EFF6FF',
+                },
             },
         },
     },

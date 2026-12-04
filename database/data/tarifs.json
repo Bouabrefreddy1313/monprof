@@ -1,0 +1,1780 @@
+{
+  "pages": {
+    "primaire": {
+      "rubrique": "soutien",
+      "libelle": "Soutien scolaire – Primaire"
+    },
+    "soutien-collège": {
+      "rubrique": "soutien",
+      "libelle": "Soutien scolaire – Collège"
+    },
+    "accompagnement": {
+      "rubrique": "soutien",
+      "libelle": "Accompagnement DYS – Primaire"
+    },
+    "methode": {
+      "rubrique": "soutien",
+      "libelle": "Méthodologie – Primaire"
+    },
+    "lycee-sous": {
+      "rubrique": "soutien",
+      "libelle": "Soutien scolaire – Lycée"
+    },
+    "petit": {
+      "rubrique": "bilingues",
+      "libelle": "Les Petits Bilingues"
+    }
+  },
+  "groupes": [
+    {
+      "ancre": "groupe-1",
+      "nom": "Groupe 1",
+      "tranche_age": "4 à 6 ans",
+      "sous_titre": "Little English Explorers",
+      "emoji": "🐣",
+      "icone": "fa-child",
+      "ordre": 1,
+      "page": "petit"
+    },
+    {
+      "ancre": "groupe-2",
+      "nom": "Groupe 2",
+      "tranche_age": "7 à 10 ans",
+      "sous_titre": "English Adventurers",
+      "emoji": "⭐",
+      "icone": "fa-star",
+      "ordre": 2,
+      "page": "petit"
+    },
+    {
+      "ancre": "groupe-3",
+      "nom": "Groupe 3",
+      "tranche_age": "11 à 16 ans",
+      "sous_titre": "English Challenge",
+      "emoji": "🎓",
+      "icone": "fa-user-graduate",
+      "ordre": 3,
+      "page": "petit"
+    }
+  ],
+  "offres": [
+    {
+      "type": "carte",
+      "titre": "Programme Ivoirien",
+      "libelle_inscription": "Programme Ivoirien - Primaire",
+      "couleur": "linear-gradient(135deg, #FF8200 0%, #FF9933 100%)",
+      "icone": "fa-flag",
+      "prix_reference": 10000,
+      "unite": "FCFA / séance",
+      "duree": "1h30 par séance",
+      "caracteristiques": [
+        "Toutes matières du programme ivoirien",
+        "Enseignant spécialisé primaire",
+        "Suivi personnalisé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 10000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 40000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 80000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 120000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "primaire"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Français",
+      "libelle_inscription": "Programme Français - Primaire",
+      "couleur": "linear-gradient(135deg, #0055A4 0%, #3B82F6 100%)",
+      "icone": "fa-flag",
+      "prix_reference": 25000,
+      "unite": "FCFA / séance",
+      "duree": "1h30 par séance",
+      "caracteristiques": [
+        "Toutes matières du programme français",
+        "Enseignant spécialisé primaire",
+        "Suivi personnalisé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 2,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 25000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 52000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 104000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 156000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "primaire"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Bilingue",
+      "libelle_inscription": "Programme Bilingue - Primaire",
+      "couleur": "linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 100%)",
+      "icone": "fa-globe",
+      "prix_reference": 25000,
+      "unite": "FCFA / séance",
+      "duree": "1h30 par séance",
+      "caracteristiques": [
+        "Programme bilingue complet",
+        "Enseignant spécialisé bilingue",
+        "Suivi personnalisé renforcé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": true,
+      "badge": "POPULAIRE",
+      "ordre": 3,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 25000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 60000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 120000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 180000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "primaire"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Américain",
+      "libelle_inscription": "Programme Américain - Primaire",
+      "couleur": "linear-gradient(135deg, #B22234 0%, #3C3B6E 100%)",
+      "icone": "fa-flag-usa",
+      "prix_reference": 25000,
+      "unite": "FCFA / séance",
+      "duree": "1h30 par séance",
+      "caracteristiques": [
+        "Toutes matières du programme américain",
+        "Enseignant spécialisé programme américain",
+        "Suivi personnalisé renforcé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 4,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 25000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 100000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 200000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 300000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "primaire"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme IB",
+      "libelle_inscription": "Programme IB - Primaire",
+      "couleur": "linear-gradient(135deg, #0F766E 0%, #14B8A6 100%)",
+      "icone": "fa-globe-europe",
+      "prix_reference": 25000,
+      "unite": "FCFA / séance",
+      "duree": "1h30 par séance",
+      "caracteristiques": [
+        "Programme International Baccalaureate (IB)",
+        "Enseignant spécialisé IB",
+        "Suivi personnalisé renforcé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 5,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 25000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 100000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 200000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 300000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "primaire"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Ivoirien",
+      "libelle_inscription": "Programme Ivoirien - Collège",
+      "couleur": "linear-gradient(135deg, #FF8200 0%, #FF9933 100%)",
+      "icone": "fa-flag",
+      "prix_reference": 15000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Toutes matières du programme ivoirien",
+        "Enseignant spécialisé",
+        "Suivi personnalisé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 15000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 60000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 120000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 180000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "soutien-collège"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Français",
+      "libelle_inscription": "Programme Français - Collège",
+      "couleur": "linear-gradient(135deg, #0055A4 0%, #3B82F6 100%)",
+      "icone": "fa-flag",
+      "prix_reference": 30000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Toutes matières du programme français",
+        "Enseignant spécialisé",
+        "Suivi personnalisé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 2,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 18000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 72000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 144000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 216000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "soutien-collège"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Bilingue",
+      "libelle_inscription": "Programme Bilingue - Collège",
+      "couleur": "linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 100%)",
+      "icone": "fa-globe",
+      "prix_reference": 30000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Programme bilingue complet",
+        "Enseignant spécialisé bilingue",
+        "Suivi personnalisé renforcé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": true,
+      "badge": "POPULAIRE",
+      "ordre": 3,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 30000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 120000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 240000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 360000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "soutien-collège"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Américain",
+      "libelle_inscription": "Programme Américain - Collège",
+      "couleur": "linear-gradient(135deg, #B22234 0%, #3C3B6E 100%)",
+      "icone": "fa-flag-usa",
+      "prix_reference": 30000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Toutes matières du programme américain",
+        "Enseignant spécialisé programme américain",
+        "Suivi personnalisé renforcé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 4,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 30000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 120000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 240000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 360000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "soutien-collège"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme IB",
+      "libelle_inscription": "Programme IB - Collège",
+      "couleur": "linear-gradient(135deg, #0F766E 0%, #14B8A6 100%)",
+      "icone": "fa-globe-europe",
+      "prix_reference": 30000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Programme International Baccalaureate (IB)",
+        "Enseignant spécialisé IB",
+        "Suivi personnalisé renforcé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 5,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 30000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 120000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 240000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 360000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "soutien-collège"
+    },
+    {
+      "type": "carte",
+      "titre": "Difficultés scolaires",
+      "libelle_inscription": "Accompagnement DYS - Difficultés scolaires",
+      "couleur": "linear-gradient(135deg, #FF8200 0%, #FF9933 100%)",
+      "icone": "fa-exclamation-circle",
+      "prix_reference": 15000,
+      "unite": "FCFA / séance",
+      "duree": "1h30 à 2h par séance",
+      "caracteristiques": [
+        "Accompagnement personnalisé",
+        "Enseignant spécialisé",
+        "Méthodes adaptées",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 15000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 60000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 120000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 180000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "accompagnement"
+    },
+    {
+      "type": "carte",
+      "titre": "Retard scolaire important",
+      "libelle_inscription": "Accompagnement DYS - Retard scolaire",
+      "couleur": "linear-gradient(135deg, #E85A2B 0%, #FF6B35 100%)",
+      "icone": "fa-exclamation-triangle",
+      "prix_reference": 18000,
+      "unite": "FCFA / séance",
+      "duree": "1h30 à 2h par séance",
+      "caracteristiques": [
+        "Accompagnement intensif",
+        "Enseignant spécialisé",
+        "Remise à niveau ciblée",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 2,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 18000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 72000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 144000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 216000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "accompagnement"
+    },
+    {
+      "type": "carte",
+      "titre": "Troubles spécifiques (DYS)",
+      "libelle_inscription": "Accompagnement DYS - Troubles spécifiques",
+      "couleur": "linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)",
+      "icone": "fa-puzzle-piece",
+      "prix_reference": 20000,
+      "unite": "FCFA / séance",
+      "duree": "1h30 à 2h par séance",
+      "caracteristiques": [
+        "Accompagnement DYS expert",
+        "Enseignant spécialisé DYS",
+        "Pédagogie adaptée",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": true,
+      "badge": "SPÉCIALISÉ",
+      "ordre": 3,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 20000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 80000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 160000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 240000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "accompagnement"
+    },
+    {
+      "type": "carte",
+      "titre": "Formule Individuelle",
+      "libelle_inscription": "Méthodologie - Formule Individuelle",
+      "couleur": "linear-gradient(135deg, #FF8200 0%, #FF9933 100%)",
+      "icone": "fa-user",
+      "prix_reference": 15000,
+      "unite": "FCFA / séance",
+      "duree": "1h à 1h30 par séance",
+      "caracteristiques": [
+        "Accompagnement personnalisé",
+        "Méthodes et organisation",
+        "Enseignant spécialisé",
+        "À domicile, en ligne ou centre",
+        "Paiement à l'unité"
+      ],
+      "libelle_choix": "Choisir le nombre de séances :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 15000,
+          "quantite": 1,
+          "par_defaut": true,
+          "ordre": 1
+        },
+        {
+          "libelle": "2 séances",
+          "detail": "2 séances",
+          "prix": 30000,
+          "quantite": 2,
+          "par_defaut": false,
+          "ordre": 2
+        },
+        {
+          "libelle": "3 séances",
+          "detail": "3 séances",
+          "prix": 45000,
+          "quantite": 3,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "4 séances",
+          "detail": "4 séances",
+          "prix": 60000,
+          "quantite": 4,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "methode"
+    },
+    {
+      "type": "carte",
+      "titre": "Formule Mensuelle",
+      "libelle_inscription": "Méthodologie - Formule Mensuelle",
+      "couleur": "linear-gradient(135deg, #3B82F6 0%, #60A5FA 100%)",
+      "icone": "fa-calendar-alt",
+      "prix_reference": 55000,
+      "unite": "FCFA / mois",
+      "duree": "4 séances de 1h à 1h30",
+      "caracteristiques": [
+        "4 séances par mois",
+        "Installation progressive des habitudes",
+        "Enseignant spécialisé",
+        "À domicile, en ligne ou centre",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir la durée :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 2,
+      "formules": [
+        {
+          "libelle": "1 mois",
+          "detail": "1 séance",
+          "prix": 55000,
+          "quantite": 1,
+          "par_defaut": true,
+          "ordre": 1
+        },
+        {
+          "libelle": "2 mois",
+          "detail": "2 séances",
+          "prix": 110000,
+          "quantite": 2,
+          "par_defaut": false,
+          "ordre": 2
+        },
+        {
+          "libelle": "3 mois",
+          "detail": "3 séances",
+          "prix": 165000,
+          "quantite": 3,
+          "par_defaut": false,
+          "ordre": 3
+        }
+      ],
+      "page": "methode"
+    },
+    {
+      "type": "carte",
+      "titre": "Formule Accompagnement Renforcé",
+      "libelle_inscription": "Méthodologie - Formule Accompagnement Renforcé",
+      "couleur": "linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 100%)",
+      "icone": "fa-rocket",
+      "prix_reference": 100000,
+      "unite": "FCFA / mois",
+      "duree": "8 séances de 1h à 1h30",
+      "caracteristiques": [
+        "8 séances par mois",
+        "Suivi régulier et intensif",
+        "Enseignant spécialisé",
+        "À domicile, en ligne ou centre",
+        "Changement durable garanti"
+      ],
+      "libelle_choix": "Choisir la durée :",
+      "populaire": true,
+      "badge": "RECOMMANDÉE",
+      "ordre": 3,
+      "formules": [
+        {
+          "libelle": "1 mois",
+          "detail": "1 séance",
+          "prix": 100000,
+          "quantite": 1,
+          "par_defaut": true,
+          "ordre": 1
+        },
+        {
+          "libelle": "2 mois",
+          "detail": "2 séances",
+          "prix": 200000,
+          "quantite": 2,
+          "par_defaut": false,
+          "ordre": 2
+        },
+        {
+          "libelle": "3 mois",
+          "detail": "3 séances",
+          "prix": 300000,
+          "quantite": 3,
+          "par_defaut": false,
+          "ordre": 3
+        }
+      ],
+      "page": "methode"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Ivoirien",
+      "libelle_inscription": "Soutien scolaire lycée - Programme Ivoirien",
+      "couleur": "linear-gradient(135deg, #FF8200 0%, #FF9933 100%)",
+      "icone": "fa-flag",
+      "prix_reference": 18000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Toutes matières du programme ivoirien",
+        "Enseignant spécialisé",
+        "Suivi personnalisé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 18000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 72000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 144000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 216000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "lycee-sous"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Français",
+      "libelle_inscription": "Soutien scolaire lycée - Programme Français",
+      "couleur": "linear-gradient(135deg, #0055A4 0%, #3B82F6 100%)",
+      "icone": "fa-flag",
+      "prix_reference": 30000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Toutes matières du programme français",
+        "Enseignant spécialisé",
+        "Suivi personnalisé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 2,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 30000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 120000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 240000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 360000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "lycee-sous"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Bilingue",
+      "libelle_inscription": "Soutien scolaire lycée - Programme Bilingue",
+      "couleur": "linear-gradient(135deg, var(--orange) 0%, var(--orange-light) 100%)",
+      "icone": "fa-globe",
+      "prix_reference": 30000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Programme bilingue complet",
+        "Enseignant spécialisé bilingue",
+        "Suivi personnalisé renforcé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": true,
+      "badge": "POPULAIRE",
+      "ordre": 3,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 30000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 120000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 240000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 360000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "lycee-sous"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme Américain",
+      "libelle_inscription": "Soutien scolaire lycée - Programme Américain",
+      "couleur": "linear-gradient(135deg, #B22234 0%, #3C3B6E 100%)",
+      "icone": "fa-flag-usa",
+      "prix_reference": 30000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Toutes matières du programme américain",
+        "Enseignant spécialisé programme américain",
+        "Suivi personnalisé renforcé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 4,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 30000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 120000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 240000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 360000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "lycee-sous"
+    },
+    {
+      "type": "carte",
+      "titre": "Programme IB",
+      "libelle_inscription": "Soutien scolaire lycée - Programme IB",
+      "couleur": "linear-gradient(135deg, #0F766E 0%, #14B8A6 100%)",
+      "icone": "fa-globe-europe",
+      "prix_reference": 30000,
+      "unite": "FCFA / séance",
+      "duree": "2 heures par séance",
+      "caracteristiques": [
+        "Programme International Baccalaureate (IB)",
+        "Enseignant spécialisé IB",
+        "Suivi personnalisé renforcé",
+        "Minimum 4 séances / mois",
+        "Paiement mensuel à l'avance"
+      ],
+      "libelle_choix": "Choisir votre formule :",
+      "populaire": false,
+      "badge": null,
+      "ordre": 5,
+      "formules": [
+        {
+          "libelle": "1 séance",
+          "detail": "1 séance",
+          "prix": 30000,
+          "quantite": 1,
+          "par_defaut": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "Formule Essentielle (4 séances)",
+          "detail": "4 séances",
+          "prix": 120000,
+          "quantite": 4,
+          "par_defaut": true,
+          "ordre": 2
+        },
+        {
+          "libelle": "Formule Recommandée (8 séances)",
+          "detail": "8 séances",
+          "prix": 240000,
+          "quantite": 8,
+          "par_defaut": false,
+          "ordre": 3
+        },
+        {
+          "libelle": "Formule Renforcée (12 séances)",
+          "detail": "12 séances",
+          "prix": 360000,
+          "quantite": 12,
+          "par_defaut": false,
+          "ordre": 4
+        }
+      ],
+      "page": "lycee-sous"
+    },
+    {
+      "groupe": "groupe-1",
+      "type": "atelier",
+      "titre": "Atelier Hebdomadaire — 1h",
+      "badge": "Hebdo",
+      "image": "/asset/img/hebdopetit.jpg",
+      "image_alt": "Atelier hebdomadaire petits",
+      "meta": [
+        {
+          "icone": "fa-calendar-alt",
+          "label": "Jours & Rythme",
+          "texte": "Mercredi ou samedi • 1h par semaine"
+        },
+        {
+          "icone": "fa-bullseye",
+          "label": "Objectif",
+          "texte": "Découvrir l'anglais en douceur et poser des bases solides grâce à des activités courtes et ludiques."
+        },
+        {
+          "icone": "fa-list-ul",
+          "label": "Au programme",
+          "texte": "Chansons & comptines • Histoires • Jeux éducatifs • Ateliers créatifs • Premiers mots du quotidien"
+        }
+      ],
+      "icone": "fa-tags",
+      "libelle_choix": "Formules Hebdo",
+      "duree": "1h / semaine",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "1 mois",
+          "sous_titre": "Sans engagement",
+          "libelle_inscription": "Petits Bilingues - Groupe 1 (4-6 ans) - Hebdomadaire - 1 mois",
+          "prix": 40000,
+          "detail": "1 mois",
+          "prix_affiche": 40000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "6 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 1 (4-6 ans) - Hebdomadaire - 6 mois",
+          "prix": 210000,
+          "detail": "6 mois",
+          "prix_affiche": 35000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 2
+        },
+        {
+          "libelle": "12 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 1 (4-6 ans) - Hebdomadaire - 12 mois",
+          "prix": 330000,
+          "detail": "12 mois dont 1 mois offert",
+          "prix_affiche": 30000,
+          "unite_affichee": "FCFA/mois",
+          "badge": "1 mois offert !",
+          "badge_icone": "fa-gift",
+          "mise_en_avant": true,
+          "ordre": 3
+        }
+      ],
+      "page": "petit"
+    },
+    {
+      "groupe": "groupe-1",
+      "type": "atelier",
+      "titre": "Atelier Immersif — 3h",
+      "badge": "Immersif",
+      "image": "/asset/img/yoga.jpg",
+      "image_alt": "Atelier immersif",
+      "meta": [
+        {
+          "icone": "fa-calendar-alt",
+          "label": "Jours & Rythme",
+          "texte": "Mercredi ou samedi • 3h par semaine"
+        },
+        {
+          "icone": "fa-bullseye",
+          "label": "Objectif",
+          "texte": "Bain linguistique immersif où l'enfant apprend à comprendre et s'exprimer naturellement à l'oral."
+        },
+        {
+          "icone": "fa-list-ul",
+          "label": "Au programme",
+          "texte": "Jeux interactifs, contes vivants, motricité, chansons et petites missions orales en anglais."
+        }
+      ],
+      "icone": "fa-water",
+      "libelle_choix": "Formules Immersif",
+      "duree": "3h / semaine",
+      "ordre": 2,
+      "formules": [
+        {
+          "libelle": "1 mois",
+          "sous_titre": "Sans engagement",
+          "libelle_inscription": "Petits Bilingues - Groupe 1 (4-6 ans) - Immersif - 1 mois",
+          "prix": 45000,
+          "detail": "1 mois",
+          "prix_affiche": 45000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "6 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 1 (4-6 ans) - Immersif - 6 mois",
+          "prix": 240000,
+          "detail": "6 mois",
+          "prix_affiche": 40000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 2
+        },
+        {
+          "libelle": "12 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 1 (4-6 ans) - Immersif - 12 mois",
+          "prix": 385000,
+          "detail": "12 mois dont 1 mois offert",
+          "prix_affiche": 35000,
+          "unite_affichee": "FCFA/mois",
+          "badge": "1 mois offert !",
+          "badge_icone": "fa-gift",
+          "mise_en_avant": true,
+          "ordre": 3
+        }
+      ],
+      "page": "petit"
+    },
+    {
+      "groupe": "groupe-1",
+      "type": "stage",
+      "titre": "Stages de Vacances — 5 × 3h",
+      "badge": "Stage",
+      "image": "/asset/img/petitseul.jpg",
+      "image_alt": "Stage de vacances",
+      "meta": [
+        {
+          "icone": "fa-calendar-alt",
+          "label": "Période",
+          "texte": "5 demi-journées de 3h pendant les vacances scolaires"
+        },
+        {
+          "icone": "fa-bullseye",
+          "label": "Objectif",
+          "texte": "Pratique intensive de l'anglais autour d'un grand projet thématique captivant par semaine."
+        },
+        {
+          "icone": "fa-tags",
+          "label": "Thèmes populaires",
+          "texte": "Pirate Adventure • Movie Makers • Around the World • Space Mission"
+        }
+      ],
+      "icone": "fa-sun",
+      "libelle_choix": "Formule Vacances",
+      "duree": "Session 5 jours",
+      "ordre": 3,
+      "formules": [
+        {
+          "libelle": "Stage Intensif Vacances",
+          "sous_titre": "Immersion ludique et projet final présenté aux parents en fin de semaine.",
+          "badge": "5 demi-journées (15h)",
+          "badge_icone": "fa-calendar-check",
+          "note": "Tarif tout compris par stage",
+          "libelle_inscription": "Petits Bilingues - Groupe 1 (4-6 ans) - Stage vacances",
+          "prix": 45000,
+          "detail": "Stage 5 × 3h",
+          "unite_affichee": "FCFA",
+          "ordre": 1
+        }
+      ],
+      "page": "petit"
+    },
+    {
+      "groupe": "groupe-2",
+      "type": "atelier",
+      "titre": "Atelier Hebdomadaire — 1h30",
+      "badge": "Hebdo",
+      "image": "/asset/img/joueseul.jpg",
+      "image_alt": "Atelier hebdomadaire",
+      "meta": [
+        {
+          "icone": "fa-calendar-alt",
+          "label": "Jours & Rythme",
+          "texte": "Mercredi ou samedi • 1h30 par semaine"
+        },
+        {
+          "icone": "fa-bullseye",
+          "label": "Objectif",
+          "texte": "Développer l'expression et la spontanéité orale à travers l'interaction et le jeu collectif."
+        },
+        {
+          "icone": "fa-list-ul",
+          "label": "Au programme",
+          "texte": "Jeux de rôle • Défis en équipe • Jeux de société • Conversations guidées • Énigmes"
+        }
+      ],
+      "icone": "fa-tags",
+      "libelle_choix": "Formules Hebdo",
+      "duree": "1h30 / semaine",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "1 mois",
+          "sous_titre": "Sans engagement",
+          "libelle_inscription": "Petits Bilingues - Groupe 2 (7-10 ans) - Hebdomadaire - 1 mois",
+          "prix": 45000,
+          "detail": "1 mois",
+          "prix_affiche": 45000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "6 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 2 (7-10 ans) - Hebdomadaire - 6 mois",
+          "prix": 240000,
+          "detail": "6 mois",
+          "prix_affiche": 40000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 2
+        },
+        {
+          "libelle": "12 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 2 (7-10 ans) - Hebdomadaire - 12 mois",
+          "prix": 420000,
+          "detail": "12 mois",
+          "prix_affiche": 35000,
+          "unite_affichee": "FCFA/mois",
+          "badge": "Meilleure offre",
+          "badge_icone": "fa-star",
+          "mise_en_avant": true,
+          "ordre": 3
+        }
+      ],
+      "page": "petit"
+    },
+    {
+      "groupe": "groupe-2",
+      "type": "atelier",
+      "titre": "Atelier Immersif — 3h",
+      "badge": "Immersif",
+      "image": "/asset/img/main.jpg",
+      "image_alt": "Atelier immersif",
+      "meta": [
+        {
+          "icone": "fa-calendar-alt",
+          "label": "Jours & Rythme",
+          "texte": "Mercredi ou samedi • 3h par semaine"
+        },
+        {
+          "icone": "fa-bullseye",
+          "label": "Objectif",
+          "texte": "Plonger dans un univers 100% anglophone où l'enfant collabore, résout des énigmes et s'exprime avec assurance."
+        },
+        {
+          "icone": "fa-list-ul",
+          "label": "Au programme",
+          "texte": "Grands jeux collaboratifs, ateliers créatifs et scientifiques en anglais, défis oraux."
+        }
+      ],
+      "icone": "fa-water",
+      "libelle_choix": "Formules Immersif",
+      "duree": "3h / semaine",
+      "ordre": 2,
+      "formules": [
+        {
+          "libelle": "1 mois",
+          "sous_titre": "Sans engagement",
+          "libelle_inscription": "Petits Bilingues - Groupe 2 (7-10 ans) - Immersif - 1 mois",
+          "prix": 50000,
+          "detail": "1 mois",
+          "prix_affiche": 50000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "6 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 2 (7-10 ans) - Immersif - 6 mois",
+          "prix": 270000,
+          "detail": "6 mois",
+          "prix_affiche": 45000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 2
+        },
+        {
+          "libelle": "12 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 2 (7-10 ans) - Immersif - 12 mois",
+          "prix": 480000,
+          "detail": "12 mois",
+          "prix_affiche": 40000,
+          "unite_affichee": "FCFA/mois",
+          "badge": "Meilleure offre",
+          "badge_icone": "fa-star",
+          "mise_en_avant": true,
+          "ordre": 3
+        }
+      ],
+      "page": "petit"
+    },
+    {
+      "groupe": "groupe-2",
+      "type": "stage",
+      "titre": "Stages de Vacances — 5 × 3h",
+      "badge": "Stage",
+      "image": "/asset/img/activ.jpg",
+      "image_alt": "Stage de vacances",
+      "meta": [
+        {
+          "icone": "fa-calendar-alt",
+          "label": "Période",
+          "texte": "5 demi-journées de 3h pendant les vacances scolaires"
+        },
+        {
+          "icone": "fa-bullseye",
+          "label": "Objectif",
+          "texte": "Pratique intensive de l'anglais de manière dynamique tout en réalisant un projet collectif."
+        },
+        {
+          "icone": "fa-list-ul",
+          "label": "Au programme",
+          "texte": "Semaines à thème : mini-théâtre, journalisme junior, création d'univers fantastiques et challenges."
+        }
+      ],
+      "icone": "fa-sun",
+      "libelle_choix": "Formule Vacances",
+      "duree": "Session 5 jours",
+      "ordre": 3,
+      "formules": [
+        {
+          "libelle": "Stage Intensif Vacances",
+          "sous_titre": "Semaines thématiques dynamiques avec réalisation et présentation d'un projet collectif.",
+          "badge": "5 demi-journées (15h)",
+          "badge_icone": "fa-calendar-check",
+          "note": "Tarif tout compris par stage",
+          "libelle_inscription": "Petits Bilingues - Groupe 2 (7-10 ans) - Stage vacances",
+          "prix": 50000,
+          "detail": "Stage 5 × 3h",
+          "unite_affichee": "FCFA",
+          "ordre": 1
+        }
+      ],
+      "page": "petit"
+    },
+    {
+      "groupe": "groupe-3",
+      "type": "atelier",
+      "titre": "Atelier Hebdomadaire — 1h30",
+      "badge": "Hebdo",
+      "image": "/asset/img/beber.jpeg",
+      "image_alt": "Atelier hebdomadaire ados",
+      "meta": [
+        {
+          "icone": "fa-calendar-alt",
+          "label": "Jours & Rythme",
+          "texte": "Mercredi ou samedi • 1h30 par semaine"
+        },
+        {
+          "icone": "fa-bullseye",
+          "label": "Objectif",
+          "texte": "Donner confiance aux adolescents pour s'exprimer spontanément dans des situations réelles."
+        },
+        {
+          "icone": "fa-list-ul",
+          "label": "Au programme",
+          "texte": "Débats & discussions • Escape games • Médias & pop culture • Prises de parole en public"
+        }
+      ],
+      "icone": "fa-tags",
+      "libelle_choix": "Formules Hebdo",
+      "duree": "1h30 / semaine",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "1 mois",
+          "sous_titre": "Sans engagement",
+          "libelle_inscription": "Petits Bilingues - Groupe 3 (11-16 ans) - Hebdomadaire - 1 mois",
+          "prix": 50000,
+          "detail": "1 mois",
+          "prix_affiche": 50000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "6 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 3 (11-16 ans) - Hebdomadaire - 6 mois",
+          "prix": 270000,
+          "detail": "6 mois",
+          "prix_affiche": 45000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 2
+        },
+        {
+          "libelle": "12 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 3 (11-16 ans) - Hebdomadaire - 12 mois",
+          "prix": 480000,
+          "detail": "12 mois",
+          "prix_affiche": 40000,
+          "unite_affichee": "FCFA/mois",
+          "badge": "Meilleure offre",
+          "badge_icone": "fa-star",
+          "mise_en_avant": true,
+          "ordre": 3
+        }
+      ],
+      "page": "petit"
+    },
+    {
+      "groupe": "groupe-3",
+      "type": "atelier",
+      "titre": "Atelier Immersif — 3h",
+      "badge": "Immersif",
+      "image": "/asset/img/azaz.jpeg",
+      "image_alt": "Atelier immersif ados",
+      "meta": [
+        {
+          "icone": "fa-calendar-alt",
+          "label": "Jours & Rythme",
+          "texte": "Mercredi ou samedi • 3h par semaine"
+        },
+        {
+          "icone": "fa-bullseye",
+          "label": "Objectif",
+          "texte": "Expérience intensive en immersion pour faire de l'anglais un vrai réflexe de communication vivante."
+        },
+        {
+          "icone": "fa-list-ul",
+          "label": "Projets concrets",
+          "texte": "Vidéos & podcasts • Organisation de voyage • Simulations d'échanges • Challenges d'équipe"
+        }
+      ],
+      "icone": "fa-water",
+      "libelle_choix": "Formules Immersif",
+      "duree": "3h / semaine",
+      "ordre": 2,
+      "formules": [
+        {
+          "libelle": "1 mois",
+          "sous_titre": "Sans engagement",
+          "libelle_inscription": "Petits Bilingues - Groupe 3 (11-16 ans) - Immersif - 1 mois",
+          "prix": 55000,
+          "detail": "1 mois",
+          "prix_affiche": 55000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 1
+        },
+        {
+          "libelle": "6 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 3 (11-16 ans) - Immersif - 6 mois",
+          "prix": 300000,
+          "detail": "6 mois",
+          "prix_affiche": 50000,
+          "unite_affichee": "FCFA/mois",
+          "badge": null,
+          "badge_icone": null,
+          "mise_en_avant": false,
+          "ordre": 2
+        },
+        {
+          "libelle": "12 mois",
+          "sous_titre": null,
+          "libelle_inscription": "Petits Bilingues - Groupe 3 (11-16 ans) - Immersif - 12 mois",
+          "prix": 540000,
+          "detail": "12 mois",
+          "prix_affiche": 45000,
+          "unite_affichee": "FCFA/mois",
+          "badge": "Meilleure offre",
+          "badge_icone": "fa-star",
+          "mise_en_avant": true,
+          "ordre": 3
+        }
+      ],
+      "page": "petit"
+    },
+    {
+      "groupe": "groupe-3",
+      "type": "stage",
+      "titre": "Stages de Vacances — 5 × 3h",
+      "badge": "Stage",
+      "image": "/asset/img/beber.jpeg",
+      "image_alt": "Stage de vacances ados",
+      "meta": [
+        {
+          "icone": "fa-calendar-alt",
+          "label": "Période",
+          "texte": "5 demi-journées de 3h pendant les vacances scolaires"
+        },
+        {
+          "icone": "fa-bullseye",
+          "label": "Objectif",
+          "texte": "Stage immersif intensif pour franchir un palier décisif en fluidité, vocabulaire et aisance."
+        },
+        {
+          "icone": "fa-list-ul",
+          "label": "Projet final",
+          "texte": "Production d'un podcast, tournage vidéo ou challenge collectif présenté en fin de semaine."
+        }
+      ],
+      "icone": "fa-sun",
+      "libelle_choix": "Formule Vacances",
+      "duree": "Session 5 jours",
+      "ordre": 3,
+      "formules": [
+        {
+          "libelle": "Stage Intensif Vacances",
+          "sous_titre": "Production de podcast, tournage vidéo et grands défis d'éloquence en anglais.",
+          "badge": "5 demi-journées (15h)",
+          "badge_icone": "fa-calendar-check",
+          "note": "Tarif tout compris par stage",
+          "libelle_inscription": "Petits Bilingues - Groupe 3 (11-16 ans) - Stage vacances",
+          "prix": 55000,
+          "detail": "Stage 5 × 3h",
+          "unite_affichee": "FCFA",
+          "ordre": 1
+        }
+      ],
+      "page": "petit"
+    }
+  ]
+}
