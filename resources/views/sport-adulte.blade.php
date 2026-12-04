@@ -2315,7 +2315,7 @@ body {
                     <div class="tarif-icon"><i class="fas fa-user"></i></div>
                     <h3>Coaching Individuel</h3>
                     <p>Accompagnement personnalisé en face-à-face</p>
-                    <div class="tarif-prix">25 000 <span>FCFA / séance</span></div>
+                    <div class="tarif-prix">{{ \App\Support\Tarifs::prixFcfa('sport-adulte', 'Coaching Individuel', 'Par séance', 25000) }} <span>FCFA / séance</span></div>
                 </div>
                 <div class="tarif-body">
                     <ul class="tarif-features">
@@ -2327,7 +2327,7 @@ body {
                         <li><i class="fas fa-check"></i> Assistance entre les séances</li>
                         <li><i class="fas fa-check"></i> À domicile ou extérieur</li>
                     </ul>
-                    <button class="tarif-btn" onclick="openInscriptionModal('Coaching Individuel', '25000', 'Par séance')">
+                    <button class="tarif-btn" onclick="openInscriptionModal('Coaching Individuel', '{{ \App\Support\Tarifs::prix('sport-adulte', 'Coaching Individuel', 'Par séance', 25000) }}', 'Par séance')">
                         Je m'inscris <i class="fas fa-arrow-right"></i>
                     </button>
                 </div>
@@ -2340,7 +2340,7 @@ body {
                     <div class="tarif-icon"><i class="fas fa-calendar-alt"></i></div>
                     <h3>Forfait Mensuel</h3>
                     <p>8 séances personnalisées par mois</p>
-                    <div class="tarif-prix">180 000 <span>FCFA / mois</span></div>
+                    <div class="tarif-prix">{{ \App\Support\Tarifs::prixFcfa('sport-adulte', 'Forfait Mensuel - 8 séances', '8 séances / mois', 180000) }} <span>FCFA / mois</span></div>
                 </div>
                 <div class="tarif-body">
                     <ul class="tarif-features">
@@ -2353,7 +2353,7 @@ body {
                         <li><i class="fas fa-check"></i> À domicile ou extérieur</li>
                         <li><i class="fas fa-check"></i> Économie par rapport au tarif unitaire</li>
                     </ul>
-                    <button class="tarif-btn" onclick="openInscriptionModal('Forfait Mensuel - 8 séances', '180000', '8 séances / mois')">
+                    <button class="tarif-btn" onclick="openInscriptionModal('Forfait Mensuel - 8 séances', '{{ \App\Support\Tarifs::prix('sport-adulte', 'Forfait Mensuel - 8 séances', '8 séances / mois', 180000) }}', '8 séances / mois')">
                         Je m'inscris <i class="fas fa-arrow-right"></i>
                     </button>
                 </div>
@@ -2365,7 +2365,7 @@ body {
                     <div class="tarif-icon"><i class="fas fa-fire"></i></div>
                     <h3>Forfait Intensif</h3>
                     <p>12 séances pour des résultats rapides</p>
-                    <div class="tarif-prix">250 000 <span>FCFA</span></div>
+                    <div class="tarif-prix">{{ \App\Support\Tarifs::prixFcfa('sport-adulte', 'Forfait Intensif - 12 séances', '12 séances', 250000) }} <span>FCFA</span></div>
                 </div>
                 <div class="tarif-body">
                     <ul class="tarif-features">
@@ -2378,7 +2378,7 @@ body {
                         <li><i class="fas fa-check"></i> À domicile ou extérieur</li>
                         <li><i class="fas fa-check"></i> Meilleur rapport qualité-prix</li>
                     </ul>
-                    <button class="tarif-btn" onclick="openInscriptionModal('Forfait Intensif - 12 séances', '250000', '12 séances')">
+                    <button class="tarif-btn" onclick="openInscriptionModal('Forfait Intensif - 12 séances', '{{ \App\Support\Tarifs::prix('sport-adulte', 'Forfait Intensif - 12 séances', '12 séances', 250000) }}', '12 séances')">
                         Je m'inscris <i class="fas fa-arrow-right"></i>
                     </button>
                 </div>
@@ -2403,9 +2403,9 @@ body {
             <div class="offre-badge"><i class="fas fa-gift"></i> Offre de bienvenue</div>
             <h2>Première séance d'évaluation et de découverte offerte !</h2>
             <p>Profitez d'une séance gratuite pour découvrir notre méthode et définir ensemble vos objectifs.</p>
-            <div class="offre-prix">0 <span>FCFA</span></div>
+            <div class="offre-prix">{{ \App\Support\Tarifs::prixFcfa('sport-adulte', 'Séance découverte OFFERTE', 'Séance d\\\'évaluation gratuite', 0) }} <span>FCFA</span></div>
             <div class="cta-buttons mt-4">
-                <button class="btn-cta-orange" onclick="openInscriptionModal('Séance découverte OFFERTE', '0', 'Séance d\'évaluation gratuite')">
+                <button class="btn-cta-orange" onclick="openInscriptionModal('Séance découverte OFFERTE', '{{ \App\Support\Tarifs::prix('sport-adulte', 'Séance découverte OFFERTE', 'Séance d\\\'évaluation gratuite', 0) }}', 'Séance d\'évaluation gratuite')">
                     <i class="fas fa-calendar-check"></i> Réserver ma séance gratuite
                 </button>
             </div>
@@ -2468,7 +2468,7 @@ body {
             <h2 class="section-title-big">Prenez soin de votre santé et atteignez vos objectifs avec un accompagnement <span style="color: var(--orange);">professionnel</span></h2>
             <p class="section-subtitle">Places limitées chaque mois. Réservez votre séance dès maintenant et commencez votre transformation.</p>
             <div class="cta-buttons">
-                <button class="btn-cta-orange" onclick="openInscriptionModal('Coaching Sportif - Première réservation', '25000', 'Séance de 1h')">
+                <button class="btn-cta-orange" onclick="openInscriptionModal('Coaching Sportif - Première réservation', '{{ \App\Support\Tarifs::prix('sport-adulte', 'Coaching Sportif - Première réservation', 'Séance de 1h', 25000) }}', 'Séance de 1h')">
                     <i class="fas fa-calendar-check"></i> Réserver ma séance
                 </button>
                 <a href="tel:+2250153751544" class="btn-cta-outline"><i class="fas fa-phone-alt"></i> Être rappelé gratuitement</a>

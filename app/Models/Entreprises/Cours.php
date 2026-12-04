@@ -47,6 +47,7 @@ class Cours extends Model
     }
     public function avis()
 {
-    return $this->hasMany(Avis::class, 'cours_id', 'id');
+    // Seuls les avis publiés (Avis › « Publier / Masquer » dans le dashboard) sont visibles sur le site
+    return $this->hasMany(Avis::class, 'cours_id', 'id')->where('publie', true);
 }
 }

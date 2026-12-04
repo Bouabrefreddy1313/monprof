@@ -307,7 +307,7 @@
                     <li><i class="fas fa-check"></i> Retour obligatoire</li>
                 </ul>
                 <div class="pricing-highlight">👉 4 à 6 livres / mois</div>
-                <button class="btn-pricing" onclick="openInscriptionModal('Cabine - Mini Lecteur 3-5 ans', '15000', 'Abonnement 3-5 ans')">
+                <button class="btn-pricing" onclick="openInscriptionModal('Cabine - Mini Lecteur 3-5 ans', '{{ \App\Support\Tarifs::prix('cabine', 'Cabine - Mini Lecteur 3-5 ans', 'Abonnement 3-5 ans', 15000) }}', 'Abonnement 3-5 ans')">
     Choisir cette formule
 </button>
             </div>
@@ -325,7 +325,7 @@
                     <li><i class="fas fa-check"></i> Accès contes collectifs</li>
                 </ul>
                 <div class="pricing-highlight">👉 C'est la formule cœur du modèle</div>
-                <button class="btn-pricing" onclick="openInscriptionModal('Cabine - Lecteur Regulier 6-8 ans', '25000', 'Abonnement 6-8 ans')">
+                <button class="btn-pricing" onclick="openInscriptionModal('Cabine - Lecteur Regulier 6-8 ans', '{{ \App\Support\Tarifs::prix('cabine', 'Cabine - Lecteur Regulier 6-8 ans', 'Abonnement 6-8 ans', 25000) }}', 'Abonnement 6-8 ans')">
     Choisir cette formule
 </button>
             </div>
@@ -343,7 +343,7 @@
                     <li><i class="fas fa-check"></i> 1 atelier conte inclus</li>
                 </ul>
                 <div class="pricing-highlight">👉 Pour enfants très motivés</div>
-               <button class="btn-pricing" onclick="openInscriptionModal('Cabine - Grand Lecteur 9-12 ans', '35000', 'Abonnement 9-12 ans')">
+               <button class="btn-pricing" onclick="openInscriptionModal('Cabine - Grand Lecteur 9-12 ans', '{{ \App\Support\Tarifs::prix('cabine', 'Cabine - Grand Lecteur 9-12 ans', 'Abonnement 9-12 ans', 35000) }}', 'Abonnement 9-12 ans')">
     Choisir cette formule
 </button>
             </div>
@@ -361,7 +361,7 @@
                     <li><i class="fas fa-check"></i> Ateliers inclus</li>
                 </ul>
                 <div class="pricing-highlight">👉 Idéal pour les fratries</div>
-               <button class="btn-pricing" onclick="openInscriptionModal('Cabine - Famille 13-15 ans', '50000', 'Abonnement Famille')">
+               <button class="btn-pricing" onclick="openInscriptionModal('Cabine - Famille 13-15 ans', '{{ \App\Support\Tarifs::prix('cabine', 'Cabine - Famille 13-15 ans', 'Abonnement Famille', 50000) }}', 'Abonnement Famille')">
     Choisir cette formule
 </button>
 
@@ -378,7 +378,7 @@
         <div class="animate-scroll">
             <h2 class="section-title-big">Prêt à <span style="color: var(--orange);">donner le goût de la lecture</span> ?</h2>
             <p class="section-subtitle">Inscrivez vos enfants dès maintenant et ouvrez-leur les portes d'un univers littéraire riche et passionnant.</p>
-           <button class="btn-cta-outline" onclick="openInscriptionModal('Cabine - Mini Lecteur 3-5 ans', '15000', 'Abonnement 3-5 ans')">
+           <button class="btn-cta-outline" onclick="openInscriptionModal('Cabine - Mini Lecteur 3-5 ans', '{{ \App\Support\Tarifs::prix('cabine', 'Cabine - Mini Lecteur 3-5 ans', 'Abonnement 3-5 ans', 15000) }}', 'Abonnement 3-5 ans')">
     <i class="fas fa-book-reader"></i> Ça m'intéresse
 </button>
         </div>

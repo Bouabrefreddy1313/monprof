@@ -27,6 +27,7 @@ Route::post('/choisir-profil', [ProfilController::class, 'enregistrer'])->name('
 // ===== ESPACE PARTICULIERS (site 1) =====
 Route::prefix('particuliers')
     ->name('particuliers.')
+    ->middleware('entreprises.visite') // statistiques de visites (Statistiques du dashboard)
     ->group(base_path('routes/particuliers.php'));
 
 // ===== ESPACE ENTREPRISES (site 2) =====

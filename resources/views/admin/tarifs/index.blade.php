@@ -3,9 +3,13 @@
 @section('titre', $titre)
 
 @section('actions')
-    <a href="{{ route('admin.tarifs.create', $rubrique) }}" class="adm-btn-primaire">
-        <x-admin::icone nom="plus" class="h-4 w-4" /> {{ $rubrique === 'bilingues' ? 'Ajouter un atelier' : 'Ajouter un programme' }}
-    </a>
+    @if ($rubrique === 'activites')
+        <a href="{{ route('admin.ressources.create', 'activites') }}" class="adm-btn-primaire"><x-admin::icone nom="plus" class="h-4 w-4" /> Ajouter une activité</a>
+    @else
+        <a href="{{ route('admin.tarifs.create', $rubrique) }}" class="adm-btn-primaire">
+            <x-admin::icone nom="plus" class="h-4 w-4" /> {{ $rubrique === 'bilingues' ? 'Ajouter un atelier' : 'Ajouter un programme' }}
+        </a>
+    @endif
 @endsection
 
 @section('contenu')
@@ -19,6 +23,7 @@
 <div class="space-y-6">
     @foreach ($pages as $page => [, $libellePage, $urlPage])
         @php($liste = $offres->get($page, collect()))
+        @php($fixe = in_array($page, $prixSeulement, true))
         <section class="adm-carte overflow-hidden">
             <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
                 <div>
@@ -27,12 +32,14 @@
                 </div>
                 <div class="flex gap-2">
                     <a href="{{ url($urlPage) }}#tarifs" target="_blank" class="adm-btn-secondaire adm-btn-sm"><x-admin::icone nom="lien" class="h-4 w-4" /> Voir la page</a>
-                    <a href="{{ route('admin.tarifs.create', [$rubrique, 'page' => $page]) }}" class="adm-btn-secondaire adm-btn-sm"><x-admin::icone nom="plus" class="h-4 w-4" /> Ajouter</a>
+                    @unless ($fixe)
+                        <a href="{{ route('admin.tarifs.create', [$rubrique, 'page' => $page]) }}" class="adm-btn-secondaire adm-btn-sm"><x-admin::icone nom="plus" class="h-4 w-4" /> Ajouter une offre</a>
+                    @endunless
                 </div>
             </header>
 
             @if ($liste->isEmpty())
-                <x-admin::vide titre="Aucune offre" icone="ticket">Sans offre active, la page affiche ses anciens tarifs écrits en dur.</x-admin::vide>
+                <x-admin::vide titre="Aucune offre" icone="ticket">{{ $rubrique === 'activites' ? 'Ajoutez une offre pour afficher des tarifs sur la page de cette activité.' : 'Sans offre active, la page affiche ses anciens tarifs écrits en dur.' }}</x-admin::vide>
             @else
                 <div class="overflow-x-auto">
                     <table class="adm-table">
@@ -65,16 +72,20 @@
                                         </ul>
                                     </td>
                                     <td>
+                                        @if ($fixe)
+                                            <span class="text-xs text-slate-400">Toujours affichée</span>
+                                        @else
                                         <form method="POST" action="{{ route('admin.tarifs.visibilite', [$rubrique, $o]) }}">
                                             @csrf @method('PATCH')
                                             <button class="adm-badge {{ $o->actif ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20' : 'bg-slate-100 text-slate-500 ring-slate-500/20' }}" title="Cliquer pour {{ $o->actif ? 'masquer' : 'afficher' }}">
                                                 {{ $o->actif ? 'Affichée' : 'Masquée' }}
                                             </button>
                                         </form>
+                                        @endif
                                     </td>
                                     <td class="whitespace-nowrap text-right">
-                                        <a href="{{ route('admin.tarifs.edit', [$rubrique, $o]) }}" class="adm-btn-secondaire adm-btn-sm"><x-admin::icone nom="crayon" class="h-4 w-4" /> Modifier</a>
-                                        @if ($equipe->estAdmin())
+                                        <a href="{{ route('admin.tarifs.edit', [$rubrique, $o]) }}" class="adm-btn-secondaire adm-btn-sm"><x-admin::icone nom="crayon" class="h-4 w-4" /> {{ $fixe ? 'Modifier les prix' : 'Modifier' }}</a>
+                                        @if ($equipe->estAdmin() && ! $fixe)
                                             <form method="POST" action="{{ route('admin.tarifs.destroy', [$rubrique, $o]) }}" class="inline"
                                                   onsubmit="return confirm(@js('Supprimer « ' . $o->titre . ' » et toutes ses formules ? Pour simplement le retirer du site, masquez-le plutôt.'))">
                                                 @csrf @method('DELETE')

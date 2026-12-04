@@ -3,7 +3,7 @@
     $type = $c['type'] ?? 'texte';
     $requis = in_array('required', is_array($c['regles'] ?? '') ? $c['regles'] : explode('|', $c['regles'] ?? ''), true)
         && ! ($ligne && in_array($type, ['image', 'fichier', 'motdepasse'], true));
-    $valeur = old($col, $ligne ? ($ligne->$col ?? null) : ($c['defaut'] ?? null));
+    $valeur = old($col, $ligne ? ($ligne->$col ?? null) : (is_scalar(request()->query($col)) ? request()->query($col) : ($c['defaut'] ?? null)));
     $id = 'champ-' . $col;
 @endphp
 <div class="{{ ! empty($c['pleine_largeur']) || in_array($type, ['zone', 'lignes'], true) ? 'sm:col-span-2' : '' }}">

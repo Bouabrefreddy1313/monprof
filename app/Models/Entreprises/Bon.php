@@ -11,7 +11,7 @@ class Bon extends Model
 
     use HasFactory;
 
-    protected $fillable = ['titre', 'description', 'montant', 'code_unique', 'statut'];
+    protected $fillable = ['titre', 'description', 'montant', 'code_unique', 'statut', 'image'];
 
     public static function boot()
     {

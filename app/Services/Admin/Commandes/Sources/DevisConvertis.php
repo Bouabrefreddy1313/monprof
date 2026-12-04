@@ -16,7 +16,7 @@ class DevisConvertis extends Source
 {
     public function cle(): string { return 'devis'; }
     public function section(): string { return 'entreprises'; }
-    public function nom(): string { return 'Devis converti'; }
+    public function nom(): string { return 'Devis accepté'; }
     protected function prefixe(): string { return 'ENT-DEV'; }
     protected function table(): string { return 'pro_demande_devis'; }
 
@@ -24,7 +24,7 @@ class DevisConvertis extends Source
     {
         return DB::table('pro_demande_devis')
             ->leftJoin('pro_cours', 'pro_cours.id', '=', 'pro_demande_devis.cours_id')
-            ->where('pro_demande_devis.statut', 'convertie')
+            ->where('pro_demande_devis.statut', 'acceptee')
             ->select('pro_demande_devis.*', 'pro_cours.titre as cours_titre', 'pro_cours.NOMBRE_DE_PARTICIPANTS as cours_participants');
     }
 

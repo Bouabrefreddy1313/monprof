@@ -154,6 +154,9 @@ Route::get('/musique', [ShowDataController::class, 'musique']);
 Route::get('/sportif', [ShowDataController::class, 'sportif']);
 Route::get('/bouge', [ShowDataController::class, 'bouge']);
 Route::get('/codage', [ShowDataController::class, 'codage']);
+// Activités ajoutées depuis le dashboard (Activités extrascolaires › Activités du site)
+Route::get('/activites', [App\Http\Controllers\Particuliers\ActiviteController::class, 'index'])->name('activites.index');
+Route::get('/activites/{slug}', [App\Http\Controllers\Particuliers\ActiviteController::class, 'show'])->name('activites.show')->where('slug', '[a-z0-9-]+');
 Route::get('/minimetier', [ShowDataController::class, 'mini']);
 Route::get('/petit', [ShowDataController::class, 'petit']);
 Route::get('/cabine', [ShowDataController::class, 'cabine']);

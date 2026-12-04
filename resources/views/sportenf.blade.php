@@ -1941,7 +1941,7 @@ body {
                                     <h4><i class="fas fa-tag"></i> Tarifs</h4>
                                     <div class="tarif-item">
                                         <span class="label">Séance</span>
-                                        <span class="prix">12 000 FCFA</span>
+                                        <span class="prix">{{ \App\Support\Tarifs::prixFcfa('sportenf', 'Ninja Boxing - Sport Enfant', '1 séance', 12000) }} FCFA</span>
                                     </div>
                                     <div class="tarif-item">
                                         <span class="label">Forfait 8 séances</span>
@@ -1951,7 +1951,7 @@ body {
                                         <span class="label">Forfait 12 séances</span>
                                         <span class="prix">110 000 FCFA</span>
                                     </div>
-                                    <button class="contact-btn" onclick="openInscriptionModal('Ninja Boxing - Sport Enfant', '12000', '1 séance')">
+                                    <button class="contact-btn" onclick="openInscriptionModal('Ninja Boxing - Sport Enfant', '{{ \App\Support\Tarifs::prix('sportenf', 'Ninja Boxing - Sport Enfant', '1 séance', 12000) }}', '1 séance')">
     Je m'inscris
     <i class="fas fa-arrow-right"></i>
 </button>
@@ -2017,7 +2017,7 @@ body {
                                     <h4><i class="fas fa-tag"></i> Tarifs</h4>
                                     <div class="tarif-item">
                                         <span class="label">Séance individuelle</span>
-                                        <span class="prix">20 000 FCFA</span>
+                                        <span class="prix">{{ \App\Support\Tarifs::prixFcfa('sportenf', 'Préparation Champion - Sport Enfant', '1 séance', 20000) }} FCFA</span>
                                     </div>
                                     <div class="tarif-item">
                                         <span class="label">Forfait 8 séances</span>
@@ -2027,7 +2027,7 @@ body {
                                         <span class="label">Forfait 12 séances</span>
                                         <span class="prix">200 000 FCFA</span>
                                     </div>
-                                    <button class="contact-btn" onclick="openInscriptionModal('Préparation Champion - Sport Enfant', '20000', '1 séance')">
+                                    <button class="contact-btn" onclick="openInscriptionModal('Préparation Champion - Sport Enfant', '{{ \App\Support\Tarifs::prix('sportenf', 'Préparation Champion - Sport Enfant', '1 séance', 20000) }}', '1 séance')">
     Je m'inscris
     <i class="fas fa-arrow-right"></i>
 </button>
@@ -2091,7 +2091,7 @@ body {
                                     <h4><i class="fas fa-tag"></i> Tarifs</h4>
                                     <div class="tarif-item">
                                         <span class="label">Séance</span>
-                                        <span class="prix">12 000 FCFA</span>
+                                        <span class="prix">{{ \App\Support\Tarifs::prixFcfa('sportenf', 'Team Challenge - Sport Enfant', '1 séance', 12000) }} FCFA</span>
                                     </div>
                                     <div class="tarif-item">
                                         <span class="label">Forfait 8 séances</span>
@@ -2101,7 +2101,7 @@ body {
                                         <span class="label">Forfait 12 séances</span>
                                         <span class="prix">110 000 FCFA</span>
                                     </div>
-                                    <button class="contact-btn" onclick="openInscriptionModal('Team Challenge - Sport Enfant', '12000', '1 séance')">
+                                    <button class="contact-btn" onclick="openInscriptionModal('Team Challenge - Sport Enfant', '{{ \App\Support\Tarifs::prix('sportenf', 'Team Challenge - Sport Enfant', '1 séance', 12000) }}', '1 séance')">
     Je m'inscris
     <i class="fas fa-arrow-right"></i>
 </button>

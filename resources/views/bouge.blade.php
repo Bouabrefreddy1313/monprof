@@ -1874,9 +1874,9 @@ body {
             <div class="tarif-card animate-scroll">
                 <div class="tarif-icon"><i class="fas fa-pencil-alt"></i></div>
                 <h3>Séance (1 heure)</h3>
-                <div class="tarif-price">10 000 <span>FCFA</span></div>
+                <div class="tarif-price">{{ \App\Support\Tarifs::prixFcfa('bouge', 'Bouge ta grammaire - Séance 1h', '1 séance', 10000) }} <span>FCFA</span></div>
                 <p class="tarif-desc">Une séance découverte ou ponctuelle pour tester l'activité.</p>
-                <button class="btn-tarif" onclick="openInscriptionModal('Bouge ta grammaire - Séance 1h', '10000', '1 séance')">
+                <button class="btn-tarif" onclick="openInscriptionModal('Bouge ta grammaire - Séance 1h', '{{ \App\Support\Tarifs::prix('bouge', 'Bouge ta grammaire - Séance 1h', '1 séance', 10000) }}', '1 séance')">
     Je m'inscris <i class="fas fa-arrow-right"></i>
 </button>
             </div>
@@ -1885,11 +1885,11 @@ body {
             <div class="tarif-card populaire animate-scroll">
                 <div class="tarif-icon"><i class="fas fa-book-open"></i></div>
                 <h3>Forfait mensuel (4 séances)</h3>
-                <div class="tarif-price">35 000 <span>FCFA</span></div>
+                <div class="tarif-price">{{ \App\Support\Tarifs::prixFcfa('bouge', 'Bouge ta grammaire - Forfait mensuel', '4 séances', 35000) }} <span>FCFA</span></div>
                 <p class="tarif-desc">Le forfait idéal pour une progression régulière sur le mois.</p>
 
 <!-- Forfait mensuel -->
-<button class="btn-tarif" onclick="openInscriptionModal('Bouge ta grammaire - Forfait mensuel', '35000', '4 séances')">
+<button class="btn-tarif" onclick="openInscriptionModal('Bouge ta grammaire - Forfait mensuel', '{{ \App\Support\Tarifs::prix('bouge', 'Bouge ta grammaire - Forfait mensuel', '4 séances', 35000) }}', '4 séances')">
     Je m'inscris <i class="fas fa-arrow-right"></i>
 </button>
             </div>
@@ -1898,9 +1898,9 @@ body {
             <div class="tarif-card animate-scroll">
                 <div class="tarif-icon"><i class="fas fa-rocket"></i></div>
                 <h3>Forfait intensif (8 séances)</h3>
-                <div class="tarif-price">65 000 <span>FCFA</span></div>
+                <div class="tarif-price">{{ \App\Support\Tarifs::prixFcfa('bouge', 'Bouge ta grammaire - Forfait intensif', '8 séances', 65000) }} <span>FCFA</span></div>
                 <p class="tarif-desc">Un programme intensif pour des résultats rapides et durables.</p>
-                <button class="btn-tarif" onclick="openInscriptionModal('Bouge ta grammaire - Forfait intensif', '65000', '8 séances')">
+                <button class="btn-tarif" onclick="openInscriptionModal('Bouge ta grammaire - Forfait intensif', '{{ \App\Support\Tarifs::prix('bouge', 'Bouge ta grammaire - Forfait intensif', '8 séances', 65000) }}', '8 séances')">
     Je m'inscris <i class="fas fa-arrow-right"></i>
 </button>
             </div>

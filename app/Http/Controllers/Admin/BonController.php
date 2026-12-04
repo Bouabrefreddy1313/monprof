@@ -10,6 +10,9 @@ use App\Services\Admin\Commandes\CommandeService;
 use App\Services\Admin\Commandes\Statut;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -27,12 +30,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class BonController extends Controller
 {
     public const ONGLETS = [
-        'entreprises' => 'Bons entreprises',
-        'cadeaux' => 'Bons cadeaux particuliers',
-        'commandes' => 'Commandes de bons',
-        'utilisations' => 'Utilisations',
-        'verifier' => 'Vérifier un bon',
+        'disponibles' => 'Bons disponibles',
+        'achetes' => 'Bons achetés',
+        'utilises' => 'Bons utilisés',
+        'verifier' => 'Vérifier un code de bon',
     ];
+
+    public const TYPES_LIBELLES = ['entreprises' => 'Bon de formation entreprise', 'cadeaux' => 'Bon cadeau particulier'];
 
     private const TYPES = ['entreprises', 'cadeaux'];
 
@@ -40,49 +44,77 @@ class BonController extends Controller
     {
     }
 
+    /**
+     * Trois vues, sans aucun montant encaissé (l'argent des achats est dans Commandes) :
+     *  - disponibles : le catalogue des bons (entreprises + cadeaux), à ajouter ou modifier
+     *  - achetes     : les bons achetés par les clients
+     *  - utilises    : les bons déjà utilisés (pour une formation)
+     */
     public function index(Request $request): View|RedirectResponse
     {
-        $onglet = array_key_exists((string) $request->query('onglet'), self::ONGLETS) ? $request->query('onglet') : 'entreprises';
+        $onglet = array_key_exists((string) $request->query('onglet'), self::ONGLETS) ? $request->query('onglet') : 'disponibles';
         if ($onglet === 'verifier') {
             return redirect()->route('admin.bons.verifier');
         }
 
-        $q = trim((string) $request->query('q', ''));
-        $donnees = ['onglet' => $onglet, 'onglets' => self::ONGLETS, 'q' => $q];
+        $q = mb_strtolower(trim((string) $request->query('q', '')));
+        $type = in_array($request->query('type'), self::TYPES, true) ? $request->query('type') : null;
+        $cherche = fn (array $l) => $q === '' || str_contains(mb_strtolower(implode(' ', array_filter($l, 'is_scalar'))), $q);
 
-        switch ($onglet) {
-            case 'entreprises':
-                $donnees['bons'] = Bon::query()
-                    ->when($q !== '', fn ($r) => $r->where(fn ($w) => $w->where('titre', 'like', "%$q%")->orWhere('code_unique', 'like', "%$q%")))
-                    ->latest()->paginate(20)->withQueryString();
-                break;
+        $lignes = match ($onglet) {
+            'disponibles' => $this->disponibles(),
+            'achetes' => $this->achetes(),
+            'utilises' => $this->utilises(),
+        };
+        $lignes = $lignes->filter(fn ($l) => (! $type || $l['type'] === $type) && $cherche($l))->sortByDesc('date')->values();
 
-            case 'cadeaux':
-                $donnees['bons'] = GiftVoucher::query()
-                    ->when($q !== '', fn ($r) => $r->where(fn ($w) => $w->where('title', 'like', "%$q%")->orWhere('code', 'like', "%$q%")
-                        ->orWhere('purchaser_email', 'like', "%$q%")->orWhere('beneficiary_email', 'like', "%$q%")))
-                    ->latest()->paginate(20)->withQueryString();
-                break;
+        $page = \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPage();
 
-            case 'commandes':
-                $lignes = $this->commandes->filtrer(
-                    $this->commandes->depuisSources(['bons-entreprises', 'bons-cadeaux']),
-                    ['q' => $q, 'statut' => $request->query('statut'), 'tri' => $request->query('tri', 'date'), 'sens' => $request->query('sens', 'desc')]
-                );
-                $donnees['commandes'] = $this->commandes->paginer($lignes);
-                $donnees['filtres'] = ['q' => $q, 'statut' => in_array($request->query('statut'), Statut::TOUS, true) ? $request->query('statut') : null,
-                    'tri' => $request->query('tri', 'date'), 'sens' => $request->query('sens', 'desc')];
-                break;
+        return view('admin.bons.index', [
+            'onglet' => $onglet, 'onglets' => self::ONGLETS, 'q' => $request->query('q', ''), 'type' => $type,
+            'lignes' => (new \Illuminate\Pagination\LengthAwarePaginator($lignes->forPage($page, 20)->values(), $lignes->count(), 20, $page,
+                ['path' => \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPath()]))->withQueryString(),
+            'compteurs' => ['disponibles' => $this->disponibles()->count(), 'achetes' => $this->achetes()->count(), 'utilises' => $this->utilises()->count()],
+        ]);
+    }
 
-            case 'utilisations':
-                $donnees['utilisations'] = UtilisationBon::with('bon')
-                    ->when($q !== '', fn ($r) => $r->where(fn ($w) => $w->where('nom_client', 'like', "%$q%")->orWhere('formation', 'like', "%$q%")
-                        ->orWhereHas('bon', fn ($b) => $b->where('code_unique', 'like', "%$q%"))))
-                    ->latest()->paginate(20)->withQueryString();
-                break;
-        }
+    private function disponibles(): \Illuminate\Support\Collection
+    {
+        return Bon::all()->map(fn ($b) => [
+            'type' => 'entreprises', 'id' => $b->id, 'titre' => $b->titre, 'description' => $b->description, 'image' => $b->image,
+            'montant' => $b->montant, 'code' => $b->code_unique, 'visible' => $b->statut === 'actif', 'date' => $b->created_at,
+        ])->concat(GiftVoucher::all()->map(fn ($b) => [
+            'type' => 'cadeaux', 'id' => $b->id, 'titre' => $b->title, 'description' => $b->description, 'image' => $b->image,
+            'montant' => $b->amount, 'code' => $b->code, 'visible' => in_array($b->status, ['active', 'actif'], true), 'date' => $b->created_at,
+        ]));
+    }
 
-        return view('admin.bons.index', $donnees);
+    private function achetes(): \Illuminate\Support\Collection
+    {
+        return DB::table('voucher_orders')->leftJoin('gift_vouchers', 'gift_vouchers.id', '=', 'voucher_orders.voucher_id')
+            ->select('voucher_orders.*', 'gift_vouchers.title as bon_titre')->get()
+            ->map(fn ($o) => ['type' => 'cadeaux', 'commande' => 'bons-cadeaux', 'id' => $o->id, 'titre' => $o->bon_titre ?? 'Bon cadeau',
+                'code' => $o->code, 'acheteur' => $o->email, 'telephone' => $o->phone, 'utilise' => (bool) $o->is_used,
+                'date' => $o->created_at ? Carbon::parse($o->created_at) : null])
+            ->concat(DB::table('pro_commandes')->leftJoin('pro_bons', 'pro_bons.id', '=', 'pro_commandes.bon_id')
+                ->select('pro_commandes.*', 'pro_bons.titre as bon_titre', 'pro_bons.code_unique as bon_code')->get()
+                ->map(fn ($o) => ['type' => 'entreprises', 'commande' => 'bons-entreprises', 'id' => $o->id, 'titre' => $o->bon_titre ?? 'Bon de formation',
+                    'code' => $o->bon_code, 'acheteur' => $o->email, 'telephone' => $o->telephone,
+                    'utilise' => $o->bon_id && DB::table('pro_utilisation_bons')->where('bon_id', $o->bon_id)->exists(),
+                    'date' => $o->created_at ? Carbon::parse($o->created_at) : null]));
+    }
+
+    private function utilises(): \Illuminate\Support\Collection
+    {
+        return DB::table('voucher_orders')->leftJoin('gift_vouchers', 'gift_vouchers.id', '=', 'voucher_orders.voucher_id')
+            ->leftJoin('formations', 'formations.id', '=', 'voucher_orders.formation_id')->where('voucher_orders.is_used', true)
+            ->select('voucher_orders.*', 'gift_vouchers.title as bon_titre', 'formations.titre as formation_titre')->get()
+            ->map(fn ($o) => ['type' => 'cadeaux', 'utilisation' => null, 'id' => $o->id, 'titre' => $o->bon_titre ?? 'Bon cadeau', 'code' => $o->code,
+                'client' => $o->email, 'formation' => $o->formation_titre, 'notes' => $o->notes,
+                'date' => $o->used_at ? Carbon::parse($o->used_at) : null])
+            ->concat(UtilisationBon::with('bon')->get()->map(fn ($u) => ['type' => 'entreprises', 'utilisation' => $u->id, 'id' => $u->id,
+                'titre' => $u->bon?->titre ?? 'Bon supprimé', 'code' => $u->bon?->code_unique, 'client' => $u->nom_client,
+                'formation' => $u->formation, 'notes' => null, 'date' => $u->created_at]));
     }
 
     // ---------- Bons entreprises (pro_bons) et bons cadeaux (gift_vouchers) ----------
@@ -99,17 +131,17 @@ class BonController extends Controller
         $this->verifierType($type);
 
         if ($type === 'entreprises') {
-            $valeurs = $request->validate($this->reglesEntreprise());
+            $valeurs = $this->avecImage($request, $request->validate($this->reglesEntreprise()), null);
             Bon::create($valeurs + ['statut' => $valeurs['statut'] ?? 'actif']); // code_unique généré par le modèle
         } else {
-            $valeurs = $request->validate($this->reglesCadeau());
+            $valeurs = $this->avecImage($request, $request->validate($this->reglesCadeau()), null);
             GiftVoucher::create($valeurs + [
                 'code' => strtoupper(Str::random(10)),
                 'status' => 'active',
             ]);
         }
 
-        return redirect()->route('admin.bons.index', ['onglet' => $type])->with('succes', 'Bon créé.');
+        return redirect()->route('admin.bons.index', ['onglet' => 'disponibles'])->with('succes', 'Bon créé.');
     }
 
     public function edit(string $type, int $id): View
@@ -120,16 +152,16 @@ class BonController extends Controller
     public function update(Request $request, string $type, int $id): RedirectResponse
     {
         $bon = $this->trouver($type, $id);
-        $bon->update($request->validate($type === 'entreprises' ? $this->reglesEntreprise() : $this->reglesCadeau()));
+        $bon->update($this->avecImage($request, $request->validate($type === 'entreprises' ? $this->reglesEntreprise() : $this->reglesCadeau()), $bon));
 
-        return redirect()->route('admin.bons.index', ['onglet' => $type])->with('succes', 'Bon modifié.');
+        return redirect()->route('admin.bons.index', ['onglet' => 'disponibles'])->with('succes', 'Bon modifié.');
     }
 
     public function destroy(string $type, int $id): RedirectResponse
     {
         $this->trouver($type, $id)->delete();
 
-        return redirect()->route('admin.bons.index', ['onglet' => $type])->with('succes', 'Bon supprimé.');
+        return redirect()->route('admin.bons.index', ['onglet' => 'disponibles'])->with('succes', 'Bon supprimé.');
     }
 
     // ---------- Utilisations (pro_utilisation_bons) ----------
@@ -158,7 +190,7 @@ class BonController extends Controller
 
         UtilisationBon::create(['bon_id' => $bon->id, 'nom_client' => $request->nom_client, 'formation' => $request->formation]);
 
-        return redirect()->route('admin.bons.index', ['onglet' => 'utilisations'])->with('succes', 'Utilisation du bon enregistrée.');
+        return redirect()->route('admin.bons.index', ['onglet' => 'utilises'])->with('succes', 'Utilisation du bon enregistrée.');
     }
 
     public function destroyUtilisation(int $id): RedirectResponse
@@ -184,6 +216,23 @@ class BonController extends Controller
         return $type === 'entreprises' ? Bon::findOrFail($id) : GiftVoucher::findOrFail($id);
     }
 
+    /** Image du bon : nouvelle image envoyée, ou retrait demandé. */
+    private function avecImage(Request $request, array $valeurs, $bon): array
+    {
+        unset($valeurs['image']);
+        if ($request->hasFile('image')) {
+            if ($bon?->image) {
+                Storage::disk('public')->delete($bon->image);
+            }
+            $valeurs['image'] = $request->file('image')->store('bons', 'public');
+        } elseif ($bon && $request->boolean('image_supprimer')) {
+            Storage::disk('public')->delete((string) $bon->image);
+            $valeurs['image'] = null;
+        }
+
+        return $valeurs;
+    }
+
     private function reglesEntreprise(): array
     {
         return [
@@ -191,6 +240,7 @@ class BonController extends Controller
             'description' => 'required|string|max:5000',
             'montant' => 'required|numeric|min:0',
             'statut' => 'nullable|in:actif,inactif',
+            'image' => 'nullable|image|max:4096',
         ];
     }
 
@@ -200,6 +250,7 @@ class BonController extends Controller
             'title' => 'required|string|max:255',
             'amount' => 'required|integer|min:5000',
             'description' => 'nullable|string|max:255',
+            'image' => 'nullable|image|max:4096',
         ];
     }
 }

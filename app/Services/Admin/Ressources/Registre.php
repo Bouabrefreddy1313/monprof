@@ -48,6 +48,49 @@ final class Registre
         return Route::has($route) ? [$libelle, route($route, $params), $icone] : null;
     }
 
+    /** Colonnes communes des listes d'inscriptions (suivi, sans montant). */
+    private static function colonnesInscription(string $libelle): array
+    {
+        return [
+            'reference' => ['label' => 'Référence', 'calcule' => true, 'valeur' => fn ($l) => 'INS-' . substr((string) $l->created_at, 0, 4) . '-' . str_pad((string) $l->id, 4, '0', STR_PAD_LEFT)],
+            'nom_enfant' => ['label' => $libelle, 'principal' => true, 'valeur' => fn ($l) => trim($l->nom_enfant . ($l->age_enfant ? ' (' . $l->age_enfant . ' ans)' : ''))],
+            'nom_parent' => ['label' => 'Parent / contact'],
+            'telephone' => ['label' => 'Téléphone', 'type' => 'telephone'],
+            'activite' => ['label' => 'Programme / activité', 'limite' => 60],
+            'jours' => ['label' => 'Jours et horaire', 'calcule' => true, 'valeur' => fn ($l) => \App\Services\Admin\Commandes\Categorie::jours($l->jours, $l->horaire) ?? '—'],
+            'date_contact' => ['label' => 'Suivi', 'valeur' => fn ($l) => $l->date_contact ? 'Contacté le ' . \Illuminate\Support\Carbon::parse($l->date_contact)->format('d/m/Y') : 'À contacter'],
+            'created_at' => ['label' => 'Inscrit le', 'type' => 'date'],
+        ];
+    }
+
+    private static function champsInscription(): array
+    {
+        return [
+            'nom_enfant' => ['label' => "Nom de l'élève / du participant", 'regles' => 'required|string|max:255'],
+            'age_enfant' => ['label' => 'Âge', 'type' => 'nombre', 'regles' => 'nullable|integer|min:1|max:99'],
+            'nom_parent' => ['label' => 'Nom du parent / contact', 'regles' => 'required|string|max:255'],
+            'telephone' => ['label' => 'Téléphone', 'regles' => 'required|string|max:50'],
+            'email' => ['label' => 'E-mail', 'type' => 'email', 'regles' => 'nullable|email|max:255'],
+            'activite' => ['label' => 'Programme / activité', 'regles' => 'required|string|max:255', 'pleine_largeur' => true],
+            'lieu' => ['label' => 'Lieu', 'type' => 'select', 'options' => ['domicile' => 'À domicile', 'en_ligne' => 'En ligne', 'centre' => 'Au centre'], 'regles' => 'nullable|in:domicile,en_ligne,centre'],
+            'horaire' => ['label' => 'Horaire', 'regles' => 'nullable|string|max:255'],
+            'date_debut' => ['label' => 'Date de début', 'type' => 'date', 'regles' => 'nullable|date'],
+            'notes_admin' => ['label' => 'Notes de suivi', 'type' => 'zone', 'regles' => 'nullable|string|max:5000'],
+        ];
+    }
+
+    /** Slug unique dans une table (ex. « Atelier théâtre » -> atelier-theatre, atelier-theatre-2...). */
+    private static function slugUnique(string $table, string $titre): string
+    {
+        $base = Str::slug($titre) ?: 'activite';
+        $slug = $base;
+        for ($i = 2; DB::table($table)->where('slug', $slug)->exists(); $i++) {
+            $slug = $base . '-' . $i;
+        }
+
+        return $slug;
+    }
+
     private const OUI_NON = ['1' => 'Oui', '0' => 'Non'];
 
     // ---------------------------------------------------------------- définitions
@@ -60,7 +103,7 @@ final class Registre
 
             // ===================== FORMATIONS PROFESSIONNELLES : entreprises =====================
             [
-                'cle' => 'pro-domaines', 'rubrique' => 'formations', 'groupe' => 'Entreprises',
+                'cle' => 'pro-domaines', 'bouton' => "Ajouter un domaine", 'rubrique' => 'formations', 'groupe' => 'Entreprises',
                 'titre' => 'Domaines', 'singulier' => 'domaine', 'table' => 'pro_domaines',
                 'colonnes' => [
                     'titre' => ['label' => 'Domaine', 'principal' => true],
@@ -69,11 +112,12 @@ final class Registre
                 ],
                 'champs' => ['titre' => ['label' => 'Titre', 'regles' => 'required|string|max:255']],
                 'recherche' => ['titre'], 'tri' => ['titre', 'asc'],
-                'liens' => fn ($l) => [self::lien('Voir sur le site', 'entreprises.domaines.show', $l->id)],
+                'liens' => fn ($l) => [
+                    self::lien('Voir les formations de ce domaine', 'admin.ressources.index', ['pro-formations', 'f' => ['domaine_id' => $l->id]], 'chapeau'),self::lien('Voir sur le site', 'entreprises.domaines.show', $l->id)],
                 'confirmation' => 'Supprimer ce domaine supprime aussi ses formations et catalogues. Continuer ?',
             ],
             [
-                'cle' => 'pro-formations', 'rubrique' => 'formations', 'groupe' => 'Entreprises',
+                'cle' => 'pro-formations', 'bouton' => "Ajouter une formation", 'rubrique' => 'formations', 'groupe' => 'Entreprises',
                 'titre' => 'Formations', 'singulier' => 'formation', 'table' => 'pro_formations',
                 'colonnes' => [
                     'image' => ['label' => 'Image', 'type' => 'image', 'dossier' => 'formations'],
@@ -90,11 +134,12 @@ final class Registre
                 ],
                 'recherche' => ['nom', 'description'], 'tri' => ['nom', 'asc'],
                 'filtres' => ['domaine_id' => ['label' => 'Domaine', 'options' => self::liste('pro_domaines', 'titre')]],
-                'liens' => fn ($l) => [self::lien('Voir sur le site', 'entreprises.formations.show', $l->id)],
+                'liens' => fn ($l) => [
+                    self::lien('Voir les sous-formations de cette formation', 'admin.ressources.index', ['pro-sous-formations', 'f' => ['formation_id' => $l->id]], 'grille'),self::lien('Voir sur le site', 'entreprises.formations.show', $l->id)],
                 'confirmation' => 'Supprimer cette formation supprime aussi ses sous-formations et leurs cours. Continuer ?',
             ],
             [
-                'cle' => 'pro-sous-formations', 'rubrique' => 'formations', 'groupe' => 'Entreprises',
+                'cle' => 'pro-sous-formations', 'bouton' => "Ajouter une sous-formation", 'rubrique' => 'formations', 'groupe' => 'Entreprises',
                 'titre' => 'Sous-formations', 'singulier' => 'sous-formation', 'table' => 'pro_sous_formations',
                 'colonnes' => [
                     'image' => ['label' => 'Image', 'type' => 'image'],
@@ -110,11 +155,12 @@ final class Registre
                 ],
                 'recherche' => ['nom', 'description'], 'tri' => ['nom', 'asc'],
                 'filtres' => ['formation_id' => ['label' => 'Formation', 'options' => self::liste('pro_formations', 'nom')]],
-                'liens' => fn ($l) => [self::lien('Voir sur le site', 'entreprises.sous-formations.show', $l->id)],
+                'liens' => fn ($l) => [
+                    self::lien('Voir les cours de cette sous-formation', 'admin.ressources.index', ['pro-cours', 'f' => ['sous_formation_id' => $l->id]], 'livre'),self::lien('Voir sur le site', 'entreprises.sous-formations.show', $l->id)],
                 'confirmation' => 'Supprimer cette sous-formation supprime aussi ses cours. Continuer ?',
             ],
             [
-                'cle' => 'pro-cours', 'rubrique' => 'formations', 'groupe' => 'Entreprises',
+                'cle' => 'pro-cours', 'bouton' => "Ajouter un cours", 'rubrique' => 'formations', 'groupe' => 'Entreprises',
                 'titre' => 'Cours', 'singulier' => 'cours', 'table' => 'pro_cours',
                 'colonnes' => [
                     'reference_formation' => ['label' => 'Réf.'],
@@ -165,7 +211,7 @@ final class Registre
                 ],
             ],
             [
-                'cle' => 'pro-catalogues', 'rubrique' => 'formations', 'groupe' => 'Entreprises',
+                'cle' => 'pro-catalogues', 'bouton' => "Ajouter un catalogue PDF", 'rubrique' => 'formations', 'groupe' => 'Entreprises',
                 'titre' => 'Catalogues PDF', 'singulier' => 'catalogue', 'table' => 'pro_catalogues',
                 'colonnes' => [
                     'titre' => ['label' => 'Catalogue', 'principal' => true],
@@ -181,7 +227,7 @@ final class Registre
                 'recherche' => ['titre'], 'tri' => ['created_at', 'desc'],
             ],
             [
-                'cle' => 'pro-formateurs', 'rubrique' => 'formations', 'groupe' => 'Entreprises',
+                'cle' => 'pro-formateurs', 'bouton' => "Ajouter un formateur", 'rubrique' => 'formations', 'groupe' => 'Entreprises',
                 'titre' => 'Formateurs', 'singulier' => 'formateur', 'table' => 'pro_formateurs',
                 'commercial' => true, // les commerciaux gèrent aussi les formateurs (comme dans leur ancien dashboard)
                 'colonnes' => [
@@ -211,7 +257,7 @@ final class Registre
 
             // ===================== FORMATIONS PROFESSIONNELLES : particuliers =====================
             [
-                'cle' => 'formations', 'rubrique' => 'formations', 'groupe' => 'Particuliers',
+                'cle' => 'formations', 'bouton' => "Ajouter une formation", 'rubrique' => 'formations', 'groupe' => 'Particuliers',
                 'titre' => 'Formations', 'singulier' => 'formation', 'table' => 'formations',
                 'colonnes' => [
                     'titre' => ['label' => 'Formation', 'principal' => true],
@@ -229,10 +275,11 @@ final class Registre
                 'recherche' => ['titre', 'description'], 'tri' => ['titre', 'asc'],
                 'filtres' => ['categorie' => ['label' => 'Catégorie', 'options' => ['transversale' => 'Transversale', 'metier' => 'Métier'],
                     'requete' => fn ($q, $v) => $q->where('categorie', 'like', "%{$v}%")]],
-                'liens' => fn ($l) => [self::lien('Voir sur le site', 'particuliers.sous_formations', $l->id)],
+                'liens' => fn ($l) => [
+                    self::lien('Voir les sous-formations de cette formation', 'admin.ressources.index', ['sous-formations', 'f' => ['formation_id' => $l->id]], 'grille'),self::lien('Voir sur le site', 'particuliers.sous_formations', $l->id)],
             ],
             [
-                'cle' => 'sous-formations', 'rubrique' => 'formations', 'groupe' => 'Particuliers',
+                'cle' => 'sous-formations', 'bouton' => "Ajouter une sous-formation", 'rubrique' => 'formations', 'groupe' => 'Particuliers',
                 'titre' => 'Sous-formations', 'singulier' => 'sous-formation', 'table' => 'sous_formations',
                 'colonnes' => [
                     'titre' => ['label' => 'Sous-formation', 'principal' => true],
@@ -246,10 +293,11 @@ final class Registre
                 ],
                 'recherche' => ['titre'], 'tri' => ['titre', 'asc'],
                 'filtres' => ['formation_id' => ['label' => 'Formation', 'options' => self::liste('formations', 'titre')]],
-                'liens' => fn ($l) => [self::lien('Voir sur le site', 'particuliers.sous_formation_cours', $l->id)],
+                'liens' => fn ($l) => [
+                    self::lien('Voir les cours de cette sous-formation', 'admin.ressources.index', ['cours', 'f' => ['sous_formation_id' => $l->id]], 'livre'),self::lien('Voir sur le site', 'particuliers.sous_formation_cours', $l->id)],
             ],
             [
-                'cle' => 'cours', 'rubrique' => 'formations', 'groupe' => 'Particuliers',
+                'cle' => 'cours', 'bouton' => "Ajouter un cours", 'rubrique' => 'formations', 'groupe' => 'Particuliers',
                 'titre' => 'Cours', 'singulier' => 'cours', 'table' => 'cours',
                 'colonnes' => [
                     'titre' => ['label' => 'Cours', 'principal' => true, 'limite' => 90],
@@ -278,13 +326,14 @@ final class Registre
                 'recherche' => ['titre', 'lieu', 'formateur'], 'tri' => ['titre', 'asc'],
                 'filtres' => [
                     'formation_id' => ['label' => 'Formation', 'options' => self::liste('formations', 'titre')],
+                    'sous_formation_id' => ['label' => 'Sous-formation', 'options' => self::liste('sous_formations', 'titre')],
                 ],
                 'liens' => fn ($l) => [self::lien('Voir sur le site', 'particuliers.cours', $l->id)],
             ],
 
             // ===================== SOUTIEN SCOLAIRE =====================
             [
-                'cle' => 'demandes-soutien', 'rubrique' => 'soutien',
+                'cle' => 'demandes-soutien', 'bouton' => "Ajouter une demande de soutien", 'rubrique' => 'soutien',
                 'titre' => 'Demandes de soutien', 'singulier' => 'demande', 'table' => 'reponses',
                 'colonnes' => [
                     'nom' => ['label' => 'Élève / parent', 'principal' => true, 'valeur' => fn ($l) => trim($l->prenom . ' ' . $l->nom)],
@@ -307,13 +356,13 @@ final class Registre
                     'commentaire' => ['label' => 'Commentaire', 'type' => 'zone', 'regles' => 'nullable|string'],
                 ],
                 'recherche' => ['nom', 'prenom', 'email', 'telephone', 'cours', 'niveau_scolaire'], 'tri' => ['created_at', 'desc'],
-                'liens' => fn ($l) => [['Paiement et facture', route('admin.commandes.show', ['demandes-soutien', $l->id]), 'panier']],
+                'liens' => fn ($l) => [['Voir dans Commandes', route('admin.commandes.show', ['demandes-soutien', $l->id]), 'panier']],
                 'valeurs_creation' => ['statut' => 0],
             ],
 
             // ===================== PETITS BILINGUES =====================
             [
-                'cle' => 'bilingues-groupes', 'rubrique' => 'bilingues',
+                'cle' => 'bilingues-groupes', 'bouton' => "Ajouter un groupe d'âge", 'rubrique' => 'soutien',
                 'titre' => "Groupes d'âge", 'singulier' => 'groupe', 'table' => 'tarif_groupes',
                 'base' => fn ($q) => $q->where('page', 'petit'),
                 'colonnes' => [
@@ -341,9 +390,154 @@ final class Registre
                 'liens' => fn ($l) => [['Ateliers et tarifs', route('admin.tarifs.index', ['rubrique' => 'bilingues']), 'ticket']],
             ],
 
+
+            // ===================== SOUTIEN SCOLAIRE : suivi (sans paiement) =====================
+            [
+                'cle' => 'inscriptions-soutien', 'rubrique' => 'soutien', 'bouton' => null,
+                'titre' => 'Inscriptions (suivi)', 'singulier' => 'inscription', 'table' => 'inscriptions',
+                'ajout' => false,
+                'base' => fn ($q) => $q->where(fn ($w) => $w->where(fn ($a) => \App\Services\Admin\Commandes\Categorie::sqlInscriptions($a, 'soutien'))
+                    ->orWhere(fn ($b) => \App\Services\Admin\Commandes\Categorie::sqlInscriptions($b, 'bilingues'))),
+                'colonnes' => self::colonnesInscription('Élève'),
+                'champs' => self::champsInscription(),
+                'recherche' => ['nom_enfant', 'nom_parent', 'telephone', 'email', 'activite'], 'tri' => ['created_at', 'desc'],
+                'filtres' => [
+                    'niveau' => ['label' => 'Niveau', 'options' => ['primaire' => 'Primaire', 'coll' => 'Collège', 'lyc' => 'Lycée', 'bilingue' => 'Les Petits Bilingues'],
+                        'requete' => fn ($q, $v) => $q->whereRaw('LOWER(activite) LIKE ?', ['%' . $v . '%'])],
+                    'suivi' => ['label' => 'Suivi', 'options' => ['a_contacter' => 'À contacter', 'contacte' => 'Déjà contacté'],
+                        'requete' => fn ($q, $v) => $v === 'contacte' ? $q->whereNotNull('date_contact') : $q->whereNull('date_contact')],
+                ],
+                'actions_ligne' => fn ($l) => $l->date_contact ? [] : [['Marquer comme contacté', route('admin.inscriptions.contacte', $l->id), 'coche']],
+                'liens' => fn ($l) => [['Voir le paiement dans Commandes', route('admin.commandes.show', ['inscriptions', $l->id]), 'panier']],
+                'aide' => "Suivi des inscriptions : contacter la famille, noter les informations utiles. Le paiement se valide dans « Commandes – À traiter ».",
+            ],
+            [
+                'cle' => 'commandes-cours', 'rubrique' => 'soutien', 'bouton' => null,
+                'titre' => 'Commandes de cours (suivi)', 'singulier' => 'commande de cours', 'table' => 'orders',
+                'ajout' => false,
+                'colonnes' => [
+                    'nom' => ['label' => 'Client', 'principal' => true],
+                    'numero' => ['label' => 'Téléphone', 'type' => 'telephone'],
+                    'cours' => ['label' => 'Cours demandé', 'limite' => 70],
+                    'mode_de_formation' => ['label' => 'Mode'],
+                    'commentaire' => ['label' => 'Commentaire', 'limite' => 60],
+                    'created_at' => ['label' => 'Reçue le', 'type' => 'date'],
+                ],
+                'champs' => [
+                    'nom' => ['label' => 'Nom', 'regles' => 'required|string|max:255'],
+                    'email' => ['label' => 'E-mail', 'type' => 'email', 'regles' => 'nullable|email|max:255'],
+                    'numero' => ['label' => 'Téléphone', 'regles' => 'nullable|string|max:50'],
+                    'commune' => ['label' => 'Commune', 'regles' => 'nullable|string|max:255'],
+                    'cours' => ['label' => 'Cours', 'regles' => 'nullable|string|max:255'],
+                    'mode_de_formation' => ['label' => 'Mode de formation', 'regles' => 'nullable|string|max:255'],
+                    'duree' => ['label' => 'Durée', 'regles' => 'nullable|string|max:255'],
+                    'commentaire' => ['label' => 'Commentaire', 'type' => 'zone', 'regles' => 'nullable|string'],
+                ],
+                'recherche' => ['nom', 'email', 'numero', 'cours'], 'tri' => ['created_at', 'desc'],
+                'liens' => fn ($l) => [['Voir dans Commandes', route('admin.commandes.show', ['commandes-cours', $l->id]), 'panier']],
+            ],
+
+            // ===================== ACTIVITÉS EXTRASCOLAIRES =====================
+            [
+                'cle' => 'inscriptions-activites', 'rubrique' => 'activites', 'bouton' => null,
+                'titre' => 'Inscrits', 'singulier' => 'inscription', 'table' => 'inscriptions',
+                'ajout' => false,
+                'base' => fn ($q) => \App\Services\Admin\Commandes\Categorie::sqlInscriptions($q, 'activites'),
+                'colonnes' => self::colonnesInscription('Participant'),
+                'champs' => self::champsInscription(),
+                'recherche' => ['nom_enfant', 'nom_parent', 'telephone', 'email', 'activite'], 'tri' => ['created_at', 'desc'],
+                'filtres' => [
+                    'activite' => ['label' => 'Activité', 'options' => fn () => tap(\Illuminate\Support\Facades\DB::table('inscriptions'),
+                        fn ($q) => \App\Services\Admin\Commandes\Categorie::sqlInscriptions($q, 'activites'))->distinct()->orderBy('activite')->pluck('activite', 'activite')->all()],
+                ],
+                'actions_ligne' => fn ($l) => $l->date_contact ? [] : [['Marquer comme contacté', route('admin.inscriptions.contacte', $l->id), 'coche']],
+                'liens' => fn ($l) => [
+                    ['Ajouter une note de progression', route('admin.ressources.create', ['progressions', 'inscription_id' => $l->id]), 'graphique'],
+                    ['Voir le paiement dans Commandes', route('admin.commandes.show', ['inscriptions', $l->id]), 'panier'],
+                ],
+                'detail_supplementaire' => 'admin.activites._suivi',
+            ],
+            [
+                'cle' => 'progressions', 'rubrique' => 'activites', 'bouton' => 'Ajouter une note de progression',
+                'titre' => 'Progression', 'singulier' => 'note de progression', 'table' => 'activite_progressions',
+                'colonnes' => [
+                    'inscription_id' => ['label' => 'Participant et activité', 'principal' => true, 'valeur' => fn ($l) => optional(\Illuminate\Support\Facades\DB::table('inscriptions')->find($l->inscription_id),
+                        fn ($i) => trim($i->nom_enfant . ' — ' . $i->activite))],
+                    'date' => ['label' => 'Date', 'type' => 'date'],
+                    'niveau' => ['label' => 'Niveau', 'valeur' => fn ($l) => $l->niveau ? str_repeat('★', $l->niveau) . str_repeat('☆', 5 - $l->niveau) : '—'],
+                    'commentaire' => ['label' => 'Observation', 'limite' => 100],
+                    'auteur' => ['label' => 'Noté par'],
+                ],
+                'champs' => [
+                    'inscription_id' => ['label' => 'Participant', 'type' => 'recherche', 'recherche' => ['inscriptions', 'nom_enfant'], 'relation' => ['inscriptions', 'nom_enfant'],
+                        'regles' => 'required|exists:inscriptions,id', 'pleine_largeur' => true],
+                    'date' => ['label' => 'Date', 'type' => 'date', 'regles' => 'required|date', 'defaut' => now()->toDateString()],
+                    'niveau' => ['label' => 'Niveau atteint', 'type' => 'select', 'options' => [1 => '★ Débutant', 2 => '★★ En progrès', 3 => '★★★ Bon niveau', 4 => '★★★★ Très bon niveau', 5 => '★★★★★ Excellent'], 'regles' => 'nullable|integer|min:1|max:5'],
+                    'commentaire' => ['label' => 'Observation', 'type' => 'zone', 'regles' => 'required|string|max:5000'],
+                ],
+                'recherche' => ['commentaire'], 'tri' => ['date', 'desc'],
+                'avant' => fn (array $v, $ex) => $ex ? $v : $v + ['auteur' => \App\Services\Admin\Equipe::connecte()?->nom()],
+            ],
+            [
+                'cle' => 'activites', 'rubrique' => 'activites', 'bouton' => 'Ajouter une activité',
+                'titre' => 'Activités du site', 'singulier' => 'activité', 'table' => 'activites',
+                'colonnes' => [
+                    'image' => ['label' => 'Image', 'type' => 'image', 'dossier' => 'activites'],
+                    'titre' => ['label' => 'Activité', 'principal' => true],
+                    'categorie' => ['label' => 'Catégorie'],
+                    'public' => ['label' => 'Pour qui'],
+                    'actif' => ['label' => 'Visible sur le site', 'type' => 'bool'],
+                ],
+                'champs' => [
+                    'titre' => ['label' => "Nom de l'activité", 'regles' => 'required|string|max:255'],
+                    'categorie' => ['label' => 'Catégorie', 'regles' => 'nullable|string|max:255', 'aide' => 'Ex. Sport, Musique, Numérique, Lecture'],
+                    'public' => ['label' => 'Pour qui ?', 'regles' => 'nullable|string|max:255', 'aide' => 'Ex. Enfants de 6 à 12 ans'],
+                    'accroche' => ['label' => 'Phrase d’accroche', 'regles' => 'nullable|string|max:255', 'pleine_largeur' => true],
+                    'description' => ['label' => 'Présentation', 'type' => 'zone', 'regles' => 'nullable|string|max:10000'],
+                    'points_forts' => ['label' => 'Points forts (un par ligne)', 'type' => 'lignes', 'json' => true, 'regles' => 'nullable|string|max:5000'],
+                    'image' => ['label' => 'Image', 'type' => 'image', 'dossier' => 'activites', 'regles' => 'nullable|image|max:4096'],
+                    'ordre' => ['label' => "Ordre d'affichage", 'type' => 'nombre', 'regles' => 'nullable|integer|min:0', 'defaut' => 0],
+                    'actif' => ['label' => 'Visible sur le site', 'type' => 'bool', 'defaut' => true],
+                ],
+                'recherche' => ['titre', 'categorie'], 'tri' => ['ordre', 'asc'],
+                'avant' => fn (array $v, $ex) => $ex ? $v : $v + ['slug' => self::slugUnique('activites', $v['titre'] ?? 'activite')],
+                'liens' => fn ($l) => [
+                    self::lien("Modifier les tarifs de cette activité", 'admin.tarifs.index', ['rubrique' => 'activites', 'page' => 'activite-' . $l->slug], 'ticket'),
+                    self::lien("Voir la page de l'activité", 'particuliers.activites.show', $l->slug),
+                ],
+                'aide' => "Chaque activité ajoutée ici a sa propre page sur le site (titre, présentation, image, tarifs). Les tarifs se règlent avec le bouton « Modifier les tarifs ».",
+            ],
+
+            // ===================== FORMATIONS : réservations (suivi) =====================
+            [
+                'cle' => 'reservations', 'rubrique' => 'formations', 'groupe' => 'Particuliers', 'bouton' => null,
+                'titre' => 'Réservations', 'singulier' => 'réservation', 'table' => 'reservations',
+                'ajout' => false,
+                'colonnes' => [
+                    'nom' => ['label' => 'Participant', 'principal' => true],
+                    'telephone' => ['label' => 'Téléphone', 'type' => 'telephone'],
+                    'cours_id' => ['label' => 'Formation', 'type' => 'relation', 'relation' => ['cours', 'titre'], 'limite' => 60],
+                    'formule' => ['label' => 'Formule'],
+                    'session' => ['label' => 'Session'],
+                    'places_reservees' => ['label' => 'Places', 'type' => 'nombre'],
+                    'created_at' => ['label' => 'Réservé le', 'type' => 'date'],
+                ],
+                'champs' => [
+                    'nom' => ['label' => 'Nom', 'regles' => 'required|string|max:255'],
+                    'email' => ['label' => 'E-mail', 'type' => 'email', 'regles' => 'nullable|email|max:255'],
+                    'telephone' => ['label' => 'Téléphone', 'regles' => 'nullable|string|max:50'],
+                    'ville' => ['label' => 'Ville', 'regles' => 'nullable|string|max:255'],
+                    'session' => ['label' => 'Session', 'regles' => 'nullable|string|max:255'],
+                    'places_reservees' => ['label' => 'Places réservées', 'type' => 'nombre', 'regles' => 'nullable|integer|min:1'],
+                    'message' => ['label' => 'Message', 'type' => 'zone', 'regles' => 'nullable|string'],
+                ],
+                'recherche' => ['nom', 'email', 'telephone', 'session'], 'tri' => ['created_at', 'desc'],
+                'liens' => fn ($l) => [['Voir le paiement dans Commandes', route('admin.commandes.show', ['reservations', $l->id]), 'panier']],
+            ],
+
             // ===================== AUTRES SERVICES =====================
             [
-                'cle' => 'videos', 'rubrique' => 'autres',
+                'cle' => 'videos', 'bouton' => "Ajouter une vidéo DCG / DSCG", 'rubrique' => 'formations', 'groupe' => 'Particuliers',
                 'titre' => 'Vidéos DCG / DSCG', 'singulier' => 'vidéo', 'table' => 'formation_videos',
                 'colonnes' => [
                     'thumbnail' => ['label' => 'Miniature', 'type' => 'image'],
@@ -374,7 +568,7 @@ final class Registre
                 'liens' => fn ($l) => [self::lien('Voir sur le site', 'particuliers.video.show', $l->id)],
             ],
             [
-                'cle' => 'matieres', 'rubrique' => 'autres',
+                'cle' => 'matieres', 'bouton' => "Ajouter une matière", 'rubrique' => 'formations', 'groupe' => 'Particuliers',
                 'titre' => 'Matières', 'singulier' => 'matière', 'table' => 'matieres',
                 'colonnes' => [
                     'image' => ['label' => 'Image', 'type' => 'image'],
@@ -392,10 +586,11 @@ final class Registre
                     'image' => ['label' => 'Image', 'type' => 'image', 'dossier' => 'images', 'regles' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048'],
                 ],
                 'recherche' => ['nom', 'type'], 'tri' => ['nom', 'asc'],
-                'liens' => fn ($l) => [self::lien('Voir sur le site', 'particuliers.matieres.show', $l->id)],
+                'liens' => fn ($l) => [
+                    self::lien('Voir les leçons de cette matière', 'admin.ressources.index', ['lecons', 'f' => ['matiere_id' => $l->id]], 'livre'),self::lien('Voir sur le site', 'particuliers.matieres.show', $l->id)],
             ],
             [
-                'cle' => 'lecons', 'rubrique' => 'autres',
+                'cle' => 'lecons', 'bouton' => "Ajouter une leçon", 'rubrique' => 'formations', 'groupe' => 'Particuliers',
                 'titre' => 'Leçons', 'singulier' => 'leçon', 'table' => 'lecons',
                 'colonnes' => [
                     'titre' => ['label' => 'Leçon', 'principal' => true],
@@ -413,61 +608,30 @@ final class Registre
                 'filtres' => ['matiere_id' => ['label' => 'Matière', 'options' => self::liste('matieres', 'nom')]],
             ],
 
-            // ===================== CLIENTS ET UTILISATEURS =====================
-            [
-                'cle' => 'clients-particuliers', 'rubrique' => 'clients',
-                'titre' => 'Comptes particuliers', 'singulier' => 'compte particulier', 'table' => 'users',
-                'colonnes' => [
-                    'name' => ['label' => 'Nom', 'principal' => true],
-                    'email' => ['label' => 'E-mail', 'type' => 'email'],
-                    'achats' => ['label' => 'Achats vidéos', 'calcule' => true, 'valeur' => fn ($l) => DB::table('paiement_videos')->where('user_id', $l->id)->count()],
-                    'created_at' => ['label' => 'Inscrit le', 'type' => 'date'],
-                ],
-                'champs' => [
-                    'name' => ['label' => 'Nom', 'regles' => 'required|string|max:255'],
-                    'email' => ['label' => 'E-mail', 'type' => 'email', 'regles' => 'required|email|max:255|unique:users,email'],
-                    'password' => ['label' => 'Mot de passe', 'type' => 'motdepasse', 'regles' => 'required|string|min:8', 'aide' => 'Laisser vide pour ne pas le changer.'],
-                ],
-                'recherche' => ['name', 'email'], 'tri' => ['created_at', 'desc'],
-            ],
-            [
-                'cle' => 'clients-entreprises', 'rubrique' => 'clients',
-                'titre' => 'Comptes entreprises', 'singulier' => 'compte entreprise', 'table' => 'pro_users',
-                'colonnes' => [
-                    'name' => ['label' => 'Nom', 'principal' => true],
-                    'email' => ['label' => 'E-mail', 'type' => 'email'],
-                    'role' => ['label' => 'Rôle', 'type' => 'badge', 'options' => ['user' => 'Client', 'commercial' => 'Commercial', 'admin' => 'Admin']],
-                    'created_at' => ['label' => 'Inscrit le', 'type' => 'date'],
-                ],
-                'champs' => [
-                    'name' => ['label' => 'Nom', 'regles' => 'required|string|max:255'],
-                    'email' => ['label' => 'E-mail', 'type' => 'email', 'regles' => 'required|email|max:255|unique:pro_users,email'],
-                    'role' => ['label' => 'Rôle', 'type' => 'select', 'options' => ['user' => 'Client', 'commercial' => 'Commercial (accès au dashboard)', 'admin' => 'Admin'], 'regles' => 'required|in:user,commercial,admin', 'defaut' => 'user'],
-                    'password' => ['label' => 'Mot de passe', 'type' => 'motdepasse', 'regles' => 'required|string|min:8', 'aide' => 'Laisser vide pour ne pas le changer.'],
-                ],
-                'recherche' => ['name', 'email'], 'tri' => ['created_at', 'desc'],
-                'filtres' => ['role' => ['label' => 'Rôle', 'options' => ['user' => 'Client', 'commercial' => 'Commercial', 'admin' => 'Admin']]],
-            ],
-
             // ===================== AVIS =====================
             [
-                'cle' => 'avis', 'rubrique' => 'avis',
+                'cle' => 'avis', 'bouton' => "Ajouter un avis", 'rubrique' => 'avis',
                 'titre' => 'Avis', 'singulier' => 'avis', 'table' => 'pro_avis',
                 'colonnes' => [
                     'nom' => ['label' => 'Auteur', 'principal' => true],
                     'etoiles' => ['label' => 'Note', 'valeur' => fn ($l) => str_repeat('★', (int) $l->etoiles) . str_repeat('☆', 5 - (int) $l->etoiles)],
                     'commentaire' => ['label' => 'Commentaire', 'limite' => 120],
                     'cours_id' => ['label' => 'Cours', 'type' => 'relation', 'relation' => ['pro_cours', 'titre'], 'limite' => 60],
+                    'publie' => ['label' => 'Publié sur le site', 'type' => 'bool'],
                     'created_at' => ['label' => 'Date', 'type' => 'date'],
                 ],
+                'actions_ligne' => fn ($l) => [$l->publie
+                    ? ['Masquer cet avis du site', route('admin.avis.publication', [$l->id, 0]), 'interdit']
+                    : ['Publier cet avis sur le site', route('admin.avis.publication', [$l->id, 1]), 'coche']],
                 'champs' => [
+                    'publie' => ['label' => 'Publié sur le site', 'type' => 'bool', 'defaut' => true],
                     'cours_id' => ['label' => 'Cours', 'type' => 'recherche', 'recherche' => ['pro_cours', 'titre'], 'relation' => ['pro_cours', 'titre'], 'regles' => 'required|exists:pro_cours,id', 'pleine_largeur' => true],
                     'nom' => ['label' => 'Nom', 'regles' => 'required|string|max:255'],
                     'etoiles' => ['label' => 'Note', 'type' => 'select', 'options' => [5 => '★★★★★ (5)', 4 => '★★★★ (4)', 3 => '★★★ (3)', 2 => '★★ (2)', 1 => '★ (1)'], 'regles' => 'required|integer|min:1|max:5'],
                     'commentaire' => ['label' => 'Commentaire', 'type' => 'zone', 'regles' => 'required|string|min:3|max:3000'],
                 ],
                 'recherche' => ['nom', 'commentaire'], 'tri' => ['created_at', 'desc'],
-                'filtres' => ['etoiles' => ['label' => 'Note', 'options' => [5 => '5 étoiles', 4 => '4 étoiles', 3 => '3 étoiles', 2 => '2 étoiles', 1 => '1 étoile']]],
+                'filtres' => ['publie' => ['label' => 'Publication', 'options' => ['1' => 'Publiés', '0' => 'Masqués']], 'etoiles' => ['label' => 'Note', 'options' => [5 => '5 étoiles', 4 => '4 étoiles', 3 => '3 étoiles', 2 => '2 étoiles', 1 => '1 étoile']]],
                 'liens' => fn ($l) => [self::lien('Voir le cours', 'entreprises.cours.show', $l->cours_id)],
             ],
             [
@@ -543,7 +707,7 @@ final class Registre
 
             // ===================== PROSPECTION =====================
             [
-                'cle' => 'rappels', 'rubrique' => 'prospection',
+                'cle' => 'rappels', 'bouton' => "Ajouter une demande de rappel", 'rubrique' => 'leads',
                 'titre' => 'Demandes de rappel', 'singulier' => 'demande de rappel', 'table' => 'rappels',
                 'colonnes' => [
                     'nom' => ['label' => 'Nom', 'principal' => true],
@@ -557,7 +721,7 @@ final class Registre
                 'recherche' => ['nom', 'telephone'], 'tri' => ['created_at', 'desc'],
             ],
             [
-                'cle' => 'newsletter', 'rubrique' => 'prospection',
+                'cle' => 'newsletter', 'bouton' => "Ajouter un abonné", 'rubrique' => 'leads',
                 'titre' => 'Newsletter', 'singulier' => 'abonné', 'table' => 'subscribers',
                 'colonnes' => [
                     'email' => ['label' => 'E-mail', 'principal' => true, 'type' => 'email'],
@@ -582,7 +746,7 @@ final class Registre
                 ],
             ],
             [
-                'cle' => 'notifications', 'rubrique' => 'prospection',
+                'cle' => 'notifications', 'rubrique' => 'leads',
                 'titre' => 'Notifications', 'singulier' => 'notification', 'table' => 'notifications',
                 'ajout' => false, 'modification' => false,
                 'colonnes' => [
@@ -599,7 +763,7 @@ final class Registre
 
             // ===================== PARAMÈTRES =====================
             [
-                'cle' => 'paiement', 'rubrique' => 'parametres',
+                'cle' => 'paiement', 'bouton' => "Ajouter une configuration de paiement", 'rubrique' => 'parametres',
                 'titre' => 'Paiement CinetPay', 'singulier' => 'configuration de paiement', 'table' => 'payement_gateways',
                 'colonnes' => [
                     'admin_id' => ['label' => 'Administrateur', 'type' => 'relation', 'relation' => ['admins', 'name']],
@@ -618,7 +782,7 @@ final class Registre
                 'masquer_dans_detail' => ['api_key', 'secret_key'],
             ],
             [
-                'cle' => 'admins', 'rubrique' => 'parametres',
+                'cle' => 'admins', 'bouton' => "Ajouter un administrateur", 'rubrique' => 'parametres',
                 'titre' => 'Administrateurs', 'singulier' => 'administrateur', 'table' => 'admins',
                 'colonnes' => [
                     'name' => ['label' => 'Nom', 'principal' => true],
@@ -635,7 +799,7 @@ final class Registre
                 'masquer_dans_detail' => ['password', 'remember_token'],
             ],
             [
-                'cle' => 'super-admins', 'rubrique' => 'parametres',
+                'cle' => 'super-admins', 'bouton' => "Ajouter un super-administrateur", 'rubrique' => 'parametres',
                 'titre' => 'Super-administrateurs', 'singulier' => 'super-administrateur', 'table' => 'super_admins',
                 'colonnes' => [
                     'name' => ['label' => 'Nom', 'principal' => true],
@@ -652,7 +816,7 @@ final class Registre
                 'masquer_dans_detail' => ['password', 'remember_token'],
             ],
             [
-                'cle' => 'commerciaux', 'rubrique' => 'parametres',
+                'cle' => 'commerciaux', 'bouton' => "Ajouter un commercial", 'rubrique' => 'parametres',
                 'titre' => 'Commerciaux', 'singulier' => 'commercial', 'table' => 'comm',
                 'colonnes' => [
                     'name' => ['label' => 'Nom', 'principal' => true],

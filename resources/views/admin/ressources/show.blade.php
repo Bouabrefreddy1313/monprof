@@ -1,12 +1,17 @@
 @extends('admin.layouts.app')
 
 @php($principale = collect($r->colonnes())->search(fn ($c) => ! empty($c['principal'])))
-@section('titre', ucfirst($r->singulier()) . ' n° ' . $ligne->id)
+@section('titre', ucfirst($r->singulier()) . ($principale ? ' : ' . \Illuminate\Support\Str::limit(strip_tags((string) (isset($r->colonnes()[$principale]['valeur']) ? $r->colonnes()[$principale]['valeur']($ligne) : ($ligne->$principale ?? ''))), 60) : ''))
 
 @section('actions')
     <a href="{{ route('admin.ressources.index', $r->cle()) }}" class="adm-btn-secondaire mr-auto">
         <x-admin::icone nom="fleche-gauche" class="h-4 w-4" /> {{ $r->titre() }}
     </a>
+    @foreach (array_filter(($r->actions_ligne ? ($r->actions_ligne)($ligne) : [])) as [$libelle, $url, $icone])
+        <form method="POST" action="{{ $url }}" class="inline">@csrf
+            <button class="adm-btn-secondaire text-emerald-700"><x-admin::icone :nom="$icone" class="h-4 w-4" /> {{ $libelle }}</button>
+        </form>
+    @endforeach
     @foreach (array_filter(($r->liens ? ($r->liens)($ligne) : [])) as [$libelle, $url, $icone])
         <a href="{{ $url }}" target="{{ str_starts_with($url, url('/admin')) ? '_self' : '_blank' }}" class="adm-btn-secondaire"><x-admin::icone :nom="$icone" class="h-4 w-4" /> {{ $libelle }}</a>
     @endforeach
@@ -46,13 +51,15 @@
                 </div>
             @endforeach
         </dl>
+        @if ($r->detail_supplementaire)
+            @include($r->detail_supplementaire, ['ligne' => $ligne])
+        @endif
     </article>
 
     <aside class="space-y-6">
         <div class="adm-carte p-5 text-sm text-slate-600">
             <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Informations</h2>
             <dl class="mt-3 space-y-2">
-                <div class="flex justify-between"><dt>Identifiant</dt><dd class="font-mono font-bold">{{ $ligne->id }}</dd></div>
                 @isset($ligne->created_at)<div class="flex justify-between"><dt>Créé le</dt><dd>{{ $ligne->created_at ? \Illuminate\Support\Carbon::parse($ligne->created_at)->format('d/m/Y H:i') : '—' }}</dd></div>@endisset
                 @isset($ligne->updated_at)<div class="flex justify-between"><dt>Modifié le</dt><dd>{{ $ligne->updated_at ? \Illuminate\Support\Carbon::parse($ligne->updated_at)->format('d/m/Y H:i') : '—' }}</dd></div>@endisset
             </dl>

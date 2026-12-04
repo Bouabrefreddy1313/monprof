@@ -9,7 +9,7 @@
 
 @section('contenu')
 @php
-    $badgeStatut = ['nouvelle' => 'bg-marque-bleu-clair text-marque-bleu-vif ring-blue-600/20', 'convertie' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', 'refusee' => 'bg-slate-100 text-slate-600 ring-slate-500/20'];
+    $badgeStatut = ['nouvelle' => 'bg-marque-bleu-clair text-marque-bleu-vif ring-blue-600/20', 'en_cours' => 'bg-amber-50 text-amber-700 ring-amber-600/20', 'envoyee' => 'bg-violet-50 text-violet-700 ring-violet-600/20', 'acceptee' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', 'refusee' => 'bg-slate-100 text-slate-600 ring-slate-500/20'];
 @endphp
 
 <section class="adm-carte overflow-hidden">
@@ -74,8 +74,8 @@
                         @if ($type === 'sur-mesure')<td class="text-center font-bold">{{ $d->nombre_personnes }}</td>@endif
                         <td>
                             <span class="adm-badge {{ $badgeStatut[$d->statut] ?? '' }}">{{ $statuts[$d->statut] ?? $d->statut }}</span>
-                            @if ($d->statut === 'convertie' && $d->montant !== null)
-                                <div class="mt-1 text-xs font-bold text-slate-600">{{ number_format((float) $d->montant, 0, ',', ' ') }} FCFA</div>
+                            @if ($d->statut === 'acceptee')
+                                <a href="{{ route('admin.commandes.show', [$type, $d->id]) }}" class="mt-1 block text-xs font-bold text-marque-bleu-vif hover:underline">Voir dans Commandes</a>
                             @endif
                         </td>
                         <td class="whitespace-nowrap text-xs text-slate-500">{{ \Illuminate\Support\Carbon::parse($d->created_at)->format('d/m/Y H:i') }}</td>

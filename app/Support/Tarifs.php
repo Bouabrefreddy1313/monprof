@@ -66,4 +66,48 @@ final class Tarifs
     {
         return number_format((int) $montant, 0, ',', ' ');
     }
+
+    /** Pages d'activités existantes dont seuls les prix sont gérés (le reste de la page ne change pas). */
+    public const PAGES_ACTIVITES = [
+        'musique' => 'Musique et chant', 'sportenf' => 'Sport enfants', 'codage' => 'Codage et robotique',
+        'cabine' => 'Cabine à lire', 'bouge' => 'Bouge ta grammaire', 'minimetier' => 'Mini-métiers', 'sport-adulte' => 'Sport adulte',
+    ];
+
+    private static array $prix = [];
+
+    /**
+     * Prix d'une formule d'une page d'activité, modifiable dans le dashboard.
+     * $defaut est le prix écrit dans la page : il s'applique si la formule n'est pas en base.
+     */
+    public static function prix(string $page, string $libelle, string $detail, int $defaut): int
+    {
+        if (! array_key_exists($page, self::$prix)) {
+            try {
+                self::$prix[$page] = Schema::hasTable('tarif_formules')
+                    ? \Illuminate\Support\Facades\DB::table('tarif_formules')
+                        ->join('tarif_offres', 'tarif_offres.id', '=', 'tarif_formules.offre_id')
+                        ->where('tarif_offres.page', $page)->where('tarif_formules.actif', true)
+                        ->get(['tarif_formules.libelle_inscription', 'tarif_formules.detail', 'tarif_formules.prix'])
+                        ->mapWithKeys(fn ($f) => [$f->libelle_inscription . '|' . $f->detail => (int) $f->prix])->all()
+                    : [];
+            } catch (\Throwable $e) {
+                report($e);
+                self::$prix[$page] = [];
+            }
+        }
+
+        return self::$prix[$page][$libelle . '|' . $detail] ?? $defaut;
+    }
+
+    public static function prixFcfa(string $page, string $libelle, string $detail, int $defaut): string
+    {
+        return self::fcfa(self::prix($page, $libelle, $detail, $defaut));
+    }
+
+    /** Vide les caches (après une modification dans le dashboard, dans la même requête). */
+    public static function oublier(): void
+    {
+        self::$cache = [];
+        self::$prix = [];
+    }
 }

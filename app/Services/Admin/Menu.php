@@ -5,59 +5,66 @@ namespace App\Services\Admin;
 use App\Services\Admin\Ressources\Registre;
 
 /**
- * Sidebar et onglets des rubriques du dashboard /admin.
+ * Sidebar et onglets des rubriques du dashboard /admin (11 rubriques, dans l'ordre demandé).
  *
  * Une rubrique = un élément de la sidebar. Elle a soit une page propre (route), soit des onglets :
- *   ['ressource', cle]                       : table gérée par le moteur générique (Registre)
- *   ['route', libellé, nom de route, params]  : page dédiée
- *   ['commandes', libellé, catégorie]         : raccourci vers Commandes › Particuliers filtrées
+ *   ['ressource', cle, groupe?]                      : table gérée par le moteur générique (Registre)
+ *   ['route', libellé, nom de route, params, groupe?] : page dédiée
+ * Le groupe sert à séparer les onglets sur deux lignes (ex. Formations : Particuliers | Entreprises).
+ *
+ * Règle : les montants et la validation des paiements ne se trouvent que dans « Commandes – À traiter ».
  */
 final class Menu
 {
     /** cle => [libellé, icône, rôle minimum (null = toute l'équipe), route propre | onglets] */
     public static function rubriques(): array
     {
+        $tarifs = 'Programmes et tarifs';
+
         return [
-            'commandes' => ['Commandes', 'panier', null, 'admin.commandes.index'],
-            'formations' => ['Formations professionnelles', 'chapeau', null, [ // commerciaux : onglet Formateurs seulement
-                ['ressource', 'pro-domaines'], ['ressource', 'pro-formations'], ['ressource', 'pro-sous-formations'],
-                ['ressource', 'pro-cours'], ['ressource', 'pro-catalogues'], ['ressource', 'pro-formateurs'],
-                ['ressource', 'formations'], ['ressource', 'sous-formations'], ['ressource', 'cours'],
+            'commandes' => ['Commandes – À traiter', 'panier', null, 'admin.commandes.index'],
+            'leads' => ['Nouveaux leads – À relancer', 'cible', 'admin', [
+                ['route', 'Leads SMS', 'admin.prospects.index', ['canal' => 'sms'], 'À relancer'],
+                ['route', 'Leads e-mail', 'admin.prospects.index', ['canal' => 'email'], 'À relancer'],
+                ['ressource', 'rappels', 'Listes'],
+                ['ressource', 'newsletter', 'Listes'],
+                ['route', 'Envoyer une campagne e-mail', 'admin.newsletter.campagne', [], 'Listes'],
+                ['ressource', 'notifications', 'Listes'],
             ]],
-            'bons' => ['Bons de formation', 'ticket', null, 'admin.bons.index'],
-            'devis' => ['Demandes de devis', 'document', null, 'admin.devis.index'],
             'soutien' => ['Soutien scolaire', 'livre', 'admin', [
-                ['route', 'Tarifs et programmes', 'admin.tarifs.index', ['rubrique' => 'soutien']],
-                ['commandes', 'Inscriptions et commandes', 'soutien'],
-                ['ressource', 'demandes-soutien'],
+                ['route', 'Primaire', 'admin.tarifs.index', ['rubrique' => 'soutien', 'niveau' => 'primaire'], $tarifs],
+                ['route', 'Collège', 'admin.tarifs.index', ['rubrique' => 'soutien', 'niveau' => 'college'], $tarifs],
+                ['route', 'Lycée', 'admin.tarifs.index', ['rubrique' => 'soutien', 'niveau' => 'lycee'], $tarifs],
+                ['route', 'Les Petits Bilingues', 'admin.tarifs.index', ['rubrique' => 'bilingues'], $tarifs],
+                ['ressource', 'bilingues-groupes', $tarifs],
+                ['ressource', 'inscriptions-soutien', 'Suivi'],
+                ['ressource', 'commandes-cours', 'Suivi'],
+                ['ressource', 'demandes-soutien', 'Suivi'],
             ]],
-            'bilingues' => ['Les Petits Bilingues', 'bulle', 'admin', [
-                ['route', 'Ateliers et tarifs', 'admin.tarifs.index', ['rubrique' => 'bilingues']],
-                ['ressource', 'bilingues-groupes'],
-                ['commandes', 'Inscriptions', 'bilingues'],
+            'formations' => ['Formations', 'chapeau', null, [ // commerciaux : Formateurs et Demandes de devis
+                ['ressource', 'formations', 'Particuliers'], ['ressource', 'sous-formations', 'Particuliers'], ['ressource', 'cours', 'Particuliers'],
+                ['ressource', 'reservations', 'Particuliers'], ['ressource', 'videos', 'Particuliers'], ['ressource', 'matieres', 'Particuliers'],
+                ['ressource', 'lecons', 'Particuliers'],
+                ['ressource', 'pro-domaines', 'Entreprises'], ['ressource', 'pro-formations', 'Entreprises'], ['ressource', 'pro-sous-formations', 'Entreprises'],
+                ['ressource', 'pro-cours', 'Entreprises'], ['ressource', 'pro-catalogues', 'Entreprises'], ['ressource', 'pro-formateurs', 'Entreprises'],
+                ['route', 'Demandes de devis', 'admin.devis.index', [], 'Entreprises'],
             ]],
-            'autres' => ['Autres services', 'grille', 'admin', [
-                ['ressource', 'videos'], ['ressource', 'matieres'], ['ressource', 'lecons'],
-                ['commandes', 'Activités et ateliers', 'activites'],
-                ['commandes', 'Formations et réservations', 'formations'],
-                ['commandes', 'Achats de vidéos', 'videos'],
+            'activites' => ['Activités extrascolaires', 'grille', 'admin', [
+                ['ressource', 'inscriptions-activites'],
+                ['route', 'Feuille de présence', 'admin.activites.presences', []],
+                ['ressource', 'progressions'],
+                ['ressource', 'activites'],
+                ['route', 'Tarifs des activités', 'admin.tarifs.index', ['rubrique' => 'activites']],
             ]],
-            'clients' => ['Clients et utilisateurs', 'personnes', 'admin', [
-                ['ressource', 'clients-particuliers'], ['ressource', 'clients-entreprises'],
-            ]],
+            'bons' => ['Bons', 'ticket', null, 'admin.bons.index'],
+            'clients' => ['Clients et utilisateurs', 'personnes', 'admin', 'admin.clients.index'],
             'avis' => ['Avis', 'etoile', 'admin', [['ressource', 'avis'], ['ressource', 'liens-evaluation']]],
             'telechargements' => ['Téléchargements', 'telechargement', 'admin', [
                 ['ressource', 'telechargements'], ['ressource', 'telechargements-pdf'],
             ]],
-            'statistiques' => ['Statistiques / Visites', 'graphique', 'admin', 'admin.statistiques'],
-            'prospection' => ['Prospection', 'cible', 'admin', [
-                ['route', 'Leads du diagnostic', 'admin.leads.index', []],
-                ['ressource', 'rappels'],
-                ['ressource', 'newsletter'],
-                ['route', 'Envoyer une campagne', 'admin.newsletter.campagne', []],
-                ['ressource', 'notifications'],
-            ]],
+            'statistiques' => ['Statistiques', 'graphique', 'admin', 'admin.statistiques'],
             'parametres' => ['Paramètres', 'reglages', 'admin', [
+                ['route', 'Informations du site', 'admin.parametres.site', []],
                 ['ressource', 'paiement'],
                 ['ressource', 'admins'], ['ressource', 'super-admins'], ['ressource', 'commerciaux'],
                 ['route', 'Diagnostic', 'admin.parametres.diagnostic', []],
@@ -106,23 +113,17 @@ final class Menu
                         continue 2;
                     }
                     $onglets[] = [
-                        'libelle' => $r->titre(), 'groupe' => $r->groupe,
+                        'libelle' => $r->titre(), 'groupe' => $o[2] ?? $r->groupe,
                         'url' => route('admin.ressources.index', $r->cle()),
                         'actif' => $req->routeIs('admin.ressources.*') && $req->route('ressource') === $r->cle(),
                     ];
                     break;
                 case 'route':
                     $onglets[] = [
-                        'libelle' => $o[1], 'groupe' => null, 'url' => route($o[2], $o[3]),
+                        'libelle' => $o[1], 'groupe' => $o[4] ?? null, 'url' => route($o[2], $o[3]),
                         'actif' => $req->routeIs(str_replace('.index', '.*', $o[2]))
-                            && collect($o[3])->every(fn ($v, $k) => $req->route($k) === $v || $req->query($k) === $v),
-                    ];
-                    break;
-                case 'commandes':
-                    $onglets[] = [
-                        'libelle' => $o[1], 'groupe' => null, 'raccourci' => true,
-                        'url' => route('admin.commandes.index', ['section' => 'particuliers', 'categorie' => $o[2]]),
-                        'actif' => false,
+                            && collect($o[3])->every(fn ($v, $k) => $req->route($k) === $v || $req->query($k) === $v
+                                || ($k === 'canal' && $req->attributes->get('canal_lead') === $v)), // fiche d'un lead : onglet de son canal
                     ];
                     break;
             }
@@ -138,12 +139,17 @@ final class Menu
 
         return match (true) {
             $req->routeIs('admin.commandes.*') => 'commandes',
+            $req->routeIs('admin.prospects.*', 'admin.leads.*', 'admin.newsletter.*', 'admin.notifications.*') => 'leads',
             $req->routeIs('admin.bons.*') => 'bons',
-            $req->routeIs('admin.devis.*') => 'devis',
+            $req->routeIs('admin.devis.*') => 'formations',
+            $req->routeIs('admin.clients.*') => 'clients',
+            $req->routeIs('admin.activites.*') => 'activites',
             $req->routeIs('admin.ressources.*') => rescue(fn () => Registre::trouver((string) $req->route('ressource'))->rubrique, null, false),
-            $req->routeIs('admin.tarifs.*') => $req->route('rubrique') ?? $req->query('rubrique'),
+            $req->routeIs('admin.tarifs.*') => match ($req->route('rubrique')) {
+                'activites' => 'activites',
+                default => 'soutien',
+            },
             $req->routeIs('admin.statistiques') => 'statistiques',
-            $req->routeIs('admin.leads.*', 'admin.newsletter.*', 'admin.notifications.*') => 'prospection',
             $req->routeIs('admin.parametres.*') => 'parametres',
             default => null,
         };

@@ -3,7 +3,7 @@
 @section('titre', "Enregistrer l'utilisation d'un bon")
 
 @section('actions')
-    <a href="{{ route('admin.bons.index', ['onglet' => 'utilisations']) }}" class="adm-btn-secondaire mr-auto">
+    <a href="{{ route('admin.bons.index', ['onglet' => 'utilises']) }}" class="adm-btn-secondaire mr-auto">
         <x-admin::icone nom="fleche-gauche" class="h-4 w-4" /> Retour aux utilisations
     </a>
 @endsection

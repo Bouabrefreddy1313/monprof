@@ -5,7 +5,7 @@
 @section('actions')
     <a href="{{ route('admin.ressources.export', [$r->cle()] + request()->query()) }}" class="adm-btn-secondaire"><x-admin::icone nom="export" class="h-4 w-4" /> Exporter</a>
     @if ($r->peutAjouter())
-        <a href="{{ route('admin.ressources.create', $r->cle()) }}" class="adm-btn-primaire"><x-admin::icone nom="plus" class="h-4 w-4" /> Ajouter</a>
+        <a href="{{ route('admin.ressources.create', $r->cle()) }}" class="adm-btn-primaire"><x-admin::icone nom="plus" class="h-4 w-4" /> {{ $r->bouton ?: 'Ajouter' }}</a>
     @endif
 @endsection
 

@@ -35,7 +35,7 @@ final class Categorie
 
     public const ENTREPRISES = [
         self::BONS_ENTREPRISE => 'Bons de formation',
-        self::DEVIS => 'Devis convertis',
+        self::DEVIS => 'Devis acceptés',
         self::SUR_MESURE => 'Formations sur-mesure',
     ];
 
@@ -62,10 +62,35 @@ final class Categorie
         self::SUR_MESURE => ['participants' => 'Participants', 'periode' => 'Période'],
     ];
 
-    /** Catégories d'un espace. */
+    /**
+     * Onglets de la page Commandes et catégories (sous-onglets) de chacun.
+     * Petits Bilingues est rangé avec le soutien scolaire, comme dans la sidebar.
+     */
+    public const SECTIONS = [
+        'entreprises' => [self::BONS_ENTREPRISE, self::DEVIS, self::SUR_MESURE],
+        'particuliers' => [self::ACTIVITES, self::FORMATIONS],
+        'soutien' => [self::SOUTIEN, self::BILINGUES],
+        'autres' => [self::VIDEOS, self::BONS],
+    ];
+
+    /** Onglet (section) d'une catégorie. */
+    public static function section(?string $categorie): string
+    {
+        foreach (self::SECTIONS as $section => $categories) {
+            if (in_array($categorie, $categories, true)) {
+                return $section;
+            }
+        }
+
+        return 'autres';
+    }
+
+    /** Catégories (sous-onglets) d'un onglet : cle => libellé. */
     public static function pour(string $section): array
     {
-        return $section === 'entreprises' ? self::ENTREPRISES : self::PARTICULIERS;
+        $toutes = self::PARTICULIERS + self::ENTREPRISES;
+
+        return collect(self::SECTIONS[$section] ?? [])->mapWithKeys(fn ($c) => [$c => $toutes[$c]])->all();
     }
 
     public static function libelle(?string $categorie): ?string
@@ -84,6 +109,10 @@ final class Categorie
         if (preg_match('/petits?[\s_-]*bilingues?/u', $a)) {
             return self::BILINGUES;
         }
+        // Activités ajoutées depuis le dashboard : « Activité - Titre - Formule »
+        if (str_starts_with($a, 'activité') || str_starts_with($a, 'activite')) {
+            return self::ACTIVITES;
+        }
         if (preg_match('/sport|boxing|robotique|musique|animation|cabine|danse|fit_|champion|codage|pionnier|ia_|adulte|prestation|chant|lecteur|livre/u', $a)) {
             return self::ACTIVITES;
         }
@@ -92,6 +121,27 @@ final class Categorie
         }
 
         return self::ACTIVITES;
+    }
+
+    /**
+     * Même classement que depuisActivite(), en SQL (REGEXP sur inscriptions.activite),
+     * pour filtrer les listes directement en base. Motifs sans accents (compatibles MySQL 5.7).
+     */
+    public static function sqlInscriptions(\Illuminate\Database\Query\Builder $q, string $categorie, string $colonne = 'activite'): void
+    {
+        $bilingue = 'petits?[ _-]*bilingue';
+        $activite = '^activit|sport|boxing|robotique|musique|animation|cabine|danse|fit_|champion|codage|pionnier|ia_|adulte|prestation|chant|lecteur|livre';
+        $soutien = 'programme|soutien|brevet|bac|thodo|coaching|accompagnement|dys|orientation|bouge|primaire|coll|lyc|oraux|seconde|premi|terminale|devoirs|professeur';
+
+        match ($categorie) {
+            self::BILINGUES => $q->whereRaw("LOWER(COALESCE($colonne, '')) REGEXP ?", [$bilingue]),
+            self::SOUTIEN => $q->whereRaw("LOWER(COALESCE($colonne, '')) NOT REGEXP ?", [$bilingue])
+                ->whereRaw("LOWER(COALESCE($colonne, '')) NOT REGEXP ?", [$activite])
+                ->whereRaw("LOWER(COALESCE($colonne, '')) REGEXP ?", [$soutien]),
+            default => $q->whereRaw("LOWER(COALESCE($colonne, '')) NOT REGEXP ?", [$bilingue])
+                ->where(fn ($w) => $w->whereRaw("LOWER(COALESCE($colonne, '')) REGEXP ?", [$activite])
+                    ->orWhereRaw("LOWER(COALESCE($colonne, '')) NOT REGEXP ?", [$soutien])),
+        };
     }
 
     // ---------------------------------------------------------------- aides de lecture

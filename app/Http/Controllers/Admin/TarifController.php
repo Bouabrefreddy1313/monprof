@@ -15,12 +15,23 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * « Tarifs et programmes » (Soutien scolaire) et « Ateliers et tarifs » (Petits Bilingues).
- * Les offres et formules modifiées ici sont affichées directement sur les pages publiques.
+ * Tarifs affichés sur les pages publiques :
+ *  - soutien   : Primaire (+ DYS, méthodologie), Collège, Lycée — filtre ?niveau=primaire|college|lycee
+ *  - bilingues : Les Petits Bilingues (rangé dans la rubrique Soutien scolaire)
+ *  - activites : pages d'activités existantes (prix seulement : le reste de la page est écrit en dur)
+ *                et activités ajoutées depuis le dashboard (page « activite-{slug} », offres complètes).
+ * Ce sont des prix catalogue : aucun paiement n'est validé ici (voir Commandes).
  */
 class TarifController extends Controller
 {
-    public const RUBRIQUES = ['soutien' => 'Soutien scolaire', 'bilingues' => 'Les Petits Bilingues'];
+    public const RUBRIQUES = ['soutien' => 'Soutien scolaire', 'bilingues' => 'Les Petits Bilingues', 'activites' => 'Activités extrascolaires'];
+
+    /** Onglets Primaire / Collège / Lycée de la rubrique Soutien scolaire. */
+    public const NIVEAUX = [
+        'primaire' => ['Primaire', ['primaire', 'accompagnement', 'methode']],
+        'college' => ['Collège', ['soutien-collège']],
+        'lycee' => ['Lycée', ['lycee-sous']],
+    ];
 
     /** Dégradés proposés pour l'en-tête des cartes (ceux déjà utilisés sur le site). */
     public const COULEURS = [
@@ -32,13 +43,25 @@ class TarifController extends Controller
         'linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%)' => 'Violet',
     ];
 
-    public function index(string $rubrique): View
+    public function index(Request $request, string $rubrique): View
     {
         $pages = $this->pages($rubrique);
+        $niveau = $rubrique === 'soutien' && isset(self::NIVEAUX[$request->query('niveau')]) ? $request->query('niveau') : null;
+        if ($niveau) {
+            $pages = array_intersect_key($pages, array_flip(self::NIVEAUX[$niveau][1]));
+        }
+        if (is_string($request->query('page')) && isset($pages[$request->query('page')])) {
+            $pages = [$request->query('page') => $pages[$request->query('page')]];
+        }
 
         return view('admin.tarifs.index', [
             'rubrique' => $rubrique,
-            'titre' => $rubrique === 'soutien' ? 'Tarifs et programmes' : 'Ateliers et tarifs',
+            'titre' => match ($rubrique) {
+                'soutien' => $niveau ? self::NIVEAUX[$niveau][0] . ' : programmes et tarifs' : 'Programmes et tarifs',
+                'bilingues' => 'Les Petits Bilingues : ateliers et tarifs',
+                default => 'Tarifs des activités',
+            },
+            'prixSeulement' => array_keys(Tarifs::PAGES_ACTIVITES),
             'pages' => $pages,
             'offres' => Offre::with(['formules', 'groupe'])->whereIn('page', array_keys($pages))
                 ->orderBy('page')->orderBy('groupe_id')->orderBy('ordre')->get()->groupBy('page'),
@@ -47,7 +70,8 @@ class TarifController extends Controller
 
     public function create(Request $request, string $rubrique): View
     {
-        $pages = $this->pages($rubrique);
+        $pages = array_diff_key($this->pages($rubrique), Tarifs::PAGES_ACTIVITES);
+        abort_if($pages === [], 404);
         $page = array_key_exists((string) $request->query('page'), $pages) ? $request->query('page') : array_key_first($pages);
         $offre = new Offre([
             'page' => $page, 'type' => $rubrique === 'bilingues' ? 'atelier' : 'carte', 'actif' => true,
@@ -65,6 +89,8 @@ class TarifController extends Controller
         $offre = new Offre();
         $this->enregistrer($request, $rubrique, $offre);
 
+        Tarifs::oublier();
+
         return redirect()->route('admin.tarifs.index', $rubrique)->with('succes', "« {$offre->titre} » ajouté. Il est déjà visible sur le site s'il est actif.");
     }
 
@@ -73,20 +99,38 @@ class TarifController extends Controller
         $this->verifier($rubrique, $offre);
         $offre->load('formules');
 
+        if ($this->prixSeulement($offre)) {
+            return view('admin.tarifs.prix', ['rubrique' => $rubrique, 'offre' => $offre, 'page' => $this->pages($rubrique)[$offre->page]]);
+        }
+
         return $this->formulaire($rubrique, $offre);
     }
 
     public function update(Request $request, string $rubrique, Offre $offre): RedirectResponse
     {
         $this->verifier($rubrique, $offre);
-        $this->enregistrer($request, $rubrique, $offre);
 
-        return redirect()->route('admin.tarifs.index', $rubrique)->with('succes', "« {$offre->titre} » enregistré : la page publique est à jour.");
+        if ($this->prixSeulement($offre)) {
+            $v = $request->validate(['prix' => 'required|array', 'prix.*' => 'required|integer|min:0'],
+                ['prix.*.required' => 'Chaque formule doit avoir un prix.']);
+            foreach ($offre->formules as $formule) {
+                if (isset($v['prix'][$formule->id])) {
+                    $formule->update(['prix' => (int) $v['prix'][$formule->id]]);
+                }
+            }
+        } else {
+            $this->enregistrer($request, $rubrique, $offre);
+        }
+        Tarifs::oublier();
+
+        return redirect()->route('admin.tarifs.index', [$rubrique, 'page' => $rubrique === 'activites' ? $offre->page : null])
+            ->with('succes', "« {$offre->titre} » enregistré : la page publique est à jour.");
     }
 
     public function visibilite(string $rubrique, Offre $offre): RedirectResponse
     {
         $this->verifier($rubrique, $offre);
+        abort_if($this->prixSeulement($offre), 404);
         $offre->update(['actif' => ! $offre->actif]);
 
         return back()->with('succes', "« {$offre->titre} » " . ($offre->actif ? 'affiché' : 'masqué') . ' sur le site.');
@@ -95,6 +139,7 @@ class TarifController extends Controller
     public function destroy(string $rubrique, Offre $offre): RedirectResponse
     {
         $this->verifier($rubrique, $offre);
+        abort_if($this->prixSeulement($offre), 404);
         $titre = $offre->titre;
         $offre->delete(); // les formules sont supprimées en cascade
 
@@ -108,7 +153,7 @@ class TarifController extends Controller
         return view('admin.tarifs.form', [
             'rubrique' => $rubrique,
             'offre' => $offre,
-            'pages' => $this->pages($rubrique),
+            'pages' => array_diff_key($this->pages($rubrique), Tarifs::PAGES_ACTIVITES),
             'groupes' => Groupe::where('page', 'petit')->orderBy('ordre')->get(),
             'couleurs' => self::COULEURS,
         ]);
@@ -116,7 +161,7 @@ class TarifController extends Controller
 
     private function enregistrer(Request $request, string $rubrique, Offre $offre): void
     {
-        $pages = array_keys($this->pages($rubrique));
+        $pages = array_keys(array_diff_key($this->pages($rubrique), Tarifs::PAGES_ACTIVITES));
         $bilingues = $rubrique === 'bilingues';
 
         $v = $request->validate([
@@ -208,7 +253,24 @@ class TarifController extends Controller
     {
         abort_unless(array_key_exists($rubrique, self::RUBRIQUES), 404);
 
+        if ($rubrique === 'activites') {
+            $pages = collect(Tarifs::PAGES_ACTIVITES)->mapWithKeys(fn ($libelle, $page) => [$page => ['activites', $libelle, '/particuliers/' . $page]])->all();
+            if (\Illuminate\Support\Facades\Schema::hasTable('activites')) {
+                foreach (DB::table('activites')->orderBy('ordre')->orderBy('titre')->get(['titre', 'slug']) as $a) {
+                    $pages['activite-' . $a->slug] = ['activites', $a->titre, '/particuliers/activites/' . $a->slug];
+                }
+            }
+
+            return $pages;
+        }
+
         return collect(Tarifs::PAGES)->filter(fn ($p) => $p[0] === $rubrique)->all();
+    }
+
+    /** Pages d'activités existantes : seuls les prix sont modifiables (les libellés servent à retrouver le prix dans la page). */
+    private function prixSeulement(Offre $offre): bool
+    {
+        return array_key_exists($offre->page, Tarifs::PAGES_ACTIVITES);
     }
 
     private function verifier(string $rubrique, Offre $offre): void

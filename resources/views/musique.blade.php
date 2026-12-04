@@ -1890,14 +1890,14 @@
                 <div class="pricing-icon"><i class="fas fa-user"></i></div>
                 <div class="pricing-duration-moderne">Cours individuel</div>
                 <p style="color: var(--gray-600); margin-bottom: 16px;">1 heure de cours particulier</p>
-                <div class="pricing-price-moderne">20 000 FCFA</div>
+                <div class="pricing-price-moderne">{{ \App\Support\Tarifs::prixFcfa('musique', 'Musique - Cours Individuel 1h', '1 séance', 20000) }} FCFA</div>
                 <ul class="pricing-features-moderne">
                     <li><i class="fas fa-check-circle"></i><span>Cours personnalisé et sur mesure</span></li>
                     <li><i class="fas fa-check-circle"></i><span>Professeur expérimenté</span></li>
                     <li><i class="fas fa-check-circle"></i><span>Progression à votre rythme</span></li>
                     <li><i class="fas fa-check-circle"></i><span>Tous instruments disponibles</span></li>
                 </ul>
-                <a href="#" class="pricing-btn-moderne" onclick="openInscriptionModal('Musique - Cours Individuel 1h', '20000', '1 séance'); return false;">
+                <a href="#" class="pricing-btn-moderne" onclick="openInscriptionModal('Musique - Cours Individuel 1h', '{{ \App\Support\Tarifs::prix('musique', 'Musique - Cours Individuel 1h', '1 séance', 20000) }}', '1 séance'); return false;">
                     <i class="fas fa-arrow-right"></i> Je m'inscris
                 </a>
             </div>
@@ -1907,14 +1907,14 @@
                 <div class="pricing-icon"><i class="fas fa-calendar-check"></i></div>
                 <div class="pricing-duration-moderne">Forfait mensuel</div>
                 <p style="color: var(--gray-600); margin-bottom: 16px;">4 cours par mois</p>
-                <div class="pricing-price-moderne">70 000 FCFA</div>
+                <div class="pricing-price-moderne">{{ \App\Support\Tarifs::prixFcfa('musique', 'Musique - Forfait Mensuel 4 cours', '4 séances/mois', 70000) }} FCFA</div>
                 <ul class="pricing-features-moderne">
                     <li><i class="fas fa-check-circle"></i><span>4 cours de 1 heure chacun</span></li>
                     <li><i class="fas fa-check-circle"></i><span>Suivi régulier et progressif</span></li>
                     <li><i class="fas fa-check-circle"></i><span>Professeur dédié</span></li>
                     <li><i class="fas fa-check-circle"></i><span>Économisez 10 000 FCFA</span></li>
                 </ul>
-                <a href="#" class="pricing-btn-moderne" onclick="openInscriptionModal('Musique - Forfait Mensuel 4 cours', '70000', '4 séances/mois'); return false;">
+                <a href="#" class="pricing-btn-moderne" onclick="openInscriptionModal('Musique - Forfait Mensuel 4 cours', '{{ \App\Support\Tarifs::prix('musique', 'Musique - Forfait Mensuel 4 cours', '4 séances/mois', 70000) }}', '4 séances/mois'); return false;">
                     <i class="fas fa-arrow-right"></i> Je m'inscris
                 </a>
             </div>
@@ -1980,7 +1980,7 @@
             <p class="section-subtitle">Inscrivez-vous dès maintenant et commencez votre parcours musical avec MONPROFCHEZMOI.</p>
 
             <div class="cta-buttons-final">
-                <a href="#" class="btn-cta-final btn-orange" onclick="openInscriptionModal('Musique - Cours de musique', '20000', '1 séance'); return false;">
+                <a href="#" class="btn-cta-final btn-orange" onclick="openInscriptionModal('Musique - Cours de musique', '{{ \App\Support\Tarifs::prix('musique', 'Musique - Cours de musique', '1 séance', 20000) }}', '1 séance'); return false;">
                     <i class="fas fa-paper-plane"></i> Je m'inscris
                 </a>
                 <a href="tel:+2250153751544" class="btn-cta-final btn-outline-light">

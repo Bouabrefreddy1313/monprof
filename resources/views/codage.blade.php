@@ -1648,20 +1648,20 @@ body {
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fas fa-robot"></i></div>
                         <h4>Séance (1h30)</h4>
-                        <div class="prix">18 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Robotique_Seance_1h30', '18000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'Robotique_Seance_1h30', '', 18000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Robotique_Seance_1h30', '{{ \App\Support\Tarifs::prix('codage', 'Robotique_Seance_1h30', '', 18000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card featured">
                         <div class="tarif-icon"><i class="fas fa-calendar-week"></i></div>
                         <h4>4 séances</h4>
-                        <div class="prix">65 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Robotique_4seances', '65000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'Robotique_4seances', '', 65000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Robotique_4seances', '{{ \App\Support\Tarifs::prix('codage', 'Robotique_4seances', '', 65000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fas fa-rocket"></i></div>
                         <h4>8 séances</h4>
-                        <div class="prix">120 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Robotique_8seances', '120000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'Robotique_8seances', '', 120000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Robotique_8seances', '{{ \App\Support\Tarifs::prix('codage', 'Robotique_8seances', '', 120000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
             </div>
@@ -1748,20 +1748,20 @@ body {
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fas fa-laptop"></i></div>
                         <h4>Séance (1h30)</h4>
-                        <div class="prix">15 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Animation_Seance_1h30', '15000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'Animation_Seance_1h30', '', 15000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Animation_Seance_1h30', '{{ \App\Support\Tarifs::prix('codage', 'Animation_Seance_1h30', '', 15000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card featured">
                         <div class="tarif-icon"><i class="fas fa-calendar-week"></i></div>
                         <h4>4 séances</h4>
-                        <div class="prix">55 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Animation_4seances', '55000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'Animation_4seances', '', 55000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Animation_4seances', '{{ \App\Support\Tarifs::prix('codage', 'Animation_4seances', '', 55000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fas fa-rocket"></i></div>
                         <h4>8 séances</h4>
-                        <div class="prix">100 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Animation_8seances', '100000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'Animation_8seances', '', 100000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Animation_8seances', '{{ \App\Support\Tarifs::prix('codage', 'Animation_8seances', '', 100000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
             </div>
@@ -1848,20 +1848,20 @@ body {
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fab fa-python"></i></div>
                         <h4>Séance (1h30)</h4>
-                        <div class="prix">18 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Python_Seance_1h30', '18000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'Python_Seance_1h30', '', 18000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Python_Seance_1h30', '{{ \App\Support\Tarifs::prix('codage', 'Python_Seance_1h30', '', 18000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card featured">
                         <div class="tarif-icon"><i class="fas fa-calendar-week"></i></div>
                         <h4>4 séances</h4>
-                        <div class="prix">65 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Python_4seances', '65000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'Python_4seances', '', 65000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Python_4seances', '{{ \App\Support\Tarifs::prix('codage', 'Python_4seances', '', 65000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fas fa-rocket"></i></div>
                         <h4>8 séances</h4>
-                        <div class="prix">120 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Python_8seances', '120000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'Python_8seances', '', 120000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('Python_8seances', '{{ \App\Support\Tarifs::prix('codage', 'Python_8seances', '', 120000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
             </div>
@@ -1946,20 +1946,20 @@ body {
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fas fa-robot"></i></div>
                         <h4>Séance (1h30)</h4>
-                        <div class="prix">15 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('IA_Seance_1h30', '15000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'IA_Seance_1h30', '', 15000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('IA_Seance_1h30', '{{ \App\Support\Tarifs::prix('codage', 'IA_Seance_1h30', '', 15000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card featured">
                         <div class="tarif-icon"><i class="fas fa-calendar-week"></i></div>
                         <h4>4 séances</h4>
-                        <div class="prix">55 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('IA_4seances', '55000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'IA_4seances', '', 55000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('IA_4seances', '{{ \App\Support\Tarifs::prix('codage', 'IA_4seances', '', 55000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fas fa-rocket"></i></div>
                         <h4>8 séances</h4>
-                        <div class="prix">100 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('IA_8seances', '100000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'IA_8seances', '', 100000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('IA_8seances', '{{ \App\Support\Tarifs::prix('codage', 'IA_8seances', '', 100000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
             </div>
@@ -2040,20 +2040,20 @@ body {
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fab fa-js"></i></div>
                         <h4>Séance (1h30)</h4>
-                        <div class="prix">18 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('JS_Seance_1h30', '18000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'JS_Seance_1h30', '', 18000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('JS_Seance_1h30', '{{ \App\Support\Tarifs::prix('codage', 'JS_Seance_1h30', '', 18000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card featured">
                         <div class="tarif-icon"><i class="fas fa-calendar-week"></i></div>
                         <h4>4 séances</h4>
-                        <div class="prix">65 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('JS_4seances', '65000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'JS_4seances', '', 65000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('JS_4seances', '{{ \App\Support\Tarifs::prix('codage', 'JS_4seances', '', 65000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                     <div class="tarif-card">
                         <div class="tarif-icon"><i class="fas fa-rocket"></i></div>
                         <h4>8 séances</h4>
-                        <div class="prix">120 000 <span>FCFA</span></div>
-                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('JS_8seances', '120000'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
+                        <div class="prix">{{ \App\Support\Tarifs::prixFcfa('codage', 'JS_8seances', '', 120000) }} <span>FCFA</span></div>
+                        <a href="#" class="btn-tarif" onclick="openInscriptionModal('JS_8seances', '{{ \App\Support\Tarifs::prix('codage', 'JS_8seances', '', 120000) }}'); return false;">Je m'inscris <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
             </div>

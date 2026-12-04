@@ -18,9 +18,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 class CommandeService
 {
+    /** Onglets de la page Commandes (voir Categorie::SECTIONS pour leur contenu). */
     public const SECTIONS = [
         'entreprises' => 'Entreprises',
         'particuliers' => 'Particuliers',
+        'soutien' => 'Soutien scolaire',
+        'autres' => 'Autres services',
     ];
 
     public const TRIS = ['numero', 'client', 'service', 'montant', 'statut', 'date'];
@@ -40,7 +43,7 @@ class CommandeService
             new Sources\SurMesureConvertis(),
             // Particuliers
             new Sources\Inscriptions(),
-            new Sources\Contacts(),
+            // Les demandes de prestation (contacts) sont des prospects : rubrique Leads, plus Commandes
             new Sources\Reservations(),
             new Sources\CommandesSoutien(),
             new Sources\DemandesSoutien(),
@@ -60,6 +63,8 @@ class CommandeService
     {
         return $this->cache ??= collect($this->sources())
             ->flatMap(fn (Source $s) => $s->lignes())
+            // L'onglet dépend de la catégorie (ex. Petits Bilingues -> Soutien scolaire)
+            ->map(fn (array $l) => ['section' => Categorie::section($l['categorie'])] + $l)
             ->values();
     }
 

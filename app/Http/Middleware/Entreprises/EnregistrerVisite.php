@@ -21,6 +21,10 @@ class EnregistrerVisite
         'entreprises/forgot-password', 'entreprises/reset-password/*', 'entreprises/verify-email',
         'entreprises/verify-email/*', 'entreprises/confirm-password', 'entreprises/*/create',
         'entreprises/*/edit', 'entreprises/*/*/create', 'entreprises/*/*/edit',
+        // Espace particuliers (même compteur depuis la fusion des deux sites)
+        'particuliers/admin', 'particuliers/admin/*', 'particuliers/superadmin', 'particuliers/superadmin/*',
+        'particuliers/comm', 'particuliers/comm/*', 'particuliers/login', 'particuliers/register', 'particuliers/logout',
+        'particuliers/password/*', 'particuliers/dashboard', 'particuliers/dashboard/*', 'particuliers/profile', 'particuliers/profile/*',
     ];
 
     private const ROBOTS = '/bot|crawl|spider|slurp|facebookexternalhit|whatsapp|preview|curl|wget|python|headless|lighthouse|monitor/i';

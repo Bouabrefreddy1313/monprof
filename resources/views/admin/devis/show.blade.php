@@ -1,6 +1,8 @@
 @extends('admin.layouts.app')
 
-@php($numero = $cfg['prefixe'] . '-' . str_pad($demande->id, 4, '0', STR_PAD_LEFT))
+@php
+    $numero = $cfg['prefixe'] . '-' . str_pad($demande->id, 4, '0', STR_PAD_LEFT);
+@endphp
 @section('titre', ucfirst($cfg['singulier']) . ' ' . $numero)
 
 @section('actions')
@@ -13,7 +15,7 @@
 @section('contenu')
 @php
     $S = \App\Services\Admin\Commandes\Statut::class;
-    $badgeStatut = ['nouvelle' => 'bg-marque-bleu-clair text-marque-bleu-vif ring-blue-600/20', 'convertie' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', 'refusee' => 'bg-slate-100 text-slate-600 ring-slate-500/20'];
+    $badgeStatut = ['nouvelle' => 'bg-marque-bleu-clair text-marque-bleu-vif ring-blue-600/20', 'en_cours' => 'bg-amber-50 text-amber-700 ring-amber-600/20', 'envoyee' => 'bg-violet-50 text-violet-700 ring-violet-600/20', 'acceptee' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', 'refusee' => 'bg-slate-100 text-slate-600 ring-slate-500/20'];
     $commande = $type === 'devis' ? 'devis' : 'sur-mesure';
 @endphp
 
@@ -53,57 +55,28 @@
     </article>
 
     <aside class="space-y-6">
-        {{-- Conversion en commande --}}
-        <div class="adm-carte p-5" x-data="{ ouvert: {{ $errors->has('montant') ? 'true' : 'false' }} }">
-            @if ($demande->statut === 'convertie')
-                <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Commande</h2>
-                <p class="mt-3 text-2xl font-black text-marque-bleu">{{ number_format((float) $demande->montant, 0, ',', ' ') }} <span class="text-sm">FCFA</span></p>
-                <div class="mt-2"><x-admin::statut :statut="$S::depuis($demande->statut_paiement)" /></div>
-                <p class="mt-2 text-xs text-slate-500">Convertie le {{ \Illuminate\Support\Carbon::parse($demande->converti_le)->format('d/m/Y') }}</p>
-                <a href="{{ route('admin.commandes.show', [$commande, $demande->id]) }}" class="adm-btn-primaire mt-4 w-full">Voir la commande</a>
-                <button type="button" @click="ouvert = !ouvert" class="adm-btn-secondaire mt-2 w-full">Modifier le montant</button>
-            @else
-                <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Convertir en commande</h2>
-                <p class="mt-2 text-sm text-slate-600">La demande apparaîtra dans <strong>Commandes › Entreprises</strong> avec le montant saisi.</p>
-                <button type="button" @click="ouvert = !ouvert" class="adm-btn-primaire mt-4 w-full"><x-admin::icone nom="panier" class="h-4 w-4" /> Convertir en commande</button>
-            @endif
-
-            <form x-cloak x-show="ouvert" x-transition method="POST" action="{{ route('admin.devis.convertir', [$type, $demande->id]) }}" class="mt-4 space-y-3 border-t border-slate-100 pt-4">
-                @csrf
-                <div>
-                    <label for="montant" class="adm-label">Montant (FCFA)</label>
-                    <input id="montant" name="montant" type="number" min="0" step="1" required value="{{ old('montant', $demande->montant !== null ? (int) $demande->montant : '') }}" class="adm-champ">
-                </div>
-                <div>
-                    <label for="statut_paiement" class="adm-label">Statut du paiement</label>
-                    <select id="statut_paiement" name="statut_paiement" class="adm-champ">
-                        @foreach ($S::TOUS as $s)
-                            <option value="{{ $s }}" @selected(old('statut_paiement', $demande->statut_paiement ?? $S::ATTENTE) === $s)>{{ $S::libelle($s) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <button class="adm-btn-bleu w-full">Enregistrer</button>
-            </form>
-        </div>
-
+        {{-- Suivi de la demande (le montant et le paiement se gèrent dans Commandes) --}}
         <div class="adm-carte space-y-2 p-5">
-            <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Autres actions</h2>
-            @if ($demande->statut !== 'refusee')
-                <form method="POST" action="{{ route('admin.devis.statut', [$type, $demande->id]) }}"
-                      @if ($demande->statut === 'convertie') onsubmit="return confirm('Cette demande est convertie : la refuser la retire des commandes. Continuer ?')" @endif>
-                    @csrf @method('PATCH')
-                    <input type="hidden" name="statut" value="refusee">
-                    <button class="adm-btn-secondaire w-full"><x-admin::icone nom="interdit" class="h-4 w-4" /> Refuser la demande</button>
+            <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Suivi de la demande</h2>
+            <p class="pb-2 text-sm text-slate-600">Statut actuel : <strong>{{ $statuts[$demande->statut] ?? $demande->statut }}</strong></p>
+            @if ($demande->statut === 'acceptee')
+                <a href="{{ route('admin.commandes.show', [$commande, $demande->id]) }}" class="adm-btn-primaire w-full"><x-admin::icone nom="panier" class="h-4 w-4" /> Voir dans Commandes</a>
+            @else
+                <form method="POST" action="{{ route('admin.devis.accepter', [$type, $demande->id]) }}"
+                      onsubmit="return confirm('Le client a accepté le devis ? La commande sera créée dans « Commandes – À traiter ».')">
+                    @csrf
+                    <button class="adm-btn-primaire w-full"><x-admin::icone nom="coche" class="h-4 w-4" /> Devis accepté : créer la commande</button>
                 </form>
             @endif
-            @if ($demande->statut !== 'nouvelle')
+            @foreach (['en_cours' => ['Marquer « En cours »', 'horloge'], 'envoyee' => ['Marquer « Devis envoyé »', 'document'], 'refusee' => ['Refuser la demande', 'interdit'], 'nouvelle' => ['Remettre en « Nouvelle »', 'horloge']] as $st => [$libelleSt, $iconeSt])
+                @continue($demande->statut === $st)
                 <form method="POST" action="{{ route('admin.devis.statut', [$type, $demande->id]) }}"
-                      @if ($demande->statut === 'convertie') onsubmit="return confirm('La commande correspondante sera retirée des commandes. Continuer ?')" @endif>
+                      @if ($demande->statut === 'acceptee') onsubmit="return confirm('Ce devis est accepté : changer son statut retire la commande de « Commandes – À traiter ». Continuer ?')" @endif>
                     @csrf @method('PATCH')
-                    <input type="hidden" name="statut" value="nouvelle">
-                    <button class="adm-btn-secondaire w-full"><x-admin::icone nom="horloge" class="h-4 w-4" /> Remettre en « Nouvelle »</button>
+                    <input type="hidden" name="statut" value="{{ $st }}">
+                    <button class="adm-btn-secondaire w-full"><x-admin::icone :nom="$iconeSt" class="h-4 w-4" /> {{ $libelleSt }}</button>
                 </form>
-            @endif
+            @endforeach
             @if ($equipe->estAdmin())
                 <form method="POST" action="{{ route('admin.devis.destroy', [$type, $demande->id]) }}"
                       onsubmit="return confirm('Supprimer définitivement cette demande ? Cette action est irréversible.')">

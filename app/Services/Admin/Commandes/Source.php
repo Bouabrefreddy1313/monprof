@@ -103,7 +103,9 @@ abstract class Source
             'source' => $this->cle(),
             'source_nom' => $this->nom(),
             'id' => (int) $r->id,
-            'numero' => $this->prefixe() . '-' . str_pad((string) $r->id, 4, '0', STR_PAD_LEFT),
+            // Numéro lisible : préfixe, année de la commande, numéro (ex. INS-2026-0042)
+            'numero' => $this->prefixe() . '-' . (isset($r->created_at) && $r->created_at ? substr((string) $r->created_at, 0, 4) . '-' : '')
+                . str_pad((string) $r->id, 4, '0', STR_PAD_LEFT),
             'section' => $this->section(),
             'categorie' => null,
             'categorie_libelle' => null,

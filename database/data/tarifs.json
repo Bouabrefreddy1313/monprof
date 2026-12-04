@@ -23,6 +23,34 @@
     "petit": {
       "rubrique": "bilingues",
       "libelle": "Les Petits Bilingues"
+    },
+    "musique": {
+      "rubrique": "activites",
+      "libelle": "Musique et chant"
+    },
+    "sportenf": {
+      "rubrique": "activites",
+      "libelle": "Sport enfants"
+    },
+    "codage": {
+      "rubrique": "activites",
+      "libelle": "Codage et robotique"
+    },
+    "cabine": {
+      "rubrique": "activites",
+      "libelle": "Cabine à lire"
+    },
+    "bouge": {
+      "rubrique": "activites",
+      "libelle": "Bouge ta grammaire"
+    },
+    "minimetier": {
+      "rubrique": "activites",
+      "libelle": "Mini-métiers"
+    },
+    "sport-adulte": {
+      "rubrique": "activites",
+      "libelle": "Sport adulte"
     }
   },
   "groupes": [
@@ -1775,6 +1803,328 @@
         }
       ],
       "page": "petit"
+    },
+    {
+      "page": "musique",
+      "type": "activite",
+      "titre": "Musique et chant",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "Musique - Cours Individuel 1h",
+          "detail": "1 séance",
+          "prix": 20000,
+          "libelle_inscription": "Musique - Cours Individuel 1h",
+          "ordre": 1
+        },
+        {
+          "libelle": "Musique - Forfait Mensuel 4 cours",
+          "detail": "4 séances/mois",
+          "prix": 70000,
+          "libelle_inscription": "Musique - Forfait Mensuel 4 cours",
+          "ordre": 2
+        },
+        {
+          "libelle": "Musique - Cours de musique",
+          "detail": "1 séance",
+          "prix": 20000,
+          "libelle_inscription": "Musique - Cours de musique",
+          "ordre": 3
+        }
+      ]
+    },
+    {
+      "page": "sportenf",
+      "type": "activite",
+      "titre": "Sport enfants",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "Ninja Boxing - Sport Enfant",
+          "detail": "1 séance",
+          "prix": 12000,
+          "libelle_inscription": "Ninja Boxing - Sport Enfant",
+          "ordre": 1
+        },
+        {
+          "libelle": "Préparation Champion - Sport Enfant",
+          "detail": "1 séance",
+          "prix": 20000,
+          "libelle_inscription": "Préparation Champion - Sport Enfant",
+          "ordre": 2
+        },
+        {
+          "libelle": "Team Challenge - Sport Enfant",
+          "detail": "1 séance",
+          "prix": 12000,
+          "libelle_inscription": "Team Challenge - Sport Enfant",
+          "ordre": 3
+        }
+      ]
+    },
+    {
+      "page": "codage",
+      "type": "activite",
+      "titre": "Codage et robotique",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "Robotique_Seance_1h30",
+          "detail": "",
+          "prix": 18000,
+          "libelle_inscription": "Robotique_Seance_1h30",
+          "ordre": 1
+        },
+        {
+          "libelle": "Robotique_4seances",
+          "detail": "",
+          "prix": 65000,
+          "libelle_inscription": "Robotique_4seances",
+          "ordre": 2
+        },
+        {
+          "libelle": "Robotique_8seances",
+          "detail": "",
+          "prix": 120000,
+          "libelle_inscription": "Robotique_8seances",
+          "ordre": 3
+        },
+        {
+          "libelle": "Animation_Seance_1h30",
+          "detail": "",
+          "prix": 15000,
+          "libelle_inscription": "Animation_Seance_1h30",
+          "ordre": 4
+        },
+        {
+          "libelle": "Animation_4seances",
+          "detail": "",
+          "prix": 55000,
+          "libelle_inscription": "Animation_4seances",
+          "ordre": 5
+        },
+        {
+          "libelle": "Animation_8seances",
+          "detail": "",
+          "prix": 100000,
+          "libelle_inscription": "Animation_8seances",
+          "ordre": 6
+        },
+        {
+          "libelle": "Python_Seance_1h30",
+          "detail": "",
+          "prix": 18000,
+          "libelle_inscription": "Python_Seance_1h30",
+          "ordre": 7
+        },
+        {
+          "libelle": "Python_4seances",
+          "detail": "",
+          "prix": 65000,
+          "libelle_inscription": "Python_4seances",
+          "ordre": 8
+        },
+        {
+          "libelle": "Python_8seances",
+          "detail": "",
+          "prix": 120000,
+          "libelle_inscription": "Python_8seances",
+          "ordre": 9
+        },
+        {
+          "libelle": "IA_Seance_1h30",
+          "detail": "",
+          "prix": 15000,
+          "libelle_inscription": "IA_Seance_1h30",
+          "ordre": 10
+        },
+        {
+          "libelle": "IA_4seances",
+          "detail": "",
+          "prix": 55000,
+          "libelle_inscription": "IA_4seances",
+          "ordre": 11
+        },
+        {
+          "libelle": "IA_8seances",
+          "detail": "",
+          "prix": 100000,
+          "libelle_inscription": "IA_8seances",
+          "ordre": 12
+        },
+        {
+          "libelle": "JS_Seance_1h30",
+          "detail": "",
+          "prix": 18000,
+          "libelle_inscription": "JS_Seance_1h30",
+          "ordre": 13
+        },
+        {
+          "libelle": "JS_4seances",
+          "detail": "",
+          "prix": 65000,
+          "libelle_inscription": "JS_4seances",
+          "ordre": 14
+        },
+        {
+          "libelle": "JS_8seances",
+          "detail": "",
+          "prix": 120000,
+          "libelle_inscription": "JS_8seances",
+          "ordre": 15
+        }
+      ]
+    },
+    {
+      "page": "cabine",
+      "type": "activite",
+      "titre": "Cabine à lire",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "Cabine - Mini Lecteur 3-5 ans",
+          "detail": "Abonnement 3-5 ans",
+          "prix": 15000,
+          "libelle_inscription": "Cabine - Mini Lecteur 3-5 ans",
+          "ordre": 1
+        },
+        {
+          "libelle": "Cabine - Lecteur Regulier 6-8 ans",
+          "detail": "Abonnement 6-8 ans",
+          "prix": 25000,
+          "libelle_inscription": "Cabine - Lecteur Regulier 6-8 ans",
+          "ordre": 2
+        },
+        {
+          "libelle": "Cabine - Grand Lecteur 9-12 ans",
+          "detail": "Abonnement 9-12 ans",
+          "prix": 35000,
+          "libelle_inscription": "Cabine - Grand Lecteur 9-12 ans",
+          "ordre": 3
+        },
+        {
+          "libelle": "Cabine - Famille 13-15 ans",
+          "detail": "Abonnement Famille",
+          "prix": 50000,
+          "libelle_inscription": "Cabine - Famille 13-15 ans",
+          "ordre": 4
+        }
+      ]
+    },
+    {
+      "page": "bouge",
+      "type": "activite",
+      "titre": "Bouge ta grammaire",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "Bouge ta grammaire - Séance 1h",
+          "detail": "1 séance",
+          "prix": 10000,
+          "libelle_inscription": "Bouge ta grammaire - Séance 1h",
+          "ordre": 1
+        },
+        {
+          "libelle": "Bouge ta grammaire - Forfait mensuel",
+          "detail": "4 séances",
+          "prix": 35000,
+          "libelle_inscription": "Bouge ta grammaire - Forfait mensuel",
+          "ordre": 2
+        },
+        {
+          "libelle": "Bouge ta grammaire - Forfait intensif",
+          "detail": "8 séances",
+          "prix": 65000,
+          "libelle_inscription": "Bouge ta grammaire - Forfait intensif",
+          "ordre": 3
+        }
+      ]
+    },
+    {
+      "page": "minimetier",
+      "type": "activite",
+      "titre": "Mini-métiers",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "Mini-Métiers - Réservation",
+          "detail": "",
+          "prix": 0,
+          "libelle_inscription": "Mini-Métiers - Réservation",
+          "ordre": 1
+        },
+        {
+          "libelle": "Mini-Métiers - 1 Séance",
+          "detail": "",
+          "prix": 5000,
+          "libelle_inscription": "Mini-Métiers - 1 Séance",
+          "ordre": 2
+        },
+        {
+          "libelle": "Mini-Métiers - Forfait Semaine",
+          "detail": "",
+          "prix": 20000,
+          "libelle_inscription": "Mini-Métiers - Forfait Semaine",
+          "ordre": 3
+        },
+        {
+          "libelle": "Mini-Métiers - Programme Complet",
+          "detail": "",
+          "prix": 35000,
+          "libelle_inscription": "Mini-Métiers - Programme Complet",
+          "ordre": 4
+        },
+        {
+          "libelle": "Mini-Métiers - Réservation rapide",
+          "detail": "",
+          "prix": 0,
+          "libelle_inscription": "Mini-Métiers - Réservation rapide",
+          "ordre": 5
+        }
+      ]
+    },
+    {
+      "page": "sport-adulte",
+      "type": "activite",
+      "titre": "Sport adulte",
+      "ordre": 1,
+      "formules": [
+        {
+          "libelle": "Coaching Individuel",
+          "detail": "Par séance",
+          "prix": 25000,
+          "libelle_inscription": "Coaching Individuel",
+          "ordre": 1
+        },
+        {
+          "libelle": "Forfait Mensuel - 8 séances",
+          "detail": "8 séances / mois",
+          "prix": 180000,
+          "libelle_inscription": "Forfait Mensuel - 8 séances",
+          "ordre": 2
+        },
+        {
+          "libelle": "Forfait Intensif - 12 séances",
+          "detail": "12 séances",
+          "prix": 250000,
+          "libelle_inscription": "Forfait Intensif - 12 séances",
+          "ordre": 3
+        },
+        {
+          "libelle": "Séance découverte OFFERTE",
+          "detail": "Séance d'évaluation gratuite",
+          "prix": 0,
+          "libelle_inscription": "Séance découverte OFFERTE",
+          "ordre": 4
+        },
+        {
+          "libelle": "Coaching Sportif - Première réservation",
+          "detail": "Séance de 1h",
+          "prix": 25000,
+          "libelle_inscription": "Coaching Sportif - Première réservation",
+          "ordre": 5
+        }
+      ]
     }
   ]
 }

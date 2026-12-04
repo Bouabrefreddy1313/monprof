@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('titre', 'Commandes')
+@section('titre', 'Commandes – À traiter')
 
 @section('contenu')
 @php
@@ -12,7 +12,7 @@
         [$S::ANNULE, 'Annulés ou échoués', 'interdit', 'bg-red-50 text-red-600', 'text-red-700'],
         ['total', 'Total général', 'monnaie', 'bg-marque-bleu-clair text-marque-bleu-vif', 'text-marque-bleu'],
     ];
-    $filtresActifs = array_filter(\Illuminate\Support\Arr::only($filtres, ['q', 'statut', 'du', 'au', 'categorie']));
+    $filtresActifs = array_filter(\Illuminate\Support\Arr::only($filtres, ['q', 'du', 'au'])) || $filtres['statut'] !== \App\Services\Admin\Commandes\Statut::ATTENTE;
 @endphp
 
 {{-- A. Récapitulatif des paiements (tout le dashboard) --}}
@@ -21,7 +21,7 @@
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($cartes as [$cle, $libelle, $icone, $pastille, $couleurMontant])
             @php($cliquable = $cle !== 'total')
-            <a @if ($cliquable) href="{{ request()->fullUrlWithQuery(['statut' => $filtres['statut'] === $cle ? null : $cle, 'page' => null]) }}" @endif
+            <a @if ($cliquable) href="{{ request()->fullUrlWithQuery(['statut' => $filtres['statut'] === $cle ? 'tous' : $cle, 'page' => null]) }}" @endif
                @class(['adm-carte flex items-center gap-4 p-5 transition', 'hover:-translate-y-0.5 hover:shadow-md' => $cliquable, 'ring-2 ring-marque-orange' => $cliquable && $filtres['statut'] === $cle])
                @if ($cliquable) title="Filtrer le tableau : {{ $libelle }}" @endif>
                 <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl {{ $pastille }}">
@@ -56,7 +56,7 @@
         <div class="md:col-span-2">
             <label for="statut" class="sr-only">Statut de paiement</label>
             <select id="statut" name="statut" class="adm-champ">
-                <option value="">Tous les statuts</option>
+                <option value="tous" @selected($filtres['statut'] === null)>Tous les statuts</option>
                 @foreach ($S::TOUS as $s)
                     <option value="{{ $s }}" @selected($filtres['statut'] === $s)>{{ $S::libelle($s) }}</option>
                 @endforeach
@@ -71,7 +71,7 @@
     </div>
     <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
         @if ($filtresActifs)
-            <a href="{{ route('admin.commandes.index', array_filter(['section' => $section, 'categorie' => $filtres['categorie']])) }}" class="adm-btn-secondaire adm-btn-sm">Effacer les filtres</a>
+            <a href="{{ route('admin.commandes.index', array_filter(['section' => $section, 'categorie' => $filtres['categorie']])) }}" class="adm-btn-secondaire adm-btn-sm">Revenir aux commandes à traiter</a>
         @endif
         <button type="submit" class="adm-btn-primaire adm-btn-sm"><x-admin::icone nom="loupe" class="h-4 w-4" /> Rechercher</button>
     </div>
@@ -82,7 +82,7 @@
     <div class="flex flex-col gap-4 border-b border-slate-200 px-4 pt-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
         <nav class="-mb-px flex gap-6" aria-label="Sections">
             @foreach ($sections as $cle => $libelle)
-                <a href="{{ route('admin.commandes.index', array_merge(array_filter(\Illuminate\Support\Arr::except($filtres, ['categorie'])), ['section' => $cle])) }}"
+                <a href="{{ route('admin.commandes.index', array_merge(array_filter(['statut' => $filtres['statut'] ?? 'tous'] + \Illuminate\Support\Arr::except($filtres, ['categorie'])), ['section' => $cle])) }}"
                    class="adm-onglet {{ $section === $cle ? 'adm-onglet-actif' : 'adm-onglet-inactif' }}"
                    @if ($section === $cle) aria-current="page" @endif>
                     {{ $libelle }}
@@ -103,7 +103,7 @@
     </div>
 
     {{-- Sous-onglets : un par type de commande, avec son nombre de commandes --}}
-    @php($filtresSansCategorie = array_filter(\Illuminate\Support\Arr::except($filtres, ['categorie'])) + ['section' => $section])
+    @php($filtresSansCategorie = array_filter(['statut' => $filtres['statut'] ?? 'tous'] + \Illuminate\Support\Arr::except($filtres, ['categorie'])) + ['section' => $section])
     <nav class="flex gap-2 overflow-x-auto border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-6" aria-label="Types de commande">
         <a href="{{ route('admin.commandes.index', $filtresSansCategorie) }}"
            @class(['inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition',

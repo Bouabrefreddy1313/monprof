@@ -535,7 +535,7 @@
         <!-- Animated shapes -->
         <div class="absolute top-20 left-10 w-20 h-20 bg-white/10 rounded-full icon-float" style="animation-delay: 0s;"></div>
         <div class="absolute bottom-20 right-10 w-32 h-32 bg-white/10 rounded-full icon-float" style="animation-delay: 1s;"></div>
-        <div class="absolute top-1/2 left-1/4 w-16 h-16 bg-yellow-400/20 rounded-full icon-float" style="animation-delay: 0.5s;"></div>
+        <div class="absolute top-1/2 left-1/4 w-16 h-16 bg-yellow-400/20 rounded-full icon-float" style="animation-delay: {{ \App\Support\Tarifs::prixFcfa('minimetier', 'Mini-Métiers - Réservation', '', 0) }}.5s;"></div>
 
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <div data-aos="fade-down" data-aos-duration="1000">
@@ -556,7 +556,7 @@
             </p>
 
             <div class="flex flex-col sm:flex-row gap-4 justify-center items-center" data-aos="fade-up" data-aos-delay="300">
-                <button onclick="openInscriptionModal('Mini-Métiers - Réservation', '0')" class="bg-white text-brand-orange px-8 py-4 rounded-full text-lg font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-2xl pulse-btn">
+                <button onclick="openInscriptionModal('Mini-Métiers - Réservation', '{{ \App\Support\Tarifs::prix('minimetier', 'Mini-Métiers - Réservation', '', 0) }}')" class="bg-white text-brand-orange px-8 py-4 rounded-full text-lg font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-2xl pulse-btn">
                     <i class="fas fa-calendar-check mr-2"></i>Je réserve une place
                 </button>
                 <a href="#presentation" class="border-2 border-white text-white px-8 py-4 rounded-full text-lg font-semibold hover:bg-white hover:text-brand-orange transition-all">
@@ -727,7 +727,7 @@
                         <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3"></i>1 métier découvert</li>
                         <li class="flex items-center"><i class="fas fa-check text-green-500 mr-3"></i>Création à emporter</li>
                     </ul>
-                    <button onclick="openInscriptionModal('Mini-Métiers - 1 Séance', '5000')" class="block w-full text-center bg-gray-100 text-gray-800 py-4 rounded-xl font-bold hover:bg-brand-orange hover:text-white transition-colors">
+                    <button onclick="openInscriptionModal('Mini-Métiers - 1 Séance', '{{ \App\Support\Tarifs::prix('minimetier', 'Mini-Métiers - 1 Séance', '', 5000) }}')" class="block w-full text-center bg-gray-100 text-gray-800 py-4 rounded-xl font-bold hover:bg-brand-orange hover:text-white transition-colors">
                         Je réserve une place
                     </button>
                 </div>
@@ -755,7 +755,7 @@
                         <li class="flex items-center"><i class="fas fa-check text-yellow-300 mr-3"></i>Passeport des métiers</li>
                         <li class="flex items-center"><i class="fas fa-check text-yellow-300 mr-3"></i>Photos souvenirs</li>
                     </ul>
-                    <button onclick="openInscriptionModal('Mini-Métiers - Forfait Semaine', '20000')" class="block w-full text-center bg-white text-brand-orange py-4 rounded-xl font-bold hover:bg-gray-100 transition-colors pulse-btn">
+                    <button onclick="openInscriptionModal('Mini-Métiers - Forfait Semaine', '{{ \App\Support\Tarifs::prix('minimetier', 'Mini-Métiers - Forfait Semaine', '', 20000) }}')" class="block w-full text-center bg-white text-brand-orange py-4 rounded-xl font-bold hover:bg-gray-100 transition-colors pulse-btn">
                         Je réserve une place
                     </button>
                 </div>
@@ -783,7 +783,7 @@
                     <div class="bg-yellow-100 rounded-lg p-3 mb-4 text-center">
                         <span class="text-yellow-800 font-semibold text-sm">🎁 Meilleur rapport qualité-prix</span>
                     </div>
-                    <button onclick="openInscriptionModal('Mini-Métiers - Programme Complet', '35000')" class="block w-full text-center bg-gray-100 text-gray-800 py-4 rounded-xl font-bold hover:bg-brand-orange hover:text-white transition-colors">
+                    <button onclick="openInscriptionModal('Mini-Métiers - Programme Complet', '{{ \App\Support\Tarifs::prix('minimetier', 'Mini-Métiers - Programme Complet', '', 35000) }}')" class="block w-full text-center bg-gray-100 text-gray-800 py-4 rounded-xl font-bold hover:bg-brand-orange hover:text-white transition-colors">
                         Je réserve une place
                     </button>
                 </div>
@@ -1051,7 +1051,7 @@
 
     <!-- CTA Section -->
     <section id="contact" class="py-20 bg-gradient-to-r from-brand-orange to-brand-yellow relative overflow-hidden">
-        <div class="absolute inset-0 bg-pattern opacity-20"></div>
+        <div class="absolute inset-{{ \App\Support\Tarifs::prixFcfa('minimetier', 'Mini-Métiers - Réservation rapide', '', 0) }} bg-pattern opacity-20"></div>
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10" data-aos="zoom-in">
             <i class="fas fa-rocket text-6xl text-white mb-6 icon-float"></i>
             <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
@@ -1063,7 +1063,7 @@
             </p>
 
             <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <button onclick="openInscriptionModal('Mini-Métiers - Réservation rapide', '0')" class="bg-white text-brand-orange px-10 py-5 rounded-full text-xl font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-2xl pulse-btn">
+                <button onclick="openInscriptionModal('Mini-Métiers - Réservation rapide', '{{ \App\Support\Tarifs::prix('minimetier', 'Mini-Métiers - Réservation rapide', '', 0) }}')" class="bg-white text-brand-orange px-10 py-5 rounded-full text-xl font-bold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-2xl pulse-btn">
                     <i class="fas fa-calendar-check mr-2"></i>Je réserve maintenant
                 </button>
                 <a href="tel:+22500000000" class="bg-transparent border-2 border-white text-white px-10 py-5 rounded-full text-xl font-bold hover:bg-white hover:text-brand-orange transition-all transform hover:scale-105">

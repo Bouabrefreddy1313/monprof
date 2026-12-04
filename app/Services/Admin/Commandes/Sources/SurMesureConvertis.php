@@ -22,7 +22,7 @@ class SurMesureConvertis extends Source
 
     protected function requete(): Builder
     {
-        return DB::table('pro_formation_clients')->where('statut', 'convertie')->select('pro_formation_clients.*');
+        return DB::table('pro_formation_clients')->where('statut', 'acceptee')->select('pro_formation_clients.*');
     }
 
     protected function convertir(object $r): array

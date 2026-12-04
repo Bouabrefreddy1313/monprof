@@ -21,11 +21,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *  - devis      : pro_demande_devis     (bouton « Demander un devis » d'une fiche cours)
  *  - sur-mesure : pro_formation_clients (formulaire « Formation sur-mesure »)
  *
- * Statut d'une demande : nouvelle -> convertie (devient une commande, onglet Entreprises) ou refusee.
+ * Statut d'une demande : nouvelle -> en_cours -> envoyee -> acceptee (devient une commande à traiter dans
+ * Commandes › Entreprises, où se saisit le montant) ou refusee.
  */
 class DevisController extends Controller
 {
-    public const STATUTS = ['nouvelle' => 'Nouvelle', 'convertie' => 'Convertie en commande', 'refusee' => 'Refusée'];
+    public const STATUTS = ['nouvelle' => 'Nouvelle', 'en_cours' => 'En cours', 'envoyee' => 'Devis envoyé', 'acceptee' => 'Acceptée', 'refusee' => 'Refusée'];
 
     private const TYPES = [
         'devis' => [
@@ -159,34 +160,32 @@ class DevisController extends Controller
         return redirect()->route('admin.devis.show', [$type, $id])->with('succes', 'Demande modifiée.');
     }
 
-    /** Convertir en commande : montant + statut de paiement. La commande apparaît dans Commandes › Entreprises. */
-    public function convertir(Request $request, string $type, int $id): RedirectResponse
+    /**
+     * Devis accepté par le client : la demande devient une commande « en attente » dans Commandes › Entreprises.
+     * Le montant se saisit dans Commandes (aucun montant dans la rubrique Formations).
+     */
+    public function accepter(string $type, int $id): RedirectResponse
     {
         $type = $this->type($type);
         $demande = $this->trouver($type, $id);
-        $valeurs = $request->validate([
-            'montant' => ['required', 'numeric', 'min:0'],
-            'statut_paiement' => ['required', Rule::in(Statut::TOUS)],
-        ]);
 
         DB::table($this->cfg($type)['table'])->where('id', $id)->update([
-            'statut' => 'convertie',
-            'montant' => $valeurs['montant'],
-            'statut_paiement' => $valeurs['statut_paiement'],
+            'statut' => 'acceptee',
+            'statut_paiement' => $demande->statut_paiement ?? Statut::ATTENTE,
             'converti_le' => $demande->converti_le ?? now(),
             'updated_at' => now(),
         ]);
 
-        return redirect()->route('admin.devis.show', [$type, $id])
-            ->with('succes', 'Demande convertie en commande : elle apparaît dans Commandes › Entreprises.');
+        return redirect()->route('admin.commandes.edit', [$type, $id])
+            ->with('succes', 'Devis accepté : la commande est créée dans « Commandes – À traiter ». Indiquez ici le montant convenu.');
     }
 
-    /** Refuser ou remettre en « nouvelle » (une demande convertie quitte alors les commandes). */
+    /** Changer le statut du suivi (nouvelle, en cours, envoyé, refusée). Une demande acceptée remise en cours quitte les commandes. */
     public function statut(Request $request, string $type, int $id): RedirectResponse
     {
         $type = $this->type($type);
         $this->trouver($type, $id);
-        $request->validate(['statut' => ['required', Rule::in(['nouvelle', 'refusee'])]]);
+        $request->validate(['statut' => ['required', Rule::in(['nouvelle', 'en_cours', 'envoyee', 'refusee'])]]);
 
         DB::table($this->cfg($type)['table'])->where('id', $id)->update([
             'statut' => $request->statut,
@@ -215,11 +214,11 @@ class DevisController extends Controller
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             $cols = array_keys($cfg['champs']);
-            fputcsv($out, array_merge(['N°'], array_map(fn ($c) => $cfg['champs'][$c][0], $cols), ['Statut', 'Montant', 'Date']), ';');
+            fputcsv($out, array_merge(['N°'], array_map(fn ($c) => $cfg['champs'][$c][0], $cols), ['Statut', 'Date']), ';');
             foreach ($lignes as $l) {
                 $valeurs = array_map(fn ($c) => $c === 'cours_id' ? ($l->cours_titre ?? $l->cours_id) : $l->$c, $cols);
                 fputcsv($out, array_merge([$cfg['prefixe'] . '-' . str_pad($l->id, 4, '0', STR_PAD_LEFT)], $valeurs,
-                    [self::STATUTS[$l->statut] ?? $l->statut, $l->montant, \Illuminate\Support\Carbon::parse($l->created_at)->format('d/m/Y H:i')]), ';');
+                    [self::STATUTS[$l->statut] ?? $l->statut, \Illuminate\Support\Carbon::parse($l->created_at)->format('d/m/Y H:i')]), ';');
             }
             fclose($out);
         }, Str::slug($cfg['libelle']) . '-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

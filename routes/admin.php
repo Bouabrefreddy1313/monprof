@@ -2,14 +2,17 @@
 
 use App\Http\Controllers\Admin\BonController;
 use App\Http\Controllers\Admin\BonVerificationController;
+use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\CommandeController;
 use App\Http\Controllers\Admin\ConnexionController;
 use App\Http\Controllers\Admin\DevisController;
 use App\Http\Controllers\Admin\LeadController;
+use App\Http\Controllers\Admin\LeadsController;
 use App\Http\Controllers\Admin\NewsletterController;
 use App\Http\Controllers\Admin\ParametresController;
 use App\Http\Controllers\Admin\RessourceController;
 use App\Http\Controllers\Admin\StatistiquesController;
+use App\Http\Controllers\Admin\SuiviController;
 use App\Http\Controllers\Admin\TarifController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,8 +82,8 @@ Route::middleware('admin.acces')->group(function () {
 
     // Rubriques réservées aux administrateurs et super-administrateurs
     Route::middleware('admin.acces:admin')->group(function () {
-        // ===== Soutien scolaire / Petits Bilingues : tarifs affichés sur le site =====
-        Route::prefix('tarifs/{rubrique}')->name('tarifs.')->whereIn('rubrique', ['soutien', 'bilingues'])->group(function () {
+        // ===== Soutien scolaire / Petits Bilingues / Activités : tarifs affichés sur le site =====
+        Route::prefix('tarifs/{rubrique}')->name('tarifs.')->whereIn('rubrique', ['soutien', 'bilingues', 'activites'])->group(function () {
             Route::get('/', [TarifController::class, 'index'])->name('index');
             Route::get('/ajouter', [TarifController::class, 'create'])->name('create');
             Route::post('/', [TarifController::class, 'store'])->name('store');
@@ -90,13 +93,21 @@ Route::middleware('admin.acces')->group(function () {
             Route::delete('/{offre}', [TarifController::class, 'destroy'])->name('destroy');
         });
 
-        // ===== Prospection =====
-        Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
-        Route::get('/leads/export', [LeadController::class, 'exportCsv'])->name('leads.export');
+        // ===== Nouveaux leads – À relancer =====
+        $sources = ['diagnostic', 'rappels', 'prestations', 'newsletter'];
+        Route::get('/leads', [LeadsController::class, 'index'])->name('prospects.index');
+        Route::get('/leads/export', [LeadsController::class, 'exporter'])->name('prospects.export');
         Route::get('/leads/recherche-cours', [LeadController::class, 'rechercherCours'])->name('leads.cours');
-        Route::get('/leads/{id}', [LeadController::class, 'show'])->name('leads.show')->whereNumber('id');
-        Route::post('/leads/{id}/status', [LeadController::class, 'updateStatus'])->name('leads.status')->whereNumber('id');
-        Route::post('/leads/{id}/note', [LeadController::class, 'addNote'])->name('leads.note')->whereNumber('id');
+        Route::get('/leads/{id}', fn (int $id) => redirect()->route('admin.prospects.show', ['diagnostic', $id]))->whereNumber('id'); // anciens liens
+        Route::prefix('leads/{source}/{id}')->name('prospects.')->whereIn('source', $sources)->whereNumber('id')->group(function () {
+            Route::get('/', [LeadsController::class, 'show'])->name('show');
+            Route::patch('/statut', [LeadsController::class, 'statut'])->name('statut');
+            Route::post('/notes', [LeadsController::class, 'noter'])->name('notes');
+            Route::post('/relance-email', [LeadsController::class, 'relancerEmail'])->name('relance-email')->middleware('throttle:30,1');
+            Route::post('/relance-telephone', [LeadsController::class, 'relancerTelephone'])->name('relance-telephone');
+            Route::post('/convertir', [LeadsController::class, 'convertir'])->name('convertir');
+        });
+        // Actions propres aux leads du diagnostic (assignation, cours recommandé)
         Route::post('/leads/{id}/assign', [LeadController::class, 'assign'])->name('leads.assign')->whereNumber('id');
         Route::post('/leads/{id}/change-course', [LeadController::class, 'changeCourse'])->name('leads.change-course')->whereNumber('id');
 
@@ -114,8 +125,31 @@ Route::middleware('admin.acces')->group(function () {
             return back()->with('succes', 'Toutes les notifications sont marquées comme lues.');
         })->name('notifications.toutlu');
 
+        // ===== Soutien scolaire / Activités : suivi (sans paiement) =====
+        Route::post('/inscriptions/{id}/contacte', [SuiviController::class, 'contacte'])->name('inscriptions.contacte')->whereNumber('id');
+        Route::get('/activites/presences', [SuiviController::class, 'presences'])->name('activites.presences');
+        Route::post('/activites/presences', [SuiviController::class, 'enregistrerPresences'])->name('activites.presences.store');
+
+        // ===== Avis : publier / masquer =====
+        Route::post('/avis/{id}/publication/{etat}', [SuiviController::class, 'publicationAvis'])->name('avis.publication')
+            ->whereNumber('id')->whereIn('etat', ['0', '1']);
+
+        // ===== Clients et utilisateurs (jamais d'identifiant ni de mot de passe affiché) =====
+        Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
+        Route::get('/clients/ajouter', [ClientController::class, 'create'])->name('clients.create');
+        Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
+        Route::prefix('clients/{espace}/{id}')->name('clients.')->whereIn('espace', ['particuliers', 'entreprises'])->whereNumber('id')->group(function () {
+            Route::get('/', [ClientController::class, 'show'])->name('show');
+            Route::get('/modifier', [ClientController::class, 'edit'])->name('edit');
+            Route::put('/', [ClientController::class, 'update'])->name('update');
+            Route::post('/reinitialiser-mot-de-passe', [ClientController::class, 'reinitialiser'])->name('reinitialiser')->middleware('throttle:10,1');
+            Route::delete('/', [ClientController::class, 'destroy'])->name('destroy');
+        });
+
         // ===== Statistiques et paramètres =====
         Route::get('/statistiques', StatistiquesController::class)->name('statistiques');
+        Route::get('/parametres/site', [ParametresController::class, 'site'])->name('parametres.site');
+        Route::post('/parametres/site', [ParametresController::class, 'enregistrerSite'])->name('parametres.site.store');
         Route::get('/parametres/diagnostic', [ParametresController::class, 'diagnostic'])->name('parametres.diagnostic');
         Route::get('/parametres/liens', [ParametresController::class, 'liens'])->name('parametres.liens');
     });
@@ -129,7 +163,7 @@ Route::middleware('admin.acces')->group(function () {
     Route::get('/devis/{type}/{id}', [DevisController::class, 'show'])->name('devis.show')->whereNumber('id');
     Route::get('/devis/{type}/{id}/modifier', [DevisController::class, 'edit'])->name('devis.edit')->whereNumber('id');
     Route::put('/devis/{type}/{id}', [DevisController::class, 'update'])->name('devis.update')->whereNumber('id');
-    Route::post('/devis/{type}/{id}/convertir', [DevisController::class, 'convertir'])->name('devis.convertir')->whereNumber('id');
+    Route::post('/devis/{type}/{id}/accepter', [DevisController::class, 'accepter'])->name('devis.accepter')->whereNumber('id');
     Route::patch('/devis/{type}/{id}/statut', [DevisController::class, 'statut'])->name('devis.statut')->whereNumber('id');
     Route::delete('/devis/{type}/{id}', [DevisController::class, 'destroy'])->name('devis.destroy')
         ->whereNumber('id')->middleware('admin.acces:admin');

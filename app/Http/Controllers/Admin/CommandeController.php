@@ -170,7 +170,12 @@ class CommandeController extends Controller
 
         return [
             'q' => trim((string) $request->query('q', '')),
-            'statut' => in_array($request->query('statut'), Statut::TOUS, true) ? $request->query('statut') : null,
+            // Par défaut, on met en avant les commandes à traiter (« En attente ») ; « tous » affiche tout.
+            'statut' => match (true) {
+                $request->query('statut') === 'tous' => null,
+                in_array($request->query('statut'), Statut::TOUS, true) => $request->query('statut'),
+                default => Statut::ATTENTE,
+            },
             'categorie' => array_key_exists((string) $request->query('categorie'), Categorie::pour($this->section($request))) ? $request->query('categorie') : null,
             'du' => $date($request->query('du')),
             'au' => $date($request->query('au')),

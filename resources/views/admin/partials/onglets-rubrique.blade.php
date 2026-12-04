@@ -9,7 +9,7 @@
         @foreach ($groupesOnglets as $groupe => $onglets)
             <div class="flex flex-wrap items-center gap-2">
                 @if ($groupe)
-                    <span class="mr-1 w-24 text-xs font-extrabold uppercase tracking-wide text-slate-400">{{ $groupe }}</span>
+                    <span class="mr-1 w-full text-xs sm:w-40 font-extrabold uppercase tracking-wide text-slate-400">{{ $groupe }}</span>
                 @endif
                 @foreach ($onglets as $o)
                     <a href="{{ $o['url'] }}" @if ($o['actif']) aria-current="page" @endif

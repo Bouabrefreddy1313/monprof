@@ -11,8 +11,20 @@ use Illuminate\Support\Facades\DB;
  */
 class VisiteStats
 {
-    public static function pourDashboard(): array
+    /** Espace compté : 'entreprises', 'particuliers' ou null (tout le site). */
+    private static ?string $espace = 'entreprises';
+
+    private static function table()
     {
+        $q = DB::table('pro_visites');
+
+        return self::$espace ? $q->where('page', 'like', '/' . self::$espace . '%') : $q;
+    }
+
+    /** $espace : 'entreprises' (par défaut, ancien dashboard entreprises), 'particuliers' ou null pour tout le site. */
+    public static function pourDashboard(?string $espace = 'entreprises'): array
+    {
+        self::$espace = $espace;
         $aujourdhui = Carbon::today();
 
         return [
@@ -39,7 +51,7 @@ class VisiteStats
     /** Répartition des visiteurs uniques par pays, ville, appareil… sur une période */
     private static function details(Carbon $debut, Carbon $fin): array
     {
-        $periode = fn () => DB::table('pro_visites')->whereBetween('jour', [$debut->toDateString(), $fin->toDateString()]);
+        $periode = fn () => self::table()->whereBetween('jour', [$debut->toDateString(), $fin->toDateString()]);
 
         $repartir = function (string $expr, int $limite = 8) use ($periode) {
             return $periode()
@@ -72,7 +84,7 @@ class VisiteStats
 
     private static function dernieresVisites(int $nb): array
     {
-        return DB::table('pro_visites')
+        return self::table()
             ->orderByDesc('id')
             ->limit($nb)
             ->get(['created_at', 'page', 'pays', 'code_pays', 'ville', 'appareil', 'navigateur', 'systeme', 'source'])
@@ -89,7 +101,7 @@ class VisiteStats
 
     private static function compter(Carbon $debut, Carbon $fin): array
     {
-        $r = DB::table('pro_visites')
+        $r = self::table()
             ->whereBetween('jour', [$debut->toDateString(), $fin->toDateString()])
             ->selectRaw('COUNT(DISTINCT visiteur) AS visiteurs, COUNT(*) AS pages')
             ->first();
@@ -100,7 +112,7 @@ class VisiteStats
     private static function parJour(Carbon $aujourdhui, int $nb): array
     {
         $debut = $aujourdhui->copy()->subDays($nb - 1);
-        $lignes = DB::table('pro_visites')
+        $lignes = self::table()
             ->where('jour', '>=', $debut->toDateString())
             ->groupBy('jour')
             ->selectRaw('jour AS cle, COUNT(DISTINCT visiteur) AS visiteurs, COUNT(*) AS pages')
@@ -117,7 +129,7 @@ class VisiteStats
     private static function parSemaine(Carbon $aujourdhui, int $nb): array
     {
         $debut = $aujourdhui->copy()->startOfWeek()->subWeeks($nb - 1);
-        $lignes = DB::table('pro_visites')
+        $lignes = self::table()
             ->where('jour', '>=', $debut->toDateString())
             ->groupByRaw('YEARWEEK(jour, 3)')
             ->selectRaw('YEARWEEK(jour, 3) AS cle, COUNT(DISTINCT visiteur) AS visiteurs, COUNT(*) AS pages')
@@ -135,7 +147,7 @@ class VisiteStats
     private static function parMois(Carbon $aujourdhui, int $nb): array
     {
         $debut = $aujourdhui->copy()->startOfMonth()->subMonths($nb - 1);
-        $lignes = DB::table('pro_visites')
+        $lignes = self::table()
             ->where('jour', '>=', $debut->toDateString())
             ->groupByRaw("DATE_FORMAT(jour, '%Y-%m')")
             ->selectRaw("DATE_FORMAT(jour, '%Y-%m') AS cle, COUNT(DISTINCT visiteur) AS visiteurs, COUNT(*) AS pages")

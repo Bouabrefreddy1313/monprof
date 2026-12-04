@@ -15,6 +15,7 @@ class GiftVoucher extends Model
         'amount',
         'description',
         'status',
+        'image',
         'purchaser_id',
         'purchaser_email',
         'purchaser_phone',
