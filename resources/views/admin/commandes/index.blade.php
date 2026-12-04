@@ -41,6 +41,7 @@
 {{-- B. Recherche et filtres --}}
 <form method="GET" action="{{ route('admin.commandes.index') }}" class="adm-carte mt-6 p-4" role="search">
     <input type="hidden" name="section" value="{{ $section }}">
+    @if ($filtres['categorie'])<input type="hidden" name="categorie" value="{{ $filtres['categorie'] }}">@endif
     <input type="hidden" name="tri" value="{{ $filtres['tri'] }}">
     <input type="hidden" name="sens" value="{{ $filtres['sens'] }}">
     <div class="grid grid-cols-1 gap-3 md:grid-cols-12">
@@ -61,18 +62,7 @@
                 @endforeach
             </select>
         </div>
-        @if ($categories)
-            <div class="md:col-span-2">
-                <label for="categorie" class="sr-only">Catégorie</label>
-                <select id="categorie" name="categorie" class="adm-champ">
-                    <option value="">Toutes catégories</option>
-                    @foreach ($categories as $cle => $libelle)
-                        <option value="{{ $cle }}" @selected($filtres['categorie'] === $cle)>{{ $libelle }}</option>
-                    @endforeach
-                </select>
-            </div>
-        @endif
-        <div class="flex items-center gap-2 {{ $categories ? 'md:col-span-3' : 'md:col-span-5' }}">
+        <div class="flex items-center gap-2 md:col-span-5">
             <label for="du" class="shrink-0 text-xs font-bold text-slate-500">Du</label>
             <input id="du" type="date" name="du" value="{{ $filtres['du'] }}" class="adm-champ">
             <label for="au" class="shrink-0 text-xs font-bold text-slate-500">au</label>
@@ -81,7 +71,7 @@
     </div>
     <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
         @if ($filtresActifs)
-            <a href="{{ route('admin.commandes.index', ['section' => $section]) }}" class="adm-btn-secondaire adm-btn-sm">Effacer les filtres</a>
+            <a href="{{ route('admin.commandes.index', array_filter(['section' => $section, 'categorie' => $filtres['categorie']])) }}" class="adm-btn-secondaire adm-btn-sm">Effacer les filtres</a>
         @endif
         <button type="submit" class="adm-btn-primaire adm-btn-sm"><x-admin::icone nom="loupe" class="h-4 w-4" /> Rechercher</button>
     </div>
@@ -102,6 +92,7 @@
         </nav>
         <div class="flex flex-wrap items-center gap-3 pb-3">
             <h2 id="titre-tableau" class="text-sm text-slate-500">
+                @if ($filtres['categorie'])<span class="font-extrabold text-marque-bleu">{{ $categories[$filtres['categorie']] }}</span> · @endif
                 <span class="font-extrabold text-marque-bleu">{{ $totalFiltre['nombre'] }}</span> résultat{{ $totalFiltre['nombre'] > 1 ? 's' : '' }}
                 · <span class="font-extrabold text-marque-bleu">{{ $fcfa($totalFiltre['montant']) }} FCFA</span>
             </h2>
@@ -111,6 +102,32 @@
         </div>
     </div>
 
-    @include('admin.commandes._tableau', ['commandes' => $commandes, 'filtres' => $filtres, 'section' => $section])
+    {{-- Sous-onglets : un par type de commande, avec son nombre de commandes --}}
+    @php($filtresSansCategorie = array_filter(\Illuminate\Support\Arr::except($filtres, ['categorie'])) + ['section' => $section])
+    <nav class="flex gap-2 overflow-x-auto border-b border-slate-100 bg-slate-50/70 px-4 py-3 sm:px-6" aria-label="Types de commande">
+        <a href="{{ route('admin.commandes.index', $filtresSansCategorie) }}"
+           @class(['inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition',
+                   'bg-marque-bleu text-white shadow-sm' => ! $filtres['categorie'],
+                   'bg-white text-slate-600 ring-1 ring-slate-200 hover:text-marque-bleu' => $filtres['categorie']])
+           @if (! $filtres['categorie']) aria-current="page" @endif>
+            Tout
+            <span @class(['rounded-full px-1.5 text-xs font-black', 'bg-white/20' => ! $filtres['categorie'], 'bg-slate-100' => $filtres['categorie']])>{{ $compteurs[$section] }}</span>
+        </a>
+        @foreach ($categories as $cle => $libelle)
+            @php($actif = $filtres['categorie'] === $cle)
+            <a href="{{ route('admin.commandes.index', $filtresSansCategorie + ['categorie' => $cle]) }}"
+               @class(['inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition',
+                       'bg-marque-bleu text-white shadow-sm' => $actif,
+                       'bg-white text-slate-600 ring-1 ring-slate-200 hover:text-marque-bleu' => ! $actif,
+                       'opacity-60' => ! $actif && ! $compteursCategories[$cle]])
+               @if ($actif) aria-current="page" @endif>
+                <x-admin::icone :nom="\App\Services\Admin\Commandes\Categorie::ICONES[$cle] ?? 'grille'" class="h-4 w-4" />
+                {{ $libelle }}
+                <span @class(['rounded-full px-1.5 text-xs font-black', 'bg-white/20' => $actif, 'bg-marque-orange-clair text-marque-orange-fonce' => ! $actif && $compteursCategories[$cle], 'bg-slate-100' => ! $actif && ! $compteursCategories[$cle]])>{{ $compteursCategories[$cle] }}</span>
+            </a>
+        @endforeach
+    </nav>
+
+    @include('admin.commandes._tableau', ['commandes' => $commandes, 'filtres' => $filtres, 'section' => $section, 'colonnes' => $colonnes])
 </section>
 @endsection

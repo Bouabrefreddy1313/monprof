@@ -50,6 +50,13 @@ class DemandesSoutien extends Source
                 $r->choix ? 'Formule : ' . $r->choix : null,
                 $r->jour ? 'Jour : ' . $r->jour : null,
             ])->filter()->implode(' · ') ?: null,
+            'details' => [
+                'eleve' => self::nomComplet($r->prenom, $r->nom),
+                'niveau' => Categorie::lisible($r->niveau_scolaire),
+                'programme' => Categorie::lisible($r->cours),
+                'lieu' => Categorie::lisible($r->choix),
+                'jours' => Categorie::lisible($r->jour),
+            ],
         ]);
     }
 

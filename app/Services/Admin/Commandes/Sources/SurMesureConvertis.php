@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin\Commandes\Sources;
 
+use App\Services\Admin\Commandes\Categorie;
 use App\Services\Admin\Commandes\Source;
 use App\Services\Admin\Commandes\Statut;
 use Illuminate\Database\Query\Builder;
@@ -38,6 +39,9 @@ class SurMesureConvertis extends Source
             'date' => $r->converti_le ? \Illuminate\Support\Carbon::parse($r->converti_le) : \Illuminate\Support\Carbon::parse($r->created_at),
             'participants' => $r->nombre_personnes,
             'precisions' => $r->periode ? 'Période : ' . $r->periode : null,
+            'categorie' => Categorie::SUR_MESURE,
+            'categorie_libelle' => Categorie::libelle(Categorie::SUR_MESURE),
+            'details' => ['participants' => $r->nombre_personnes, 'periode' => $r->periode],
         ]);
     }
 

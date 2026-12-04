@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin\Commandes\Sources;
 
+use App\Services\Admin\Commandes\Categorie;
 use App\Services\Admin\Commandes\Source;
 use App\Services\Admin\Commandes\Statut;
 use Illuminate\Database\Query\Builder;
@@ -40,6 +41,9 @@ class DevisConvertis extends Source
             'date' => $r->converti_le ? \Illuminate\Support\Carbon::parse($r->converti_le) : \Illuminate\Support\Carbon::parse($r->created_at),
             'participants' => $r->cours_participants ?: null,
             'precisions' => $r->ville ? 'Ville : ' . $r->ville : null,
+            'categorie' => Categorie::DEVIS,
+            'categorie_libelle' => Categorie::libelle(Categorie::DEVIS),
+            'details' => ['ville' => $r->ville, 'participants' => $r->cours_participants],
         ]);
     }
 

@@ -118,6 +118,8 @@ abstract class Source
             'date' => isset($r->created_at) && $r->created_at ? \Illuminate\Support\Carbon::parse($r->created_at) : null,
             'participants' => null,
             'precisions' => null,
+            // Colonnes spécifiques des sous-onglets (voir Categorie::COLONNES)
+            'details' => [],
         ], $valeurs);
     }
 

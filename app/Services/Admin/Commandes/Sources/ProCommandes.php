@@ -2,6 +2,7 @@
 
 namespace App\Services\Admin\Commandes\Sources;
 
+use App\Services\Admin\Commandes\Categorie;
 use App\Services\Admin\Commandes\Source;
 use App\Services\Admin\Commandes\Statut;
 use Illuminate\Database\Query\Builder;
@@ -34,6 +35,9 @@ class ProCommandes extends Source
             'statut' => Statut::depuis($r->statut),
             'statut_brut' => $r->statut,
             'precisions' => $r->bon_code ? 'Code ' . $r->bon_code : null,
+            'categorie' => Categorie::BONS_ENTREPRISE,
+            'categorie_libelle' => Categorie::libelle(Categorie::BONS_ENTREPRISE),
+            'details' => ['code' => $r->bon_code],
         ]);
     }
 

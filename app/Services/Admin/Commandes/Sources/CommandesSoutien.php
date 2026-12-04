@@ -53,6 +53,15 @@ class CommandesSoutien extends Source
                 $r->duree ? 'Durée : ' . $r->duree : null,
                 $r->commune ? 'Commune : ' . $r->commune : null,
             ])->filter()->implode(' · ') ?: null,
+            'details' => [
+                'eleve' => $r->nom ?: null,
+                'niveau' => Categorie::niveau($r->cours ?: $r->cours_titre),
+                'programme' => $r->cours ?: $r->cours_titre,
+                'lieu' => Categorie::lisible($r->mode_de_formation) ?? $r->commune,
+                'jours' => $r->duree ? 'Durée : ' . $r->duree : null,
+                'formule' => Categorie::lisible($r->mode_de_formation),
+                'session' => $r->duree,
+            ],
         ]);
     }
 

@@ -30,6 +30,25 @@ class Inscriptions extends Source
         $categorie = Categorie::depuisActivite($r->activite);
         $enfant = $r->nom_enfant ? trim($r->nom_enfant . ($r->age_enfant ? ' (' . $r->age_enfant . ' ans)' : '')) : null;
 
+        // « Programme Ivoirien - Primaire » -> programme + niveau ;
+        // « Petits Bilingues - Groupe 1 (4-6 ans) - Hebdomadaire - 6 mois » -> groupe + formule
+        $activite = (string) $r->activite;
+        $niveau = Categorie::niveau($activite);
+        $morceaux = array_map('trim', explode(' - ', $activite));
+        $programme = collect($morceaux)->reject(fn ($m) => Categorie::niveau($m) !== null && mb_strlen($m) <= 12)->implode(' - ');
+        preg_match('/Groupe\s*\d+\s*(\([^)]*\))?/u', $activite, $groupe);
+        $formule = trim((string) preg_replace(['/^Petits Bilingues\s*-\s*/iu', '/Groupe\s*\d+\s*(\([^)]*\))?\s*-?\s*/u'], '', $activite));
+
+        $details = [
+            'eleve' => $enfant,
+            'niveau' => $niveau,
+            'programme' => Categorie::lisible($programme ?: $activite),
+            'groupe' => $groupe[0] ?? null,
+            'formule' => Categorie::lisible($formule),
+            'lieu' => Categorie::lieu($r->lieu),
+            'jours' => Categorie::jours($r->jours, $r->horaire),
+        ];
+
         return $this->ligneCommune($r, [
             'categorie' => $categorie,
             'categorie_libelle' => Categorie::libelle($categorie),
@@ -45,6 +64,7 @@ class Inscriptions extends Source
                 $r->type_paiement ? 'Paiement ' . $r->type_paiement : null,
                 $r->statut === 'contacte' ? 'Déjà contacté' : null,
             ])->filter()->implode(' · ') ?: null,
+            'details' => $details,
         ]);
     }
 

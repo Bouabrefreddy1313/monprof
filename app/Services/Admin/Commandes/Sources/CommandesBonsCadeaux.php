@@ -43,6 +43,10 @@ class CommandesBonsCadeaux extends Source
                 $r->code ? 'Code ' . $r->code : null,
                 $r->is_used ? 'Utilisé' : null,
             ])->filter()->implode(' · ') ?: null,
+            'details' => [
+                'code' => $r->code,
+                'utilise' => $r->is_used ? 'Oui' : 'Non',
+            ],
         ]);
     }
 

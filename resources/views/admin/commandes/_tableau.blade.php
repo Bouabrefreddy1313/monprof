@@ -5,7 +5,9 @@
 @php
     $S = \App\Services\Admin\Commandes\Statut::class;
     $section = $section ?? null;
-    $nbColonnes = 9 + ($section ? 1 : 0);
+    // Colonnes spécifiques du sous-onglet ouvert (Categorie::COLONNES) : remplacent la colonne générique
+    $colonnes = $colonnes ?? [];
+    $nbColonnes = 9 + ($colonnes ? count($colonnes) : ($section ? 1 : 0));
     $idsPage = collect($commandes->items())->map(fn ($c) => $c['source'] . ':' . $c['id'])->values();
 @endphp
 <div x-data="{ choisis: [], tous: false, page: @js($idsPage), tout() { this.tous = false; this.choisis = this.choisis.length === this.page.length ? [] : [...this.page]; } }" x-effect="if (choisis.length < page.length) tous = false">
@@ -45,8 +47,12 @@
                 <th><x-admin::tri colonne="client" :filtres="$filtres">Client / Entreprise</x-admin::tri></th>
                 <th>Contact</th>
                 <th><x-admin::tri colonne="service" :filtres="$filtres">Service / Formation</x-admin::tri></th>
-                @if ($section === 'entreprises')
-                    <th>Participants</th>
+                @if ($colonnes)
+                    @foreach ($colonnes as $libelleColonne)
+                        <th>{{ $libelleColonne }}</th>
+                    @endforeach
+                @elseif ($section === 'entreprises')
+                    <th>Type</th>
                 @elseif ($section === 'particuliers')
                     <th>Catégorie</th>
                 @endif
@@ -86,12 +92,25 @@
                     </td>
                     <td class="min-w-[14rem]">
                         <div class="font-semibold text-slate-800">{{ $c['service'] }}</div>
-                        @if ($c['precisions'])
+                        @if ($c['precisions'] && ! $colonnes)
                             <div class="mt-0.5 text-xs text-slate-500">{{ $c['precisions'] }}</div>
                         @endif
                     </td>
-                    @if ($section === 'entreprises')
-                        <td class="text-center font-bold">{{ $c['participants'] ?? '—' }}</td>
+                    @if ($colonnes)
+                        @foreach (array_keys($colonnes) as $cleColonne)
+                            @php($valeurDetail = $c['details'][$cleColonne] ?? null)
+                            <td class="text-xs {{ in_array($cleColonne, ['places', 'participants'], true) ? 'text-center font-bold' : 'text-slate-700' }} {{ in_array($cleColonne, ['note', 'programme', 'jours'], true) ? 'min-w-[10rem]' : 'whitespace-nowrap' }}">
+                                @if ($valeurDetail === null || $valeurDetail === '')
+                                    <span class="text-slate-300">—</span>
+                                @elseif (in_array($cleColonne, ['code', 'transaction'], true))
+                                    <span class="font-mono font-bold text-marque-bleu-vif">{{ $valeurDetail }}</span>
+                                @else
+                                    {{ $valeurDetail }}
+                                @endif
+                            </td>
+                        @endforeach
+                    @elseif ($section === 'entreprises')
+                        <td class="whitespace-nowrap text-xs font-semibold text-slate-600">{{ $c['categorie_libelle'] ?? '—' }}</td>
                     @elseif ($section === 'particuliers')
                         <td class="whitespace-nowrap text-xs font-semibold text-slate-600">{{ $c['categorie_libelle'] ?? '—' }}</td>
                     @endif
@@ -133,8 +152,10 @@
                 <tr>
                     <td colspan="{{ $nbColonnes }}">
                         <x-admin::vide titre="Aucune commande ne correspond">
-                            @if (array_filter(\Illuminate\Support\Arr::only($filtres, ['q', 'statut', 'du', 'au', 'categorie'])))
+                            @if (array_filter(\Illuminate\Support\Arr::only($filtres, ['q', 'statut', 'du', 'au'])))
                                 Essayez d'élargir la recherche ou de retirer un filtre.
+                            @elseif (! empty($filtres['categorie']))
+                                Aucune commande de ce type pour l'instant.
                             @else
                                 Les nouvelles commandes apparaîtront ici automatiquement.
                             @endif

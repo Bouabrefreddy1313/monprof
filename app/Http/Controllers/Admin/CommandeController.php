@@ -35,7 +35,10 @@ class CommandeController extends Controller
             'compteurs' => $this->commandes->compteurs(),
             'recap' => $this->commandes->recapitulatif(),
             'filtres' => $filtres,
-            'categories' => $section === 'particuliers' ? Categorie::PARTICULIERS : [],
+            // Sous-onglets : une catégorie par type de commande, avec son nombre de commandes
+            'categories' => Categorie::pour($section),
+            'compteursCategories' => $this->commandes->compteursCategories($section),
+            'colonnes' => $filtres['categorie'] ? (Categorie::COLONNES[$filtres['categorie']] ?? []) : [],
             'commandes' => $this->commandes->paginer($lignes),
             'totalFiltre' => ['nombre' => $lignes->count(), 'montant' => $lignes->sum('montant')],
         ]);
@@ -44,9 +47,12 @@ class CommandeController extends Controller
     public function exporter(Request $request): StreamedResponse
     {
         $section = $this->section($request);
-        $lignes = $this->commandes->filtrer($this->commandes->section($section), $this->filtres($request));
+        $filtres = $this->filtres($request);
+        $lignes = $this->commandes->filtrer($this->commandes->section($section), $filtres);
+        $suffixe = $filtres['categorie'] ? '-' . $filtres['categorie'] : '';
 
-        return $this->csv($lignes, 'commandes-' . $section . '-' . now()->format('Y-m-d') . '.csv');
+        return $this->csv($lignes, 'commandes-' . $section . $suffixe . '-' . now()->format('Y-m-d') . '.csv',
+            $filtres['categorie'] ? (Categorie::COLONNES[$filtres['categorie']] ?? []) : []);
     }
 
     public function show(string $source, int $id): View
@@ -165,7 +171,7 @@ class CommandeController extends Controller
         return [
             'q' => trim((string) $request->query('q', '')),
             'statut' => in_array($request->query('statut'), Statut::TOUS, true) ? $request->query('statut') : null,
-            'categorie' => array_key_exists((string) $request->query('categorie'), Categorie::PARTICULIERS) ? $request->query('categorie') : null,
+            'categorie' => array_key_exists((string) $request->query('categorie'), Categorie::pour($this->section($request))) ? $request->query('categorie') : null,
             'du' => $date($request->query('du')),
             'au' => $date($request->query('au')),
             'tri' => in_array($request->query('tri'), CommandeService::TRIS, true) ? $request->query('tri') : 'date',
@@ -174,19 +180,20 @@ class CommandeController extends Controller
     }
 
     /** Export CSV lisible par Excel (UTF-8 avec BOM, séparateur « ; »). */
-    public static function csv(Collection $lignes, string $fichier): StreamedResponse
+    public static function csv(Collection $lignes, string $fichier, array $colonnes = []): StreamedResponse
     {
-        return response()->streamDownload(function () use ($lignes) {
+        return response()->streamDownload(function () use ($lignes, $colonnes) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['N° commande', 'Type', 'Catégorie', 'Client', 'Entreprise', 'E-mail', 'Téléphone',
-                'Service / Formation', 'Participants', 'Montant (FCFA)', 'Statut paiement', 'Statut en base', 'Date', 'Précisions'], ';');
+                'Service / Formation', 'Participants', 'Montant (FCFA)', 'Statut paiement', 'Statut en base', 'Date', 'Précisions', ...array_values($colonnes)], ';');
 
             foreach ($lignes as $l) {
                 fputcsv($out, [
                     $l['numero'], $l['source_nom'], $l['categorie_libelle'], $l['client'], $l['entreprise'], $l['email'],
                     $l['telephone'], $l['service'], $l['participants'], number_format((float) $l['montant'], 0, ',', ''),
                     Statut::libelle($l['statut']), $l['statut_brut'], $l['date']?->format('d/m/Y H:i'), $l['precisions'],
+                    ...array_map(fn ($cle) => $l['details'][$cle] ?? '', array_keys($colonnes)),
                 ], ';');
             }
             fclose($out);

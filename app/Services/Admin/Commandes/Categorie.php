@@ -3,19 +3,26 @@
 namespace App\Services\Admin\Commandes;
 
 /**
- * Catégories de l'onglet Particuliers (filtre « Catégorie »).
+ * Catégories des commandes (sous-onglets de la page Commandes) et leurs colonnes spécifiques.
  *
- * Les inscriptions et les demandes de prestation n'ont pas de colonne « catégorie » :
+ * Particuliers : les inscriptions et les demandes de prestation n'ont pas de colonne « catégorie » :
  * on la déduit du libellé de l'activité (inscriptions.activite, contacts.part).
+ * Entreprises : une catégorie par type de commande (bons, devis convertis, formations sur-mesure).
  */
 final class Categorie
 {
+    // Particuliers
     public const SOUTIEN = 'soutien';
     public const BILINGUES = 'bilingues';
     public const ACTIVITES = 'activites';
     public const FORMATIONS = 'formations';
     public const VIDEOS = 'videos';
     public const BONS = 'bons';
+
+    // Entreprises
+    public const BONS_ENTREPRISE = 'bons-entreprise';
+    public const DEVIS = 'devis';
+    public const SUR_MESURE = 'sur-mesure';
 
     public const PARTICULIERS = [
         self::SOUTIEN => 'Soutien scolaire',
@@ -26,9 +33,44 @@ final class Categorie
         self::BONS => 'Bons cadeaux',
     ];
 
+    public const ENTREPRISES = [
+        self::BONS_ENTREPRISE => 'Bons de formation',
+        self::DEVIS => 'Devis convertis',
+        self::SUR_MESURE => 'Formations sur-mesure',
+    ];
+
+    /** Icône de chaque sous-onglet (voir <x-admin::icone>). */
+    public const ICONES = [
+        self::SOUTIEN => 'livre', self::BILINGUES => 'bulle', self::ACTIVITES => 'grille', self::FORMATIONS => 'chapeau',
+        self::VIDEOS => 'oeil', self::BONS => 'ticket', self::BONS_ENTREPRISE => 'ticket', self::DEVIS => 'document',
+        self::SUR_MESURE => 'personnes',
+    ];
+
+    /**
+     * Colonnes spécifiques affichées quand un sous-onglet est ouvert : clé de ligne['details'] => libellé.
+     * Elles remplacent la ligne « précisions » sous le service.
+     */
+    public const COLONNES = [
+        self::SOUTIEN => ['eleve' => 'Élève', 'niveau' => 'Niveau', 'programme' => 'Programme / matière', 'lieu' => 'Lieu', 'jours' => 'Jours et horaire'],
+        self::BILINGUES => ['eleve' => 'Enfant', 'groupe' => 'Groupe', 'formule' => 'Formule', 'lieu' => 'Lieu', 'jours' => 'Jours et horaire'],
+        self::ACTIVITES => ['eleve' => 'Participant', 'lieu' => 'Lieu / ville', 'jours' => 'Jours et horaire', 'note' => 'Commentaire'],
+        self::FORMATIONS => ['formule' => 'Formule', 'session' => 'Session', 'places' => 'Places', 'paye' => 'Déjà payé'],
+        self::VIDEOS => ['type_video' => 'Formation', 'methode' => 'Paiement', 'transaction' => 'Transaction'],
+        self::BONS => ['code' => 'Code du bon', 'utilise' => 'Utilisé'],
+        self::BONS_ENTREPRISE => ['code' => 'Code du bon'],
+        self::DEVIS => ['ville' => 'Ville', 'participants' => 'Participants'],
+        self::SUR_MESURE => ['participants' => 'Participants', 'periode' => 'Période'],
+    ];
+
+    /** Catégories d'un espace. */
+    public static function pour(string $section): array
+    {
+        return $section === 'entreprises' ? self::ENTREPRISES : self::PARTICULIERS;
+    }
+
     public static function libelle(?string $categorie): ?string
     {
-        return $categorie ? (self::PARTICULIERS[$categorie] ?? $categorie) : null;
+        return $categorie ? (self::PARTICULIERS[$categorie] ?? self::ENTREPRISES[$categorie] ?? $categorie) : null;
     }
 
     /**
@@ -50,5 +92,47 @@ final class Categorie
         }
 
         return self::ACTIVITES;
+    }
+
+    // ---------------------------------------------------------------- aides de lecture
+
+    /** Niveau scolaire lu dans un libellé (« Programme Ivoirien - Collège » -> Collège). */
+    public static function niveau(?string $texte): ?string
+    {
+        $niveaux = ['primaire' => 'Primaire', 'coll[eè]ge' => 'Collège', 'brevet' => 'Collège (Brevet)', 'lyc[ée]e' => 'Lycée',
+            'seconde' => 'Seconde', 'premi[eè]re' => 'Première', 'terminale' => 'Terminale', 'bac' => 'Lycée (BAC)', 'sup[ée]rieur' => 'Supérieur'];
+        foreach ($niveaux as $motif => $libelle) {
+            if (preg_match('/\b' . $motif . '/iu', (string) $texte)) {
+                return $libelle;
+            }
+        }
+
+        return null;
+    }
+
+    /** Lieu d'une inscription (domicile / en_ligne / centre). */
+    public static function lieu(?string $lieu): ?string
+    {
+        return match ($lieu) {
+            'domicile' => 'À domicile',
+            'en_ligne' => 'En ligne',
+            'centre' => 'Au centre',
+            null, '' => null,
+            default => $lieu,
+        };
+    }
+
+    /** « ["Mardi","Jeudi"] » + « 17h-19h » -> « Mardi, Jeudi · 17h-19h ». */
+    public static function jours(?string $jours, ?string $horaire): ?string
+    {
+        $liste = json_decode((string) $jours, true);
+        $liste = is_array($liste) ? implode(', ', $liste) : (string) $jours;
+
+        return collect([trim($liste), trim((string) $horaire)])->filter()->implode(' · ') ?: null;
+    }
+
+    public static function lisible(?string $texte): ?string
+    {
+        return $texte === null || $texte === '' ? null : ucfirst(str_replace('_', ' ', $texte));
     }
 }

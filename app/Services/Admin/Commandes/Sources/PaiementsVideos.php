@@ -44,6 +44,11 @@ class PaiementsVideos extends Source
                 $r->methode_paiement ? 'Paiement : ' . $r->methode_paiement : null,
                 $r->transaction_id ? 'Transaction ' . $r->transaction_id : null,
             ])->filter()->implode(' · ') ?: null,
+            'details' => [
+                'type_video' => $r->video_type ? strtoupper($r->video_type) : null,
+                'methode' => $r->methode_paiement,
+                'transaction' => $r->transaction_id,
+            ],
         ]);
     }
 

@@ -87,6 +87,14 @@ class CommandeService
         return collect(self::SECTIONS)->mapWithKeys(fn ($l, $s) => [$s => $parSection[$s] ?? 0])->all();
     }
 
+    /** Nombre de commandes par catégorie d'un espace (badges des sous-onglets), dans l'ordre des catégories. */
+    public function compteursCategories(string $section): array
+    {
+        $parCategorie = $this->section($section)->countBy('categorie');
+
+        return collect(Categorie::pour($section))->mapWithKeys(fn ($l, $c) => [$c => $parCategorie[$c] ?? 0])->all();
+    }
+
     /**
      * Récapitulatif des paiements sur TOUT le dashboard (toutes sections).
      */

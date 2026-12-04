@@ -41,6 +41,11 @@ class Contacts extends Source
             'statut' => Statut::depuis($r->etat),
             'statut_brut' => $r->etat,
             'precisions' => collect([$r->ville ? 'Ville : ' . $r->ville : null, $r->commentaire ? 'Commentaire : ' . Str::limit($r->commentaire, 60) : null])->filter()->implode(' · ') ?: null,
+            'details' => [
+                'eleve' => $r->nom ?: null,
+                'lieu' => $r->ville ?: null,
+                'note' => $r->commentaire ? Str::limit($r->commentaire, 80) : null,
+            ],
         ]);
     }
 

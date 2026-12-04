@@ -45,6 +45,16 @@ class Reservations extends Source
                 $r->session ? 'Session : ' . $r->session : null,
                 $r->statut === 'acompte_paye' ? 'Acompte payé : ' . number_format((float) $r->acompte, 0, ',', ' ') . ' F' : null,
             ])->filter()->implode(' · ') ?: null,
+            'details' => [
+                'formule' => $r->formule ? ucfirst($r->formule) : null,
+                'session' => $r->session ?: 'À choisir',
+                'places' => $r->places_reservees,
+                'paye' => match ($r->statut) {
+                    'paye' => 'Tout (' . number_format((float) $r->montant_total, 0, ',', ' ') . ' F)',
+                    'acompte_paye' => 'Acompte ' . number_format((float) $r->acompte, 0, ',', ' ') . ' F',
+                    default => 'Rien',
+                },
+            ],
         ]);
     }
 

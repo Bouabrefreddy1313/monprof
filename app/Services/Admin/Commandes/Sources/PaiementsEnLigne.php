@@ -40,6 +40,11 @@ class PaiementsEnLigne extends Source
             'statut' => Statut::depuis($r->status),
             'statut_brut' => $r->status,
             'precisions' => $r->transaction_id ? 'Transaction ' . $r->transaction_id : null,
+            'details' => [
+                'formule' => 'Paiement en ligne',
+                'paye' => $r->status === 'ACCEPTED' ? 'Tout' : 'Rien',
+                'session' => $r->transaction_id ? 'Transaction ' . $r->transaction_id : null,
+            ],
         ]);
     }
 
