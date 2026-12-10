@@ -1,0 +1,157 @@
+/* =========================================================================
+   Thème de Noël du site public — chargé seulement si le thème est actif.
+   Tous les styles sont préfixés par .theme-noel (classe ajoutée sur <body>).
+   Couleurs : orange (#FF6B35) et bleu (#0A1628) du site, rouge et or pour Noël.
+   ========================================================================= */
+
+/* ---------- Neige (canvas plein écran, sous les menus et les modales) ---------- */
+.theme-noel .noel-neige {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 998; /* menus et header ≥ 1000, modales ≥ 1050 */
+}
+
+/* ---------- Bouton « ❄️ » pour couper / remettre la neige ---------- */
+.theme-noel .noel-bouton-neige {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid rgba(10, 22, 40, .12);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 4px 14px rgba(10, 22, 40, .15);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform .2s ease, opacity .2s ease;
+}
+.theme-noel .noel-bouton-neige:hover { transform: scale(1.08); }
+.theme-noel .noel-bouton-neige:focus-visible { outline: 3px solid #FF6B35; outline-offset: 2px; }
+.theme-noel .noel-bouton-neige[aria-pressed="false"] { opacity: .55; filter: grayscale(1); }
+
+/* ---------- Chapeaux de Père Noël ---------- */
+.theme-noel .noel-chapeau {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    line-height: 0;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .18));
+}
+.theme-noel .noel-chapeau svg { display: block; width: 100%; height: auto; }
+.theme-noel .noel-chapeau-logo { transform: rotate(-20deg); transform-origin: 70% 80%; }
+.theme-noel .noel-chapeau-carte { top: 8px; right: 10px; width: 38px; transform: rotate(16deg); }
+.theme-noel .bons-card.featured > .noel-chapeau-carte { top: 30px; } /* sous le badge « Recommandé » */
+.theme-noel .noel-chapeau-whatsapp { top: -16px; left: -6px; width: 30px; transform: rotate(-22deg); }
+
+/* ---------- Guirlande lumineuse sous le header ---------- */
+.theme-noel .noel-guirlande {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 18px;
+    display: flex;
+    justify-content: space-around;
+    pointer-events: none;
+    z-index: 1;
+}
+.theme-noel .noel-guirlande::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    border-top: 2px solid rgba(10, 22, 40, .35);
+}
+.theme-noel .noel-guirlande span {
+    width: 8px;
+    height: 12px;
+    margin-top: 2px;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    background: #FFC857;
+    box-shadow: 0 0 6px #FFC857;
+    animation: noel-ampoule 2.6s ease-in-out infinite;
+}
+.theme-noel .noel-guirlande span:nth-child(4n+1) { background: #FF6B35; box-shadow: 0 0 6px #FF6B35; animation-delay: .65s; }
+.theme-noel .noel-guirlande span:nth-child(4n+2) { background: #D62828; box-shadow: 0 0 6px #D62828; animation-delay: 1.3s; }
+.theme-noel .noel-guirlande span:nth-child(4n+3) { background: #3B82F6; box-shadow: 0 0 6px #3B82F6; animation-delay: 1.95s; }
+@keyframes noel-ampoule {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .35; }
+}
+
+/* ---------- Liseré de neige au bas du hero ---------- */
+.theme-noel .noel-lisere {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 22px;
+    pointer-events: none;
+    z-index: 3;
+    line-height: 0;
+}
+.theme-noel .noel-lisere svg { display: block; width: 100%; height: 100%; }
+
+/* ---------- Message du footer ---------- */
+.theme-noel .noel-message-footer {
+    margin: 0;
+    padding: 14px 16px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    text-align: center;
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+/* ---------- Boutons orange : scintillement au survol (couleur inchangée) ---------- */
+.theme-noel .btn-orange:hover,
+.theme-noel .btn-hero-nouveau.btn-orange:hover,
+.theme-noel .btn-hero.primary:hover,
+.theme-noel .btn-cta-orange:hover,
+.theme-noel .btn-nav-cta:hover,
+.theme-noel .promo-noel-bouton-appel:hover {
+    animation: noel-scintille .9s ease-in-out infinite alternate;
+}
+@keyframes noel-scintille {
+    from { box-shadow: 0 6px 18px rgba(255, 107, 53, .35), 0 0 0 0 rgba(255, 200, 87, 0); }
+    to { box-shadow: 0 6px 22px rgba(255, 107, 53, .45), 0 0 0 4px rgba(255, 200, 87, .35), 0 0 18px rgba(255, 200, 87, .55); }
+}
+
+/* ---------- Section « Stage d'anglais de Noël » : la neige du thème remplace la sienne ---------- */
+.theme-noel .promo-noel-flocons { display: none; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 575.98px) {
+    .theme-noel .noel-chapeau-carte { width: 28px; top: 6px; right: 6px; }
+    .theme-noel .noel-bouton-neige { width: 36px; height: 36px; font-size: 16px; left: 12px; bottom: 12px; }
+    .theme-noel .noel-lisere { height: 14px; }
+    .theme-noel .noel-message-footer { padding-bottom: 84px; } /* au-dessus des boutons flottants */
+}
+
+/* ---------- Mouvement réduit : rien ne bouge ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .theme-noel .noel-guirlande span,
+    .theme-noel .btn-orange:hover,
+    .theme-noel .btn-hero-nouveau.btn-orange:hover,
+    .theme-noel .btn-hero.primary:hover,
+    .theme-noel .btn-cta-orange:hover,
+    .theme-noel .btn-nav-cta:hover,
+    .theme-noel .promo-noel-bouton-appel:hover { animation: none; }
+    .theme-noel .noel-bouton-neige { display: none; }
+}
+
+/* ---------- Impression : aucun décor ---------- */
+@media print {
+    .theme-noel .noel-neige, .theme-noel .noel-bouton-neige, .theme-noel .noel-chapeau,
+    .theme-noel .noel-guirlande, .theme-noel .noel-lisere { display: none !important; }
+}

@@ -2839,6 +2839,9 @@ body {
 </style>
 <body>
 
+{{-- Barre d'annonce « Stage d'anglais de Noël » (s'affiche jusqu'au 24/12/2026) --}}
+@include('partials.promo-noel', ['partie' => 'barre'])
+
 @include('partials.header')
 
 <!-- ============================================
@@ -2879,6 +2882,9 @@ body {
         </div>
     </div>
 </section>
+
+{{-- Stage d'anglais de Noël (s'affiche jusqu'au 24/12/2026) --}}
+@include('partials.promo-noel')
 
 <!-- ============================================
      MODAL RAPPEL - PLACÉ EN DEHORS DU HERO

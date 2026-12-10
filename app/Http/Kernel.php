@@ -37,6 +37,8 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\AppliquerParametresSite::class,
+            // Thème de Noël du site public (config/noel.php, NOEL_THEME=false pour le retirer)
+            \App\Http\Middleware\ThemeNoel::class,
         ],
 
         'api' => [
