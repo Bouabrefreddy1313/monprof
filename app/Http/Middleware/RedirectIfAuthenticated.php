@@ -17,6 +17,15 @@ class RedirectIfAuthenticated
      */
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
+        // Dashboard marketing : seuls les comptes marketing (mkt_users) sont concernés
+        if ($request->is('marketing', 'marketing/*')) {
+            if (Auth::guard('marketing')->check()) {
+                return redirect()->route('marketing.dashboard');
+            }
+
+            return $next($request);
+        }
+
         // Espace entreprises : seuls les comptes entreprise (pro_users) sont concernés
         if ($request->is('entreprises', 'entreprises/*')) {
             if (Auth::guard('entreprise')->check()) {

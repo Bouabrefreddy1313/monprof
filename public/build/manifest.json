@@ -13,6 +13,11 @@
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/css/marketing.css": {
+    "file": "assets/marketing-C6PQ326X.css",
+    "src": "resources/css/marketing.css",
+    "isEntry": true
+  },
   "resources/js/admin.js": {
     "file": "assets/admin-rviZyGEE.js",
     "name": "admin",
@@ -26,6 +31,15 @@
     "file": "assets/app-DsASDjGG.js",
     "name": "app",
     "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_module.esm-BVmYX9MG.js"
+    ]
+  },
+  "resources/js/marketing.js": {
+    "file": "assets/marketing-CHT728AA.js",
+    "name": "marketing",
+    "src": "resources/js/marketing.js",
     "isEntry": true,
     "imports": [
       "_module.esm-BVmYX9MG.js"

@@ -62,6 +62,12 @@ return [
             'driver' => 'session',
             'provider' => 'pro_users',
         ],
+
+        // Dashboard marketing /marketing : comptes de la table mkt_users
+        'marketing' => [
+            'driver' => 'session',
+            'provider' => 'mkt_users',
+        ],
     ],
 
     /*
@@ -102,6 +108,10 @@ return [
             'driver' => 'eloquent',
             'model' => App\Models\Entreprises\User::class,
         ],
+        'mkt_users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Marketing\User::class,
+        ],
     ],
 
     /*
@@ -135,6 +145,14 @@ return [
         'pro_users' => [
             'provider' => 'pro_users',
             'table' => 'pro_password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+
+        // Dashboard marketing
+        'mkt_users' => [
+            'provider' => 'mkt_users',
+            'table' => 'mkt_password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],

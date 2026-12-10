@@ -10,6 +10,9 @@ export default defineConfig({
                 // Dashboard /admin
                 'resources/css/admin.css',
                 'resources/js/admin.js',
+                // Dashboard /marketing
+                'resources/css/marketing.css',
+                'resources/js/marketing.js',
             ],
             refresh: true,
         }),

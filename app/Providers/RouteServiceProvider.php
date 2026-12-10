@@ -33,6 +33,12 @@ class RouteServiceProvider extends ServiceProvider
                 ->prefix('api')
                 ->group(base_path('routes/api.php'));
 
+            // Dashboard marketing, séparé du site et de /admin
+            Route::middleware('web')
+                ->prefix('marketing')
+                ->name('marketing.')
+                ->group(base_path('routes/marketing.php'));
+
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
         });

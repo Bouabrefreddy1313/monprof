@@ -38,6 +38,11 @@ class Authenticate extends Middleware
             return null;
         }
 
+        // Dashboard marketing : page de connexion des comptes mkt_users
+        if ($request->is('marketing', 'marketing/*')) {
+            return route('marketing.login');
+        }
+
         // Espace entreprises : page de connexion des comptes entreprise
         if ($request->is('entreprises', 'entreprises/*')) {
             return route('entreprises.login');

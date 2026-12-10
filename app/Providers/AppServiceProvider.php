@@ -47,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
         // Composants du dashboard /admin : <x-admin::icone>, <x-admin::statut>...
         Blade::anonymousComponentPath(resource_path('views/admin/components'), 'admin');
 
+        // Composants du dashboard /marketing : <x-marketing::icone>, <x-marketing::badge>...
+        Blade::anonymousComponentPath(resource_path('views/marketing/components'), 'marketing');
+
         // Les routes d'authentification sont préfixées par espace : "password.reset" et
         // "verification.verify" n'existent plus sans préfixe.
         ResetPassword::createUrlUsing(function ($user, string $token) {
