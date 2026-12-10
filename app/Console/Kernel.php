@@ -23,6 +23,19 @@ class Kernel extends ConsoleKernel
             ->everyMinute()
             ->name('marketing:temoin-planificateur');
 
+        // Marketing : visites de tunnels de plus de 12 mois supprimées chaque dimanche à 3 h
+        $schedule->command('marketing:nettoyer')->weeklyOn(0, '03:00')->withoutOverlapping(30);
+
+        // Séquences marketing (avant les campagnes : leurs e-mails J+N sont prioritaires sur le plafond du jour).
+        $schedule->command('marketing:sequences')
+            ->everyMinute()
+            ->withoutOverlapping(5);
+
+        // Campagnes marketing : démarre les campagnes programmées et met en file le lot suivant.
+        $schedule->command('marketing:campagnes')
+            ->everyMinute()
+            ->withoutOverlapping(5);
+
         // File d'attente (QUEUE_CONNECTION=database) : Hostinger mutualisé n'a pas de Supervisor,
         // le cron lance donc un worker chaque minute qui s'arrête quand la file est vide.
         // Mails du site ("default") avant les envois marketing ("marketing").

@@ -5,6 +5,7 @@ namespace App\Services\Marketing;
 use App\Imports\Marketing\LignesImport;
 use App\Models\Marketing\Contact;
 use App\Models\Marketing\Import;
+use App\Models\Marketing\Sequence;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Excel as TypeExcel;
@@ -36,6 +37,9 @@ class ImportContacts
     /** Nombre maximum de lignes rejetées conservées dans le rapport. */
     public const REJETS_MAX = 10000;
 
+    /** @var array<int, Sequence|null> séquences déjà chargées pendant le lot */
+    private static array $sequences = [];
+
     // ================= Lecture du fichier
 
     /** Type de lecteur maatwebsite selon l'extension du fichier stocké. */
@@ -44,17 +48,27 @@ class ImportContacts
         return Str::lower(pathinfo($chemin, PATHINFO_EXTENSION)) === 'xlsx' ? TypeExcel::XLSX : TypeExcel::CSV;
     }
 
-    /** Séparateur et encodage d'un CSV (Excel français : « ; » et Windows-1252). */
+    /**
+     * Prépare un CSV envoyé : le convertit en UTF-8 (Excel Windows : Windows-1252, Excel Mac : Mac Roman)
+     * et détecte le séparateur (Excel français : « ; »).
+     */
     public static function reglagesCsv(string $chemin): array
     {
         if (self::typeLecteur($chemin) !== TypeExcel::CSV) {
             return [];
         }
 
-        $echantillon = (string) file_get_contents(Storage::disk('local')->path($chemin), false, null, 0, 65536);
-        $echantillon = preg_replace('/^\xEF\xBB\xBF/', '', $echantillon);
-        $premiereLigne = strtok($echantillon, "\r\n") ?: '';
+        $fichier = Storage::disk('local')->path($chemin);
+        $contenu = preg_replace('/^\xEF\xBB\xBF/', '', (string) file_get_contents($fichier));
+        $encodage = self::encodage($contenu);
 
+        if ($encodage !== 'UTF-8') {
+            $converti = @iconv($encodage, 'UTF-8//TRANSLIT', $contenu);
+            $contenu = $converti !== false ? $converti : mb_convert_encoding($contenu, 'UTF-8', 'Windows-1252');
+        }
+        file_put_contents($fichier, $contenu);
+
+        $premiereLigne = strtok($contenu, "\r\n") ?: '';
         $separateurs = [';' => 0, ',' => 0, "\t" => 0, '|' => 0];
         foreach (array_keys($separateurs) as $separateur) {
             $separateurs[$separateur] = substr_count($premiereLigne, $separateur);
@@ -63,8 +77,26 @@ class ImportContacts
 
         return [
             'delimiter' => array_key_first($separateurs),
-            'input_encoding' => mb_check_encoding($echantillon, 'UTF-8') ? 'UTF-8' : 'Windows-1252',
+            'input_encoding' => 'UTF-8',
+            'encodage_origine' => $encodage,
         ];
+    }
+
+    /**
+     * Encodage d'un CSV : UTF-8, sinon Mac Roman ou Windows-1252.
+     * En Mac Roman, les lettres accentuées françaises (é, è, à, ç, É…) et l'espace insécable d'Excel Mac
+     * sont entre 0x80 et 0x9F (+ 0xCA) ; en Windows-1252 elles sont entre 0xC0 et 0xFF.
+     */
+    private static function encodage(string $octets): string
+    {
+        if (mb_check_encoding($octets, 'UTF-8')) {
+            return 'UTF-8';
+        }
+
+        $mac = preg_match_all('/[\x80-\x9F\xCA]/', $octets);
+        $windows = preg_match_all('/[\xC0-\xC9\xCB-\xFF]/', $octets);
+
+        return $mac > $windows ? 'MACINTOSH' : 'WINDOWS-1252';
     }
 
     /**
@@ -81,7 +113,11 @@ class ImportContacts
             self::typeLecteur($import->chemin)
         )[0] ?? [];
 
-        return array_map(fn ($ligne) => array_map(fn ($valeur) => $valeur === null ? null : trim((string) $valeur), $ligne), $lignes);
+        // Espaces (y compris insécables, fréquentes dans les exports Excel) retirées en bord de cellule.
+        return array_map(fn ($ligne) => array_map(
+            fn ($valeur) => $valeur === null ? null : preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', (string) $valeur),
+            $ligne
+        ), $lignes);
     }
 
     /** Nombre de lignes du fichier, en-tête comprise. */
@@ -217,12 +253,20 @@ class ImportContacts
 
     private static function associer(Import $import, Contact $contact): void
     {
+        // Les nouveaux tags et listes déclenchent les séquences qui leur sont liées.
         if ($tags = $import->option('tags', [])) {
-            $contact->tags()->syncWithoutDetaching($tags);
+            EnvoiSequences::tagsAjoutes([$contact->id], $contact->tags()->syncWithoutDetaching($tags)['attached']);
         }
         if ($listes = $import->option('listes', [])) {
-            $contact->listes()->syncWithoutDetaching($listes);
+            EnvoiSequences::listesRejointes([$contact->id], $contact->listes()->syncWithoutDetaching($listes)['attached']);
         }
-        // option('sequence_id') : démarrage de la séquence branché à l'étape Séquences.
+
+        // Séquence à démarrer choisie à l'étape « Options » de l'import.
+        if ($sequenceId = $import->option('sequence_id')) {
+            self::$sequences[$sequenceId] ??= Sequence::find($sequenceId);
+            if (self::$sequences[$sequenceId]) {
+                EnvoiSequences::inscrire($contact, self::$sequences[$sequenceId], 'import');
+            }
+        }
     }
 }

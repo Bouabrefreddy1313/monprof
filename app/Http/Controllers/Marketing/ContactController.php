@@ -6,9 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Marketing\ActionGroupeeRequest;
 use App\Http\Requests\Marketing\AssociationRequest;
 use App\Http\Requests\Marketing\ContactRequest;
+use App\Http\Requests\Marketing\InscriptionSequenceRequest;
 use App\Models\Marketing\Contact;
 use App\Models\Marketing\Liste;
+use App\Models\Marketing\Sequence;
 use App\Models\Marketing\Tag;
+use App\Services\Marketing\EnvoiSequences;
 use App\Services\Marketing\ExportContacts;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -33,6 +36,7 @@ class ContactController extends Controller
             'filtres' => $filtres,
             'tags' => Tag::orderBy('nom')->get(),
             'listes' => Liste::orderBy('nom')->get(),
+            'sequences' => Sequence::where('actif', true)->orderBy('nom')->get(),
             'total' => Contact::count(),
             'abonnes' => Contact::envoyables()->count(),
         ]);
@@ -53,21 +57,22 @@ class ContactController extends Controller
             'source' => 'manuel',
             'custom_fields' => $request->validated('custom_fields') ?: null,
         ]));
-        $contact->tags()->sync($request->validated('tags', []));
-        $contact->listes()->sync($request->validated('listes', []));
+        $this->synchroniser($contact, $request->validated('tags', []), $request->validated('listes', []));
 
         return redirect()->route('marketing.contacts.show', $contact)->with('succes', 'Le contact a été ajouté.');
     }
 
     public function show(Contact $contact): View
     {
-        $contact->load(['tags', 'listes']);
+        $contact->load(['tags', 'listes', 'inscriptions' => fn ($q) => $q->with('sequence')->withCount('envois')->latest()]);
+        $enCours = $contact->inscriptions->where('statut', 'active')->pluck('sequence_id');
 
         return view('marketing.contacts.show', [
             'contact' => $contact,
-            'envois' => $contact->envois()->latest('envoye_at')->paginate(15),
+            'envois' => $contact->emailSends()->with(['campagne', 'etape.sequence'])->orderByRaw('envoye_le IS NULL, envoye_le DESC')->latest('id')->paginate(15),
             'tagsDisponibles' => Tag::whereNotIn('id', $contact->tags->pluck('id'))->orderBy('nom')->get(),
             'listesDisponibles' => Liste::whereNotIn('id', $contact->listes->pluck('id'))->orderBy('nom')->get(),
+            'sequencesDisponibles' => Sequence::where('actif', true)->whereNotIn('id', $enCours)->orderBy('nom')->get(),
         ]);
     }
 
@@ -96,8 +101,7 @@ class ContactController extends Controller
             $contact->save();
         }
 
-        $contact->tags()->sync($request->validated('tags', []));
-        $contact->listes()->sync($request->validated('listes', []));
+        $this->synchroniser($contact, $request->validated('tags', []), $request->validated('listes', []));
 
         return redirect()->route('marketing.contacts.show', $contact)->with('succes', 'Le contact a été modifié.');
     }
@@ -119,14 +123,26 @@ class ContactController extends Controller
     public function ajouter(AssociationRequest $request, Contact $contact): RedirectResponse
     {
         if ($tagId = $request->validated('tag_id')) {
-            $contact->tags()->syncWithoutDetaching([$tagId]);
+            $ajoutes = $contact->tags()->syncWithoutDetaching([$tagId])['attached'];
+            EnvoiSequences::tagsAjoutes([$contact->id], $ajoutes);
 
             return back()->with('succes', 'Tag ajouté.');
         }
 
-        $contact->listes()->syncWithoutDetaching([$request->validated('liste_id')]);
+        $ajoutees = $contact->listes()->syncWithoutDetaching([$request->validated('liste_id')])['attached'];
+        EnvoiSequences::listesRejointes([$contact->id], $ajoutees);
 
         return back()->with('succes', 'Contact ajouté à la liste.');
+    }
+
+    /** Inscription manuelle à une séquence depuis la fiche. */
+    public function inscrireSequence(InscriptionSequenceRequest $request, Contact $contact): RedirectResponse
+    {
+        $sequence = Sequence::findOrFail($request->validated('sequence_id'));
+
+        return EnvoiSequences::inscrire($contact, $sequence, 'manuel')
+            ? back()->with('succes', 'Contact inscrit à la séquence « ' . $sequence->nom . ' ».')
+            : back()->with('erreur', 'Inscription impossible : le contact n\'est pas abonné, la séquence est inactive ou sans étape, ou il y est déjà inscrit.');
     }
 
     public function retirerTag(Contact $contact, Tag $tag): RedirectResponse
@@ -161,7 +177,8 @@ class ContactController extends Controller
 
             case 'ajouter_tag':
                 $tag = Tag::findOrFail($request->validated('tag_id'));
-                $tag->contacts()->syncWithoutDetaching($ids);
+                $ajoutes = $tag->contacts()->syncWithoutDetaching($ids)['attached'];
+                EnvoiSequences::tagsAjoutes($ajoutes, [$tag->id]);
 
                 return back()->with('succes', 'Tag « ' . $tag->nom . ' » ajouté à ' . $libelle . '.');
 
@@ -173,9 +190,17 @@ class ContactController extends Controller
 
             case 'ajouter_liste':
                 $liste = Liste::findOrFail($request->validated('liste_id'));
-                $liste->contacts()->syncWithoutDetaching($ids);
+                $ajoutes = $liste->contacts()->syncWithoutDetaching($ids)['attached'];
+                EnvoiSequences::listesRejointes($ajoutes, [$liste->id]);
 
                 return back()->with('succes', $libelle . ' ajouté' . ($nombre > 1 ? 's' : '') . ' à la liste « ' . $liste->nom . ' ».');
+
+            case 'inscrire_sequence':
+                $sequence = Sequence::findOrFail($request->validated('sequence_id'));
+                [$inscrits, $ignores] = EnvoiSequences::inscrirePlusieurs($ids, $sequence, 'manuel');
+
+                return back()->with('succes', $inscrits . ' contact(s) inscrit(s) à la séquence « ' . $sequence->nom . ' »'
+                    . ($ignores ? ' · ' . $ignores . ' ignoré(s) (non abonnés ou déjà inscrits)' : '') . '.');
 
             default: // retirer_liste
                 $liste = Liste::findOrFail($request->validated('liste_id'));
@@ -189,6 +214,13 @@ class ContactController extends Controller
     public function export(Request $request): StreamedResponse
     {
         return ExportContacts::telecharger($this->requeteFiltree($request->only(['q', 'tag', 'liste', 'statut']))->orderBy('email'));
+    }
+
+    /** Tags et listes du formulaire : les nouveaux ajouts déclenchent les séquences liées. */
+    private function synchroniser(Contact $contact, array $tags, array $listes): void
+    {
+        EnvoiSequences::tagsAjoutes([$contact->id], $contact->tags()->sync($tags)['attached']);
+        EnvoiSequences::listesRejointes([$contact->id], $contact->listes()->sync($listes)['attached']);
     }
 
     private function requeteFiltree(array $filtres): Builder

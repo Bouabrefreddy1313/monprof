@@ -73,6 +73,19 @@ class Contact extends Model
         static::updating(function (Contact $contact) {
             $contact->email = self::normaliserEmail($contact->email);
         });
+
+        // Désabonné, rebond, invalide ou supprimé : ses séquences en cours s'arrêtent.
+        static::updated(function (Contact $contact) {
+            if ($contact->wasChanged('statut') && $contact->statut !== 'abonne') {
+                $contact->arreterSequences();
+            }
+        });
+        static::deleted(fn (Contact $contact) => $contact->arreterSequences());
+    }
+
+    public function arreterSequences(): void
+    {
+        $this->inscriptions()->where('statut', 'active')->update(['statut' => 'arretee', 'prochain_envoi_le' => null, 'updated_at' => now()]);
     }
 
     public static function normaliserEmail(?string $email): string
@@ -104,6 +117,17 @@ class Contact extends Model
     public function envois(): HasMany
     {
         return $this->hasMany(Envoi::class, 'contact_id');
+    }
+
+    public function inscriptions(): HasMany
+    {
+        return $this->hasMany(SequenceSubscription::class, 'contact_id');
+    }
+
+    /** E-mails de campagnes et de séquences reçus, avec ouvertures et clics. */
+    public function emailSends(): HasMany
+    {
+        return $this->hasMany(EmailSend::class, 'contact_id');
     }
 
     // ---------- Scopes
@@ -165,9 +189,10 @@ class Contact extends Model
         return $initiales ?: '?';
     }
 
+    /** Lien absolu construit sur APP_URL (identique depuis une page web ou le worker de la file d'attente). */
     public function lienDesinscription(): string
     {
-        return route('marketing.public.desinscription', $this->unsubscribe_token);
+        return rtrim((string) config('app.url'), '/') . route('marketing.public.desinscription', $this->unsubscribe_token, false);
     }
 
     public function desabonner(): void

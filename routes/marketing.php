@@ -2,12 +2,19 @@
 
 use App\Http\Controllers\Marketing\Auth\ConnexionController;
 use App\Http\Controllers\Marketing\Auth\MotDePasseController;
+use App\Http\Controllers\Marketing\CampagneController;
+use App\Http\Controllers\Marketing\CampagneEnvoiController;
 use App\Http\Controllers\Marketing\ContactController;
 use App\Http\Controllers\Marketing\DashboardController;
+use App\Http\Controllers\Marketing\EtapeController;
 use App\Http\Controllers\Marketing\ImportController;
 use App\Http\Controllers\Marketing\ListeController;
+use App\Http\Controllers\Marketing\ProfilController;
+use App\Http\Controllers\Marketing\SequenceController;
 use App\Http\Controllers\Marketing\SettingsController;
 use App\Http\Controllers\Marketing\TagController;
+use App\Http\Controllers\Marketing\TunnelController;
+use App\Http\Controllers\Marketing\EtapeTunnelController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -37,6 +44,8 @@ Route::middleware('guest:marketing')->group(function () {
 Route::middleware('auth:marketing')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [ConnexionController::class, 'destroy'])->name('logout');
+    Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
     // Paramètres email
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
@@ -68,6 +77,91 @@ Route::middleware('auth:marketing')->group(function () {
     Route::post('/contacts/{contact}/associer', [ContactController::class, 'ajouter'])->whereNumber('contact')->name('contacts.associer');
     Route::delete('/contacts/{contact}/tags/{tag}', [ContactController::class, 'retirerTag'])->whereNumber(['contact', 'tag'])->name('contacts.tags.retirer');
     Route::delete('/contacts/{contact}/listes/{liste}', [ContactController::class, 'retirerListe'])->whereNumber(['contact', 'liste'])->name('contacts.listes.retirer');
+
+    // Campagnes : formulaire en 5 étapes
+    Route::prefix('campagnes')->name('campagnes.')->where(['campagne' => '[0-9]+'])->group(function () {
+        Route::controller(CampagneController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/creer', 'create')->name('create');
+            Route::post('/', 'store')->name('store');
+            Route::get('/compter', 'compter')->name('compter');
+            Route::get('/{campagne}/parametres', 'parametres')->name('parametres');
+            Route::put('/{campagne}/parametres', 'majParametres')->name('parametres.update');
+            Route::get('/{campagne}/contenu', 'contenu')->name('contenu');
+            Route::put('/{campagne}/contenu', 'majContenu')->name('contenu.update');
+            Route::get('/{campagne}/ciblage', 'ciblage')->name('ciblage');
+            Route::put('/{campagne}/ciblage', 'majCiblage')->name('ciblage.update');
+            Route::get('/{campagne}/apercu', 'apercu')->name('apercu');
+            Route::get('/{campagne}/rendu', 'rendu')->name('rendu');
+            Route::get('/{campagne}/envoi', 'envoi')->name('envoi');
+            Route::post('/{campagne}/dupliquer', 'dupliquer')->name('dupliquer');
+            Route::delete('/{campagne}', 'destroy')->name('destroy');
+        });
+        Route::controller(CampagneEnvoiController::class)->group(function () {
+            Route::get('/{campagne}', 'show')->name('show');
+            Route::post('/{campagne}/test', 'test')->middleware('throttle:5,1')->name('test');
+            Route::post('/{campagne}/envoi', 'lancer')->name('lancer');
+            Route::post('/{campagne}/annuler-programmation', 'annulerProgrammation')->name('annuler');
+            Route::post('/{campagne}/pause', 'pause')->name('pause');
+            Route::post('/{campagne}/reprendre', 'reprendre')->name('reprendre');
+            Route::post('/{campagne}/taguer', 'taguer')->name('taguer');
+        });
+    });
+
+    // Séquences automatiques
+    Route::prefix('sequences')->name('sequences.')->where(['sequence' => '[0-9]+', 'etape' => '[0-9]+', 'inscription' => '[0-9]+'])
+        ->scopeBindings()
+        ->group(function () {
+            Route::controller(SequenceController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/creer', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{sequence}', 'show')->name('show');
+                Route::put('/{sequence}', 'update')->name('update');
+                Route::delete('/{sequence}', 'destroy')->name('destroy');
+                Route::post('/{sequence}/activer', 'activer')->name('activer');
+                Route::post('/{sequence}/desactiver', 'desactiver')->name('desactiver');
+                Route::post('/{sequence}/ordre', 'ordre')->name('ordre');
+                Route::get('/{sequence}/statistiques', 'statistiques')->name('statistiques');
+                Route::post('/{sequence}/inscriptions/{inscription}/arreter', 'arreterInscription')->name('inscriptions.arreter');
+            });
+            Route::controller(EtapeController::class)->prefix('/{sequence}/etapes')->name('etapes.')->group(function () {
+                Route::get('/creer', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{etape}', 'edit')->name('edit');
+                Route::put('/{etape}', 'update')->name('update');
+                Route::delete('/{etape}', 'destroy')->name('destroy');
+                Route::get('/{etape}/rendu', 'rendu')->name('rendu');
+                Route::post('/{etape}/test', 'test')->middleware('throttle:5,1')->name('test');
+            });
+        });
+    // Tunnels de vente
+    Route::prefix('tunnels')->name('tunnels.')->where(['tunnel' => '[0-9]+', 'etape' => '[0-9]+'])
+        ->scopeBindings()
+        ->group(function () {
+            Route::controller(TunnelController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/creer', 'create')->name('create');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{tunnel}', 'show')->name('show');
+                Route::put('/{tunnel}', 'update')->name('update');
+                Route::delete('/{tunnel}', 'destroy')->name('destroy');
+                Route::post('/{tunnel}/publier', 'publier')->name('publier');
+                Route::post('/{tunnel}/depublier', 'depublier')->name('depublier');
+                Route::post('/{tunnel}/dupliquer', 'dupliquer')->name('dupliquer');
+            });
+            Route::controller(EtapeTunnelController::class)->prefix('/{tunnel}/etapes')->name('etapes.')->group(function () {
+                Route::post('/', 'store')->name('store');
+                Route::get('/{etape}', 'edit')->name('edit');
+                Route::put('/{etape}', 'update')->name('update');
+                Route::delete('/{etape}', 'destroy')->name('destroy');
+                Route::post('/{etape}/modele', 'changerModele')->name('modele');
+                Route::post('/{etape}/deplacer', 'deplacer')->name('deplacer');
+                Route::get('/{etape}/apercu', 'apercu')->name('apercu');
+            });
+        });
+
+    Route::post('/contacts/{contact}/sequences',[ContactController::class, 'inscrireSequence'])->whereNumber('contact')->name('contacts.sequences.inscrire');
 
     // Tags & listes
     Route::get('/tags', [TagController::class, 'index'])->name('tags.index');

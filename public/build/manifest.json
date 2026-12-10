@@ -14,8 +14,13 @@
     "isEntry": true
   },
   "resources/css/marketing.css": {
-    "file": "assets/marketing-C-UI7skM.css",
+    "file": "assets/marketing-I_ROgycL.css",
     "src": "resources/css/marketing.css",
+    "isEntry": true
+  },
+  "resources/css/tunnel.css": {
+    "file": "assets/tunnel-BA4W5Y01.css",
+    "src": "resources/css/tunnel.css",
     "isEntry": true
   },
   "resources/js/admin.js": {
@@ -36,8 +41,23 @@
       "_module.esm-BVmYX9MG.js"
     ]
   },
+  "resources/js/marketing-editeur.js": {
+    "file": "assets/marketing-editeur-CfLOrpkH.js",
+    "name": "marketing-editeur",
+    "src": "resources/js/marketing-editeur.js",
+    "isEntry": true,
+    "css": [
+      "assets/marketing-editeur-HnPBkUTI.css"
+    ]
+  },
+  "resources/js/marketing-graphique.js": {
+    "file": "assets/marketing-graphique-DLhXFNTK.js",
+    "name": "marketing-graphique",
+    "src": "resources/js/marketing-graphique.js",
+    "isEntry": true
+  },
   "resources/js/marketing.js": {
-    "file": "assets/marketing-BeC6ct_d.js",
+    "file": "assets/marketing-BtWxc3kg.js",
     "name": "marketing",
     "src": "resources/js/marketing.js",
     "isEntry": true,

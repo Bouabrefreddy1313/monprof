@@ -1,0 +1,67 @@
+/* Pages publiques des tunnels (/p/…) — CSS dédié et minimal (tailwind.tunnel.config.js) */
+@config "../../tailwind.tunnel.config.js";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+    /* Bouton d'action : couleur choisie dans le dashboard (variable --bouton) */
+    .t-bouton {
+        @apply inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-center text-base font-bold text-white shadow-lg transition sm:text-lg;
+        background-color: var(--bouton, #ff6b35);
+        box-shadow: 0 10px 25px -10px var(--bouton, #ff6b35);
+    }
+    .t-bouton:hover {
+        filter: brightness(0.93);
+        transform: translateY(-1px);
+    }
+    .t-bouton:disabled {
+        @apply cursor-wait opacity-70;
+    }
+
+    .t-champ {
+        @apply block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400
+               focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/30;
+    }
+    .t-champ-erreur {
+        @apply border-red-400;
+    }
+
+    /* Texte rédigé dans l'éditeur riche */
+    .t-riche p {
+        @apply mb-4 last:mb-0;
+    }
+    .t-riche h1,
+    .t-riche h2,
+    .t-riche h3 {
+        @apply mb-3 mt-6 font-bold text-bleu-900 first:mt-0;
+    }
+    .t-riche h2 {
+        @apply text-2xl;
+    }
+    .t-riche h3 {
+        @apply text-xl;
+    }
+    .t-riche a {
+        @apply font-semibold text-bleu-600 underline;
+    }
+    .t-riche ul,
+    .t-riche ol {
+        @apply mb-4 space-y-1 pl-6;
+    }
+    .t-riche ul {
+        @apply list-disc;
+    }
+    .t-riche ol {
+        @apply list-decimal;
+    }
+    .t-riche blockquote {
+        @apply mb-4 border-l-4 border-orange-500 bg-orange-50 px-4 py-3;
+    }
+
+    /* Vidéo YouTube chargée au clic (page plus rapide) */
+    .t-video {
+        @apply relative block aspect-video w-full overflow-hidden rounded-2xl bg-slate-900 bg-cover bg-center shadow-xl;
+    }
+}

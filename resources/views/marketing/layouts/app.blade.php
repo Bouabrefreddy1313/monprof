@@ -15,9 +15,9 @@
         ['libelle' => 'Tableau de bord', 'icone' => 'accueil', 'route' => 'marketing.dashboard', 'actif' => 'marketing.dashboard'],
         ['libelle' => 'Contacts', 'icone' => 'personnes', 'route' => 'marketing.contacts.index', 'actif' => ['marketing.contacts.*', 'marketing.imports.*']],
         ['libelle' => 'Tags & listes', 'icone' => 'etiquette', 'route' => 'marketing.tags.index', 'actif' => 'marketing.tags.*'],
-        ['libelle' => 'Campagnes', 'icone' => 'avion', 'route' => null, 'actif' => 'marketing.campagnes.*'],
-        ['libelle' => 'Séquences', 'icone' => 'eclair', 'route' => null, 'actif' => 'marketing.sequences.*'],
-        ['libelle' => 'Tunnels', 'icone' => 'entonnoir', 'route' => null, 'actif' => 'marketing.tunnels.*'],
+        ['libelle' => 'Campagnes', 'icone' => 'avion', 'route' => 'marketing.campagnes.index', 'actif' => 'marketing.campagnes.*'],
+        ['libelle' => 'Séquences', 'icone' => 'eclair', 'route' => 'marketing.sequences.index', 'actif' => 'marketing.sequences.*'],
+        ['libelle' => 'Tunnels', 'icone' => 'entonnoir', 'route' => 'marketing.tunnels.index', 'actif' => 'marketing.tunnels.*'],
     ];
     $menuBas = [
         ['libelle' => 'Paramètres', 'icone' => 'reglages', 'route' => 'marketing.settings.index', 'actif' => 'marketing.settings.*'],
@@ -111,10 +111,12 @@
                         <x-marketing::badge :couleur="$utilisateur->estAdmin() ? 'orange' : 'bleu'" class="mt-2">{{ $utilisateur->libelleRole() }}</x-marketing::badge>
                     </div>
                     <div class="p-1.5">
-                        <span class="flex cursor-not-allowed items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400">
+                        <a href="{{ route('marketing.profil') }}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-bleu-600">
                             <x-marketing::icone nom="utilisateur" class="h-4 w-4" /> Mon profil
-                            <span class="ml-auto text-[10px] font-semibold uppercase tracking-wide">Bientôt</span>
-                        </span>
+                        </a>
+                        <a href="{{ route('marketing.settings.index') }}" class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-bleu-600">
+                            <x-marketing::icone nom="reglages" class="h-4 w-4" /> Paramètres email
+                        </a>
                         <form method="POST" action="{{ route('marketing.logout') }}">
                             @csrf
                             <button type="submit" class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50">

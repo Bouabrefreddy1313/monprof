@@ -36,10 +36,18 @@
     .mkt-btn .mkt-spinner {
         @apply hidden h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent;
     }
-    .mkt-btn[data-en-cours] .mkt-spinner {
+    .mkt-btn[data-en-cours] .mkt-spinner,
+    [class*='mkt-btn-'][data-en-cours] .mkt-spinner {
         @apply inline-block;
     }
-    .mkt-btn[data-en-cours] .mkt-btn-icone {
+    [class*='mkt-btn-'] .mkt-spinner {
+        @apply hidden h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent;
+    }
+    [class*='mkt-btn-'][data-en-cours] {
+        @apply cursor-wait;
+    }
+    .mkt-btn[data-en-cours] .mkt-btn-icone,
+    [class*='mkt-btn-'][data-en-cours] .mkt-btn-icone {
         @apply hidden;
     }
 

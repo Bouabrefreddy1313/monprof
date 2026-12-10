@@ -13,6 +13,10 @@ export default defineConfig({
                 // Dashboard /marketing
                 'resources/css/marketing.css',
                 'resources/js/marketing.js',
+                'resources/js/marketing-editeur.js',
+                'resources/js/marketing-graphique.js',
+                // Pages publiques des tunnels (/p/…)
+                'resources/css/tunnel.css',
             ],
             refresh: true,
         }),

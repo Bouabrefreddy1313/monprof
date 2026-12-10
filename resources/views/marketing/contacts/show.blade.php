@@ -89,7 +89,7 @@
                             <thead>
                                 <tr class="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                                     <th class="px-5 py-3">E-mail</th>
-                                    <th class="px-3 py-3">Envoyé le</th>
+                                    <th class="hidden px-3 py-3 sm:table-cell">Envoyé le</th>
                                     <th class="px-3 py-3">Ouvert</th>
                                     <th class="px-5 py-3">Cliqué</th>
                                 </tr>
@@ -98,25 +98,32 @@
                                 @foreach ($envois as $envoi)
                                     <tr>
                                         <td class="px-5 py-3">
-                                            <p class="font-medium text-slate-800">{{ $envoi->sujet ?: '—' }}</p>
+                                            @if ($envoi->campagne)
+                                                <a href="{{ route('marketing.campagnes.show', $envoi->campagne) }}" class="font-medium text-slate-800 hover:text-bleu-600">{{ $envoi->campagne->objet ?: $envoi->campagne->nom }}</a>
+                                            @elseif ($envoi->etape?->sequence)
+                                                <a href="{{ route('marketing.sequences.etapes.edit', [$envoi->etape->sequence, $envoi->etape]) }}" class="font-medium text-slate-800 hover:text-bleu-600">{{ $envoi->etape->objet }}</a>
+                                            @else
+                                                <p class="font-medium text-slate-800">—</p>
+                                            @endif
                                             <p class="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
-                                                {{ \App\Models\Marketing\Envoi::TYPES[$envoi->type] ?? $envoi->type }}
-                                                @if ($envoi->statut === 'echec')
-                                                    <x-marketing::badge couleur="rouge">Échec</x-marketing::badge>
+                                                {{ $envoi->campaign_id ? 'Campagne' : 'Séquence' . ($envoi->etape?->sequence ? ' « ' . $envoi->etape->sequence->nom . ' » · ' . $envoi->etape->libelleDelai() : '') }}
+                                                @if ($envoi->statut !== 'envoye')
+                                                    <x-marketing::badge :couleur="$envoi->couleurStatut()" :title="$envoi->erreur">{{ $envoi->libelleStatut() }}</x-marketing::badge>
                                                 @endif
                                             </p>
+                                            <p class="mt-0.5 text-xs text-slate-400 sm:hidden">{{ $envoi->envoye_le?->format('d/m/Y H:i') }}</p>
                                         </td>
-                                        <td class="whitespace-nowrap px-3 py-3 text-slate-600">{{ $envoi->envoye_at->format('d/m/Y H:i') }}</td>
+                                        <td class="hidden whitespace-nowrap px-3 py-3 text-slate-600 sm:table-cell">{{ $envoi->envoye_le?->format('d/m/Y H:i') ?? '—' }}</td>
                                         <td class="px-3 py-3">
-                                            @if ($envoi->ouvert_at)
-                                                <x-marketing::badge couleur="bleu" title="{{ $envoi->ouvert_at->format('d/m/Y H:i') }}">Ouvert</x-marketing::badge>
+                                            @if ($envoi->ouvert_le)
+                                                <x-marketing::badge couleur="bleu" title="{{ $envoi->ouvert_le->format('d/m/Y H:i') }}">Ouvert ({{ $envoi->nb_ouvertures }})</x-marketing::badge>
                                             @else
                                                 <span class="text-slate-400">—</span>
                                             @endif
                                         </td>
                                         <td class="px-5 py-3">
-                                            @if ($envoi->clique_at)
-                                                <x-marketing::badge couleur="vert" title="{{ $envoi->clique_at->format('d/m/Y H:i') }}">Cliqué</x-marketing::badge>
+                                            @if ($envoi->clique_le)
+                                                <x-marketing::badge couleur="vert" title="{{ $envoi->clique_le->format('d/m/Y H:i') }}">Cliqué ({{ $envoi->nb_clics }})</x-marketing::badge>
                                             @else
                                                 <span class="text-slate-400">—</span>
                                             @endif
@@ -132,6 +139,53 @@
         </div>
 
         <div class="space-y-6">
+            {{-- Séquences --}}
+            <div class="mkt-carte">
+                <div class="border-b border-slate-100 px-5 py-4"><h3 class="font-semibold text-slate-900">Séquences</h3></div>
+                <div class="p-5">
+                    <ul class="space-y-2">
+                        @forelse ($contact->inscriptions as $inscription)
+                            <li class="rounded-lg bg-slate-50 px-3 py-2.5 text-sm">
+                                <div class="flex items-center justify-between gap-2">
+                                    <a href="{{ route('marketing.sequences.show', $inscription->sequence) }}" class="flex min-w-0 items-center gap-2 font-medium text-slate-700 hover:text-bleu-600">
+                                        <x-marketing::icone nom="eclair" class="h-4 w-4 shrink-0 text-orange-500" /> <span class="truncate">{{ $inscription->sequence->nom }}</span>
+                                    </a>
+                                    <x-marketing::badge :couleur="$inscription->couleurStatut()">{{ $inscription->libelleStatut() }}</x-marketing::badge>
+                                </div>
+                                <div class="mt-1 flex items-center justify-between gap-2 text-xs text-slate-500">
+                                    <span>
+                                        {{ $inscription->etape_actuelle }} e-mail(s) traité(s)
+                                        @if ($inscription->statut === 'active' && $inscription->prochain_envoi_le) · prochain le {{ $inscription->prochain_envoi_le->format('d/m à H:i') }} @endif
+                                    </span>
+                                    @if ($inscription->statut === 'active')
+                                        <form method="POST" action="{{ route('marketing.sequences.inscriptions.arreter', [$inscription->sequence, $inscription]) }}"
+                                              data-confirmer="{{ $contact->email }} ne recevra plus les e-mails de « {{ $inscription->sequence->nom }} »." data-confirmer-titre="Arrêter la séquence ?" data-confirmer-bouton="Arrêter">
+                                            @csrf
+                                            <button type="submit" class="font-semibold text-slate-500 hover:text-red-600">Arrêter</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </li>
+                        @empty
+                            <li class="text-sm text-slate-400">Inscrit à aucune séquence.</li>
+                        @endforelse
+                    </ul>
+                    @if ($contact->peutRecevoir() && $sequencesDisponibles->isNotEmpty())
+                        <form method="POST" action="{{ route('marketing.contacts.sequences.inscrire', $contact) }}" class="mt-4 flex gap-2">
+                            @csrf
+                            <select name="sequence_id" class="mkt-input py-2" aria-label="Séquence" required>
+                                <option value="">Inscrire à une séquence…</option>
+                                @foreach ($sequencesDisponibles as $sequence)
+                                    <option value="{{ $sequence->id }}">{{ $sequence->nom }}</option>
+                                @endforeach
+                            </select>
+                            <x-marketing::bouton variante="secondaire" class="px-3 py-2" icone="plus"><span class="sr-only">Inscrire</span></x-marketing::bouton>
+                        </form>
+                    @endif
+                    @error('sequence_id')<p class="mkt-erreur">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
             {{-- Tags --}}
             <div class="mkt-carte">
                 <div class="border-b border-slate-100 px-5 py-4"><h3 class="font-semibold text-slate-900">Tags</h3></div>

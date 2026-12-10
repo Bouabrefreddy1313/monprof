@@ -71,6 +71,7 @@
                 <button type="button" class="mkt-btn-secondaire px-3 py-2" @click="modale = 'ajouter_tag'"><x-marketing::icone nom="etiquette" class="h-4 w-4" /> Ajouter un tag</button>
                 <button type="button" class="mkt-btn-secondaire px-3 py-2" @click="modale = 'retirer_tag'">Retirer un tag</button>
                 <button type="button" class="mkt-btn-secondaire px-3 py-2" @click="modale = 'ajouter_liste'"><x-marketing::icone nom="liste" class="h-4 w-4" /> Ajouter à une liste</button>
+                <button type="button" class="mkt-btn-secondaire px-3 py-2" @click="modale = 'inscrire_sequence'"><x-marketing::icone nom="eclair" class="h-4 w-4" /> Inscrire à une séquence</button>
                 <button type="button" class="mkt-btn-secondaire px-3 py-2" @click="lancer('exporter')"><x-marketing::icone nom="telechargement" class="h-4 w-4" /> Exporter</button>
                 <button type="button" class="mkt-btn-secondaire px-3 py-2 text-red-600 hover:bg-red-50" @click="$refs.formulaireSuppression.requestSubmit()">
                     <x-marketing::icone nom="corbeille" class="h-4 w-4" /> Supprimer
@@ -85,6 +86,7 @@
             <template x-for="id in choisis" :key="id"><input type="hidden" name="ids[]" :value="id"></template>
             <input type="hidden" name="tag_id" x-ref="tagId">
             <input type="hidden" name="liste_id" x-ref="listeId">
+            <input type="hidden" name="sequence_id" x-ref="sequenceId">
         </form>
         <form x-ref="formulaireSuppression" method="POST" action="{{ route('marketing.contacts.actions') }}" class="hidden"
               data-confirmer="Les contacts sélectionnés seront supprimés. Ils ne recevront plus d'e-mails et n'apparaîtront plus dans vos listes."
@@ -107,7 +109,7 @@
             @endif
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full text-sm">
+                <table class="w-full min-w-full text-sm">
                     <thead>
                         <tr class="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                             <th class="w-10 py-3 pl-4">
@@ -117,9 +119,9 @@
                             <th class="px-3 py-3">Contact</th>
                             <th class="hidden px-3 py-3 md:table-cell">Entreprise</th>
                             <th class="hidden px-3 py-3 lg:table-cell">Tags</th>
-                            <th class="px-3 py-3">Statut</th>
+                            <th class="hidden px-3 py-3 sm:table-cell">Statut</th>
                             <th class="hidden px-3 py-3 xl:table-cell">Ajouté le</th>
-                            <th class="py-3 pr-4"><span class="sr-only">Actions</span></th>
+                            <th class="hidden py-3 pr-4 sm:table-cell"><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -129,12 +131,13 @@
                                     <input type="checkbox" value="{{ $contact->id }}" x-model.number="choisis" aria-label="Sélectionner {{ $contact->email }}"
                                            class="h-4 w-4 rounded border-slate-300 text-orange-500 focus:ring-orange-500">
                                 </td>
-                                <td class="px-3 py-3">
+                                <td class="max-w-0 px-3 py-3 sm:max-w-xs">
                                     <a href="{{ route('marketing.contacts.show', $contact) }}" class="flex items-center gap-3">
                                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bleu-50 text-xs font-bold text-bleu-700">{{ $contact->initiales() }}</span>
                                         <span class="min-w-0">
                                             <span class="block truncate font-semibold text-slate-800 hover:text-bleu-600">{{ $contact->nomComplet() ?: '—' }}</span>
                                             <span class="block truncate text-slate-500">{{ $contact->email }}</span>
+                                            <x-marketing::badge :couleur="$contact->couleurStatut()" class="mt-1 sm:hidden">{{ $contact->libelleStatut() }}</x-marketing::badge>
                                         </span>
                                     </a>
                                 </td>
@@ -149,9 +152,9 @@
                                         @endif
                                     </div>
                                 </td>
-                                <td class="px-3 py-3"><x-marketing::badge :couleur="$contact->couleurStatut()">{{ $contact->libelleStatut() }}</x-marketing::badge></td>
+                                <td class="hidden px-3 py-3 sm:table-cell"><x-marketing::badge :couleur="$contact->couleurStatut()">{{ $contact->libelleStatut() }}</x-marketing::badge></td>
                                 <td class="hidden whitespace-nowrap px-3 py-3 text-slate-500 xl:table-cell">{{ $contact->created_at->format('d/m/Y') }}</td>
-                                <td class="py-3 pr-4 text-right">
+                                <td class="hidden py-3 pr-4 text-right sm:table-cell">
                                     <div class="flex justify-end gap-1">
                                         <a href="{{ route('marketing.contacts.show', $contact) }}" class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-bleu-600" title="Voir la fiche">
                                             <x-marketing::icone nom="oeil" class="h-4 w-4" />
@@ -178,7 +181,7 @@
             <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" @click="modale = null"></div>
             <div class="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-flottant">
                 <h2 class="text-base font-semibold text-slate-900"
-                    x-text="{ ajouter_tag: 'Ajouter un tag', retirer_tag: 'Retirer un tag', ajouter_liste: 'Ajouter à une liste' }[modale]"></h2>
+                    x-text="{ ajouter_tag: 'Ajouter un tag', retirer_tag: 'Retirer un tag', ajouter_liste: 'Ajouter à une liste', inscrire_sequence: 'Inscrire à une séquence' }[modale]"></h2>
                 <p class="mt-1 text-sm text-slate-500">Pour <span x-text="choisis.length"></span> contact(s) sélectionné(s).</p>
 
                 <div class="mt-5" x-show="modale === 'ajouter_tag' || modale === 'retirer_tag'">
@@ -205,6 +208,21 @@
                                 <option value="{{ $liste->id }}">{{ $liste->nom }}</option>
                             @endforeach
                         </select>
+                    @endif
+                </div>
+
+                <div class="mt-5" x-show="modale === 'inscrire_sequence'">
+                    @if ($sequences->isEmpty())
+                        <p class="text-sm text-slate-500">Aucune séquence active. <a href="{{ route('marketing.sequences.index') }}" class="mkt-lien">Gérer les séquences</a></p>
+                    @else
+                        <label for="choix-sequence" class="mkt-label">Séquence</label>
+                        <select id="choix-sequence" class="mkt-input" @change="$refs.sequenceId.value = $event.target.value">
+                            <option value="">Choisir une séquence…</option>
+                            @foreach ($sequences as $sequence)
+                                <option value="{{ $sequence->id }}">{{ $sequence->nom }}</option>
+                            @endforeach
+                        </select>
+                        <p class="mt-2 text-xs text-slate-500">Seuls les contacts abonnés et pas encore inscrits à cette séquence seront ajoutés.</p>
                     @endif
                 </div>
 

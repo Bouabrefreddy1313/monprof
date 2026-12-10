@@ -103,6 +103,73 @@ Alpine.data('suiviImport', (url, etat) => ({
     },
 }));
 
+/**
+ * Timeline des étapes d'une séquence : réordonnancement par glisser-déposer (ou flèches sur mobile).
+ * Usage : x-data="ordreEtapes([{id, delai, …}], '/marketing/sequences/1/ordre')"
+ */
+Alpine.data('ordreEtapes', (etapes, url) => ({
+    etapes,
+    glisse: null,
+    modifie: false,
+    message: '',
+    erreur: false,
+
+    debutGlisser(index, evenement) {
+        this.glisse = index;
+        this.modifie = false;
+        evenement.dataTransfer.effectAllowed = 'move';
+    },
+
+    survol(index) {
+        if (this.glisse === null || this.glisse === index) return;
+        const [etape] = this.etapes.splice(this.glisse, 1);
+        this.etapes.splice(index, 0, etape);
+        this.glisse = index;
+        this.modifie = true;
+    },
+
+    finGlisser() {
+        this.glisse = null;
+        if (this.modifie) this.enregistrer();
+    },
+
+    deplacer(index, sens) {
+        const cible = index + sens;
+        if (cible < 0 || cible >= this.etapes.length) return;
+        const [etape] = this.etapes.splice(index, 1);
+        this.etapes.splice(cible, 0, etape);
+        this.enregistrer();
+    },
+
+    /** Délai plus court que l'étape précédente : l'e-mail partira juste après elle. */
+    desordre(index) {
+        return index > 0 && this.etapes[index].delai < this.etapes[index - 1].delai;
+    },
+
+    async enregistrer() {
+        this.message = 'Enregistrement…';
+        this.erreur = false;
+        try {
+            const reponse = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                },
+                body: JSON.stringify({ ordre: this.etapes.map((e) => e.id) }),
+            });
+            const donnees = await reponse.json();
+            this.erreur = !reponse.ok;
+            this.message = reponse.ok ? donnees.message : donnees.errors?.ordre?.[0] || 'Impossible d\'enregistrer l\'ordre.';
+        } catch (e) {
+            this.erreur = true;
+            this.message = 'Connexion impossible : l\'ordre n\'a pas été enregistré.';
+        }
+        if (!this.erreur) setTimeout(() => (this.message = ''), 2500);
+    },
+}));
+
 document.addEventListener('submit', (evenement) => {
     const formulaire = evenement.target;
 
@@ -116,9 +183,17 @@ document.addEventListener('submit', (evenement) => {
 
     // Indicateur de chargement sur les boutons d'envoi du formulaire
     // (désactivés juste après l'envoi pour garder le name/value du bouton cliqué).
-    if (!evenement.defaultPrevented) {
-        const boutons = formulaire.querySelectorAll('button[type="submit"].mkt-btn');
-        boutons.forEach((bouton) => (bouton.dataset.enCours = '1'));
+    // Formulaires en GET (filtres, recherche) : pas d'indicateur, la page se recharge aussitôt.
+    if (!evenement.defaultPrevented && formulaire.method.toLowerCase() === 'post') {
+        const boutons = [...formulaire.querySelectorAll('button[type="submit"]'), ...document.querySelectorAll(`button[type="submit"][form="${formulaire.id}"]`)]
+            .filter((bouton) => bouton.matches('[class*="mkt-btn"]') && (!bouton.form || bouton.form === formulaire));
+        boutons.forEach((bouton) => {
+            // Boutons écrits sans le composant <x-marketing::bouton> : on ajoute l'indicateur.
+            if (!bouton.querySelector('.mkt-spinner')) {
+                bouton.insertAdjacentHTML('afterbegin', '<span class="mkt-spinner" aria-hidden="true"></span>');
+            }
+            bouton.dataset.enCours = '1';
+        });
         setTimeout(() => boutons.forEach((bouton) => (bouton.disabled = true)));
     }
 });

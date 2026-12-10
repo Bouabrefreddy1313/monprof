@@ -72,10 +72,21 @@
                     </div>
                     <div>
                         <label for="sequence_id" class="mkt-label">Démarrer une séquence automatique</label>
-                        <select id="sequence_id" name="sequence_id" class="mkt-input" disabled>
+                        <select id="sequence_id" name="sequence_id" @class(['mkt-input', 'mkt-input-erreur' => $errors->has('sequence_id')])>
                             <option value="">Aucune séquence</option>
+                            @foreach ($sequences as $sequence)
+                                <option value="{{ $sequence->id }}" @selected((int) old('sequence_id', $import->option('sequence_id')) === $sequence->id)>{{ $sequence->nom }}</option>
+                            @endforeach
                         </select>
-                        <p class="mt-1.5 text-xs text-slate-500">Disponible dès que le module Séquences sera en place.</p>
+                        @error('sequence_id')<p class="mkt-erreur">{{ $message }}</p>@else
+                            <p class="mt-1.5 text-xs text-slate-500">
+                                @if ($sequences->isEmpty())
+                                    Aucune séquence active. <a href="{{ route('marketing.sequences.index') }}" target="_blank" class="mkt-lien">Créer une séquence</a>
+                                @else
+                                    Les contacts importés ou mis à jour (abonnés) y seront inscrits.
+                                @endif
+                            </p>
+                        @enderror
                     </div>
                 </div>
             </div>

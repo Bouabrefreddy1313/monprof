@@ -9,6 +9,7 @@ use App\Http\Requests\Marketing\ImportOptionsRequest;
 use App\Jobs\Marketing\TraiterImportContacts;
 use App\Models\Marketing\Import;
 use App\Models\Marketing\Liste;
+use App\Models\Marketing\Sequence;
 use App\Models\Marketing\Tag;
 use App\Services\Marketing\ExportContacts;
 use App\Services\Marketing\ImportContacts;
@@ -118,6 +119,7 @@ class ImportController extends Controller
             'import' => $import,
             'tags' => Tag::orderBy('nom')->get(),
             'listes' => Liste::orderBy('nom')->get(),
+            'sequences' => Sequence::where('actif', true)->orderBy('nom')->get(),
         ]);
     }
 

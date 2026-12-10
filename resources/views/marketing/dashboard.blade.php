@@ -2,6 +2,10 @@
 
 @section('titre', 'Tableau de bord')
 
+@push('styles')
+    @vite('resources/js/marketing-graphique.js')
+@endpush
+
 @php
     $couleurs = [
         'orange' => 'bg-orange-50 text-orange-500',
@@ -9,107 +13,176 @@
         'violet' => 'bg-violet-50 text-violet-600',
         'vert' => 'bg-emerald-50 text-emerald-600',
     ];
-    $iconesPerformances = ['avion', 'oeil', 'cible', 'ajout-personne'];
+    $totalSerie = $serie->sum('n');
+    $faites = collect($etapes)->where('fait', true)->count();
 @endphp
 
 @section('contenu')
-    {{-- Bandeau d'accueil --}}
-    <div class="mkt-carte relative mb-6 overflow-hidden p-6 sm:p-8">
-        <div class="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-orange-100/70"></div>
-        <div class="absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-bleu-50"></div>
-        <div class="relative">
-            <p class="text-sm font-medium text-orange-600">{{ now()->locale('fr')->translatedFormat('l j F Y') }}</p>
-            <h2 class="mt-1 text-2xl font-bold text-slate-900">Bonjour {{ auth('marketing')->user()->nom }} 👋</h2>
-            <p class="mt-2 max-w-xl text-sm text-slate-500">
-                Bienvenue dans votre espace marketing. Gérez vos contacts, envoyez vos campagnes et construisez vos tunnels de vente.
-            </p>
+    {{-- Bienvenue + raccourcis --}}
+    <div class="mkt-carte relative mb-6 overflow-hidden p-5 sm:p-6">
+        <div class="absolute -right-10 -top-16 h-48 w-48 rounded-full bg-orange-100/70" aria-hidden="true"></div>
+        <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <p class="text-sm font-medium text-orange-600">{{ now()->locale('fr')->translatedFormat('l j F Y') }}</p>
+                <h2 class="mt-1 text-2xl font-bold text-slate-900">Bonjour {{ auth('marketing')->user()->nom }}</h2>
+                <p class="mt-1 text-sm text-slate-500">Voici l'activité de votre marketing sur les 30 derniers jours.</p>
+            </div>
+            <div class="flex flex-col gap-2 sm:flex-row">
+                <x-marketing::bouton icone="avion" :href="route('marketing.campagnes.create')">Nouvelle campagne</x-marketing::bouton>
+                <x-marketing::bouton variante="bleu" icone="import" :href="route('marketing.imports.index')">Importer des contacts</x-marketing::bouton>
+                <x-marketing::bouton variante="secondaire" icone="entonnoir" :href="route('marketing.tunnels.create')">Nouveau tunnel</x-marketing::bouton>
+            </div>
         </div>
     </div>
 
     {{-- Chiffres clés --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        @foreach ($chiffres as $chiffre)
-            <div class="mkt-carte p-5">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        @if ($chiffre['route'])
-                            <a href="{{ route($chiffre['route']) }}" class="text-sm font-medium text-slate-500 hover:text-bleu-600">{{ $chiffre['libelle'] }}</a>
-                        @else
-                            <p class="text-sm font-medium text-slate-500">{{ $chiffre['libelle'] }}</p>
-                        @endif
-                        <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ number_format($chiffre['valeur'], 0, ',', ' ') }}</p>
-                    </div>
-                    <span class="flex h-11 w-11 items-center justify-center rounded-xl {{ $couleurs[$chiffre['couleur']] }}">
-                        <x-marketing::icone :nom="$chiffre['icone']" class="h-6 w-6" />
-                    </span>
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+        @foreach ($indicateurs as $indicateur)
+            <a href="{{ route($indicateur['route']) }}" class="mkt-carte group flex items-start justify-between gap-3 p-4 transition hover:border-orange-200 sm:p-5">
+                <div class="min-w-0">
+                    <p class="text-xs font-medium text-slate-500 group-hover:text-bleu-600 sm:text-sm">{{ $indicateur['libelle'] }}</p>
+                    <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ $indicateur['valeur'] }}</p>
+                    <p class="mt-1 text-xs text-slate-400 sm:truncate">{{ $indicateur['detail'] }}</p>
                 </div>
-                <p class="mt-3 text-xs text-slate-400">{{ $chiffre['aide'] }}</p>
-            </div>
+                <span class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl sm:flex {{ $couleurs[$indicateur['couleur']] }}">
+                    <x-marketing::icone :nom="$indicateur['icone']" class="h-6 w-6" />
+                </span>
+            </a>
         @endforeach
     </div>
 
     <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-        {{-- Performances e-mail --}}
-        <div class="mkt-carte xl:col-span-2">
-            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <h3 class="font-semibold text-slate-900">Performances e-mail</h3>
-                <x-marketing::badge couleur="gris">30 derniers jours</x-marketing::badge>
+        {{-- Graphique --}}
+        <div class="mkt-carte {{ $faites < count($etapes) ? 'xl:col-span-2' : 'xl:col-span-3' }}">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                <h3 class="font-semibold text-slate-900">Nouveaux contacts par jour</h3>
+                <p class="text-sm text-slate-500">30 derniers jours · <strong class="text-slate-800">{{ number_format($totalSerie, 0, ',', ' ') }}</strong> au total</p>
             </div>
-            <div class="grid grid-cols-2 divide-slate-100 sm:grid-cols-4 sm:divide-x">
-                @foreach ($performances as $i => $perf)
-                    <div class="px-5 py-5">
-                        <div class="flex items-center gap-2 text-slate-400">
-                            <x-marketing::icone :nom="$iconesPerformances[$i]" class="h-4 w-4" />
-                            <p class="text-xs font-medium uppercase tracking-wide">{{ $perf['libelle'] }}</p>
-                        </div>
-                        <p class="mt-2 text-2xl font-bold text-slate-900">{{ $perf['valeur'] }}</p>
+            <div class="p-5">
+                <div class="relative h-64">
+                    <canvas data-graphique-contacts="{{ json_encode($serie->values()) }}" role="img"
+                            aria-label="Diagramme en barres : {{ $totalSerie }} nouveaux contacts sur les 30 derniers jours"></canvas>
+                </div>
+                @if ($totalSerie === 0)
+                    <p class="mt-3 text-center text-sm text-slate-400">Aucun nouveau contact sur la période : importez des contacts ou publiez un tunnel.</p>
+                @endif
+                <details class="mt-4 text-sm">
+                    <summary class="cursor-pointer font-medium text-bleu-600 hover:underline">Voir les données jour par jour</summary>
+                    <div class="mt-3 max-h-60 overflow-y-auto rounded-xl border border-slate-100">
+                        <table class="min-w-full text-sm">
+                            <thead class="sticky top-0 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <tr><th class="px-4 py-2">Jour</th><th class="px-4 py-2 text-right">Nouveaux contacts</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach ($serie->reverse() as $point)
+                                    <tr><td class="px-4 py-1.5 text-slate-600">{{ ucfirst($point['libelle_long']) }}</td><td class="px-4 py-1.5 text-right font-medium text-slate-800">{{ $point['n'] }}</td></tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
-                @endforeach
-            </div>
-            <div class="border-t border-slate-100">
-                <x-marketing::vide icone="graphique" titre="Pas encore de statistiques"
-                                   texte="Les ouvertures et les clics de vos campagnes apparaîtront ici dès le premier envoi." />
+                </details>
             </div>
         </div>
 
-        {{-- Pour bien démarrer --}}
-        <div class="mkt-carte">
-            <div class="border-b border-slate-100 px-5 py-4">
-                <h3 class="font-semibold text-slate-900">Pour bien démarrer</h3>
-                @php($faites = collect($etapes)->where('fait', true)->count())
-                <p class="mt-0.5 text-sm text-slate-500">{{ $faites }} sur {{ count($etapes) }} étapes terminées</p>
-                <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                    <div class="h-full rounded-full bg-orange-500" style="width: {{ round($faites / count($etapes) * 100) }}%"></div>
+        {{-- Pour bien démarrer (masqué une fois tout fait) --}}
+        @if ($faites < count($etapes))
+            <div class="mkt-carte">
+                <div class="border-b border-slate-100 px-5 py-4">
+                    <h3 class="font-semibold text-slate-900">Pour bien démarrer</h3>
+                    <p class="mt-0.5 text-sm text-slate-500">{{ $faites }} sur {{ count($etapes) }} étapes terminées</p>
+                    <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-orange-500" style="width: {{ round($faites / count($etapes) * 100) }}%"></div>
+                    </div>
                 </div>
-            </div>
-            <ol class="divide-y divide-slate-100">
-                @foreach ($etapes as $i => $etape)
-                    <li class="flex items-start gap-3 px-5 py-4">
-                        @if ($etape['fait'])
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"><x-marketing::icone nom="coche" class="h-4 w-4" /></span>
-                        @else
-                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-slate-200 text-xs font-bold text-slate-400">{{ $i + 1 }}</span>
-                        @endif
-                        <div class="min-w-0">
-                            @if ($etape['route'] && ! $etape['fait'])
-                                <a href="{{ route($etape['route']) }}" class="text-sm font-semibold text-slate-800 hover:text-bleu-600">{{ $etape['titre'] }}</a>
+                <ol class="divide-y divide-slate-100">
+                    @foreach ($etapes as $i => $etape)
+                        <li class="flex items-center gap-3 px-5 py-3">
+                            @if ($etape['fait'])
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"><x-marketing::icone nom="coche" class="h-4 w-4" /></span>
+                                <span class="text-sm font-medium text-slate-400 line-through">{{ $etape['titre'] }}</span>
                             @else
-                                <p @class(['text-sm font-semibold', 'text-slate-400 line-through' => $etape['fait'], 'text-slate-800' => ! $etape['fait']])>{{ $etape['titre'] }}</p>
+                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-slate-200 text-xs font-bold text-slate-400">{{ $i + 1 }}</span>
+                                <a href="{{ route($etape['route']) }}" class="text-sm font-medium text-slate-800 hover:text-bleu-600">{{ $etape['titre'] }}</a>
                             @endif
-                            <p class="mt-0.5 text-sm text-slate-500">{{ $etape['texte'] }}</p>
-                        </div>
-                    </li>
-                @endforeach
-            </ol>
-        </div>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+        @endif
     </div>
 
-    {{-- Activité récente --}}
-    <div class="mkt-carte mt-6">
-        <div class="border-b border-slate-100 px-5 py-4">
-            <h3 class="font-semibold text-slate-900">Activité récente</h3>
+    <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-5">
+        {{-- Dernières campagnes --}}
+        <div class="mkt-carte xl:col-span-3">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h3 class="font-semibold text-slate-900">Dernières campagnes</h3>
+                <a href="{{ route('marketing.campagnes.index') }}" class="mkt-lien text-sm">Toutes</a>
+            </div>
+            @if ($campagnes->isEmpty())
+                <x-marketing::vide icone="avion" titre="Aucune campagne envoyée" texte="Vos campagnes et leurs résultats apparaîtront ici.">
+                    <x-marketing::bouton icone="plus" :href="route('marketing.campagnes.create')">Créer une campagne</x-marketing::bouton>
+                </x-marketing::vide>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                <th class="px-5 py-3">Campagne</th>
+                                <th class="hidden px-3 py-3 sm:table-cell">Statut</th>
+                                <th class="hidden px-3 py-3 text-right sm:table-cell">Envoyés</th>
+                                <th class="px-3 py-3 text-right">Ouv.</th>
+                                <th class="px-5 py-3 text-right">Clic</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach ($campagnes as $campagne)
+                                <tr class="hover:bg-slate-50/70">
+                                    <td class="max-w-[8.5rem] px-5 py-3 sm:max-w-[14rem]">
+                                        <a href="{{ route('marketing.campagnes.show', $campagne) }}" class="block truncate font-semibold text-slate-800 hover:text-bleu-600">{{ $campagne->nom }}</a>
+                                        <span class="block text-xs text-slate-500">{{ ($campagne->envoyee_le ?? $campagne->programmee_le)?->format('d/m/Y') }}</span>
+                                    </td>
+                                    <td class="hidden px-3 py-3 sm:table-cell"><x-marketing::badge :couleur="$campagne->couleurStatut()">{{ $campagne->libelleStatut() }}</x-marketing::badge></td>
+                                    <td class="hidden px-3 py-3 text-right text-slate-700 sm:table-cell">{{ $campagne->nb_envoyes }}</td>
+                                    <td class="whitespace-nowrap px-3 py-3 text-right font-medium text-slate-800">{{ \App\Services\Marketing\Format::pourcent($campagne->nb_ouverts, $campagne->nb_envoyes) }}</td>
+                                    <td class="whitespace-nowrap px-5 py-3 text-right font-medium text-slate-800">{{ \App\Services\Marketing\Format::pourcent($campagne->nb_cliques, $campagne->nb_envoyes) }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
         </div>
-        <x-marketing::vide icone="horloge" titre="Aucune activité pour le moment"
-                           texte="Les nouveaux contacts, les envois de campagnes et les inscriptions via vos tunnels s'afficheront ici." />
+
+        {{-- Tunnels les plus performants --}}
+        <div class="mkt-carte xl:col-span-2">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h3 class="font-semibold text-slate-900">Tunnels les plus performants</h3>
+                <a href="{{ route('marketing.tunnels.index') }}" class="mkt-lien text-sm">Tous</a>
+            </div>
+            @if ($tunnels->isEmpty())
+                <x-marketing::vide icone="entonnoir" titre="Aucun tunnel publié" texte="Publiez une page de capture pour collecter des contacts.">
+                    <x-marketing::bouton icone="plus" :href="route('marketing.tunnels.create')">Créer un tunnel</x-marketing::bouton>
+                </x-marketing::vide>
+            @else
+                <ul class="divide-y divide-slate-100">
+                    @foreach ($tunnels as $ligne)
+                        <li class="px-5 py-3">
+                            <div class="flex items-center justify-between gap-3">
+                                <a href="{{ route('marketing.tunnels.show', $ligne->tunnel) }}" class="min-w-0 truncate text-sm font-semibold text-slate-800 hover:text-bleu-600">{{ $ligne->tunnel->nom }}</a>
+                                @if ($ligne->taux !== null)
+                                    <span class="shrink-0 text-sm font-bold text-orange-600" title="Taux de conversion">{{ $ligne->taux }}</span>
+                                @endif
+                            </div>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $ligne->visiteurs }} visiteur(s) · {{ $ligne->contacts }} contact(s) sur 30 jours</p>
+                            @if ($ligne->taux !== null)
+                                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                                    <div class="h-full rounded-full bg-orange-500" style="width: {{ $ligne->largeur }}%"></div>
+                                </div>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
     </div>
 @endsection

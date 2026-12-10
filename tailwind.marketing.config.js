@@ -9,6 +9,8 @@ import forms from '@tailwindcss/forms';
 export default {
     content: [
         './resources/views/marketing/**/*.blade.php',
+        // Pages publiques des tunnels : CSS séparé (tailwind.tunnel.config.js)
+        '!./resources/views/marketing/tunnels/public/**',
         './resources/js/marketing.js',
         './app/Http/Controllers/Marketing/**/*.php',
         './app/Models/Marketing/**/*.php',

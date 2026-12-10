@@ -3,10 +3,11 @@
 namespace App\Http\Requests\Marketing;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ActionGroupeeRequest extends FormRequest
 {
-    public const ACTIONS = ['ajouter_tag', 'retirer_tag', 'ajouter_liste', 'retirer_liste', 'supprimer', 'exporter'];
+    public const ACTIONS = ['ajouter_tag', 'retirer_tag', 'ajouter_liste', 'retirer_liste', 'inscrire_sequence', 'supprimer', 'exporter'];
 
     public function authorize(): bool
     {
@@ -21,6 +22,7 @@ class ActionGroupeeRequest extends FormRequest
             'ids.*' => ['integer'],
             'tag_id' => ['required_if:action,ajouter_tag,retirer_tag', 'nullable', 'integer', 'exists:mkt_tags,id'],
             'liste_id' => ['required_if:action,ajouter_liste,retirer_liste', 'nullable', 'integer', 'exists:mkt_lists,id'],
+            'sequence_id' => ['required_if:action,inscrire_sequence', 'nullable', 'integer', Rule::exists('mkt_sequences', 'id')->where('actif', true)],
         ];
     }
 
@@ -36,6 +38,8 @@ class ActionGroupeeRequest extends FormRequest
             'tag_id.exists' => 'Ce tag n\'existe plus.',
             'liste_id.required_if' => 'Choisissez une liste.',
             'liste_id.exists' => 'Cette liste n\'existe plus.',
+            'sequence_id.required_if' => 'Choisissez une séquence.',
+            'sequence_id.exists' => 'Cette séquence n\'existe plus ou n\'est pas active.',
         ];
     }
 }
