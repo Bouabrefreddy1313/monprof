@@ -79,11 +79,16 @@ class SettingsController extends Controller
 
         try {
             // Envoi immédiat (pas de file d'attente) pour afficher le résultat SMTP tout de suite.
-            Mail::to($email)->send($mail);
+            $envoye = Mail::to($email)->send($mail);
         } catch (Throwable $e) {
             $this->journaliser($email, $mail->sujet, 'echec', $e->getMessage());
 
             return back()->withInput()->with('erreur', 'Échec de l\'envoi à ' . $email . '. Réponse du serveur : ' . Str::limit($e->getMessage(), 400));
+        }
+
+        // Envoi annulé par le garde-fou BloquerEnvoiNonAbonne.
+        if ($envoye === null) {
+            return back()->withInput()->with('erreur', 'Envoi bloqué : ' . $email . ' correspond à un contact désabonné, en rebond ou invalide.');
         }
 
         $this->journaliser($email, $mail->sujet, 'envoye');

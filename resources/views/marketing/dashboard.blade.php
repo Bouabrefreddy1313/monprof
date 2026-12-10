@@ -32,7 +32,11 @@
             <div class="mkt-carte p-5">
                 <div class="flex items-start justify-between gap-3">
                     <div>
-                        <p class="text-sm font-medium text-slate-500">{{ $chiffre['libelle'] }}</p>
+                        @if ($chiffre['route'])
+                            <a href="{{ route($chiffre['route']) }}" class="text-sm font-medium text-slate-500 hover:text-bleu-600">{{ $chiffre['libelle'] }}</a>
+                        @else
+                            <p class="text-sm font-medium text-slate-500">{{ $chiffre['libelle'] }}</p>
+                        @endif
                         <p class="mt-2 text-3xl font-bold tracking-tight text-slate-900">{{ number_format($chiffre['valeur'], 0, ',', ' ') }}</p>
                     </div>
                     <span class="flex h-11 w-11 items-center justify-center rounded-xl {{ $couleurs[$chiffre['couleur']] }}">
@@ -72,17 +76,26 @@
         <div class="mkt-carte">
             <div class="border-b border-slate-100 px-5 py-4">
                 <h3 class="font-semibold text-slate-900">Pour bien démarrer</h3>
-                <p class="mt-0.5 text-sm text-slate-500">0 sur {{ count($etapes) }} étapes terminées</p>
+                @php($faites = collect($etapes)->where('fait', true)->count())
+                <p class="mt-0.5 text-sm text-slate-500">{{ $faites }} sur {{ count($etapes) }} étapes terminées</p>
                 <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                    <div class="h-full w-0 rounded-full bg-orange-500"></div>
+                    <div class="h-full rounded-full bg-orange-500" style="width: {{ round($faites / count($etapes) * 100) }}%"></div>
                 </div>
             </div>
             <ol class="divide-y divide-slate-100">
                 @foreach ($etapes as $i => $etape)
                     <li class="flex items-start gap-3 px-5 py-4">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-slate-200 text-xs font-bold text-slate-400">{{ $i + 1 }}</span>
+                        @if ($etape['fait'])
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white"><x-marketing::icone nom="coche" class="h-4 w-4" /></span>
+                        @else
+                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-slate-200 text-xs font-bold text-slate-400">{{ $i + 1 }}</span>
+                        @endif
                         <div class="min-w-0">
-                            <p class="text-sm font-semibold text-slate-800">{{ $etape['titre'] }}</p>
+                            @if ($etape['route'] && ! $etape['fait'])
+                                <a href="{{ route($etape['route']) }}" class="text-sm font-semibold text-slate-800 hover:text-bleu-600">{{ $etape['titre'] }}</a>
+                            @else
+                                <p @class(['text-sm font-semibold', 'text-slate-400 line-through' => $etape['fait'], 'text-slate-800' => ! $etape['fait']])>{{ $etape['titre'] }}</p>
+                            @endif
                             <p class="mt-0.5 text-sm text-slate-500">{{ $etape['texte'] }}</p>
                         </div>
                     </li>

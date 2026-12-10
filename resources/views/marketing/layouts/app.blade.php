@@ -13,8 +13,8 @@
     // Menu : une entrée sans route est affichée « Bientôt » jusqu'à l'étape qui la construit.
     $menu = [
         ['libelle' => 'Tableau de bord', 'icone' => 'accueil', 'route' => 'marketing.dashboard', 'actif' => 'marketing.dashboard'],
-        ['libelle' => 'Contacts', 'icone' => 'personnes', 'route' => null, 'actif' => 'marketing.contacts.*'],
-        ['libelle' => 'Tags & listes', 'icone' => 'etiquette', 'route' => null, 'actif' => 'marketing.tags.*'],
+        ['libelle' => 'Contacts', 'icone' => 'personnes', 'route' => 'marketing.contacts.index', 'actif' => ['marketing.contacts.*', 'marketing.imports.*']],
+        ['libelle' => 'Tags & listes', 'icone' => 'etiquette', 'route' => 'marketing.tags.index', 'actif' => 'marketing.tags.*'],
         ['libelle' => 'Campagnes', 'icone' => 'avion', 'route' => null, 'actif' => 'marketing.campagnes.*'],
         ['libelle' => 'Séquences', 'icone' => 'eclair', 'route' => null, 'actif' => 'marketing.sequences.*'],
         ['libelle' => 'Tunnels', 'icone' => 'entonnoir', 'route' => null, 'actif' => 'marketing.tunnels.*'],

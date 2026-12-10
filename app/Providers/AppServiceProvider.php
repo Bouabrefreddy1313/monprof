@@ -50,6 +50,12 @@ class AppServiceProvider extends ServiceProvider
         // Composants du dashboard /marketing : <x-marketing::icone>, <x-marketing::badge>...
         Blade::anonymousComponentPath(resource_path('views/marketing/components'), 'marketing');
 
+        // Marketing : aucun e-mail marketing vers un contact désabonné / rebond / invalide.
+        \Illuminate\Support\Facades\Event::listen(
+            \Illuminate\Mail\Events\MessageSending::class,
+            \App\Listeners\Marketing\BloquerEnvoiNonAbonne::class
+        );
+
         // Les routes d'authentification sont préfixées par espace : "password.reset" et
         // "verification.verify" n'existent plus sans préfixe.
         ResetPassword::createUrlUsing(function ($user, string $token) {

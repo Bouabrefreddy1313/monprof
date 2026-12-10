@@ -2,8 +2,12 @@
 
 use App\Http\Controllers\Marketing\Auth\ConnexionController;
 use App\Http\Controllers\Marketing\Auth\MotDePasseController;
+use App\Http\Controllers\Marketing\ContactController;
 use App\Http\Controllers\Marketing\DashboardController;
+use App\Http\Controllers\Marketing\ImportController;
+use App\Http\Controllers\Marketing\ListeController;
 use App\Http\Controllers\Marketing\SettingsController;
+use App\Http\Controllers\Marketing\TagController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,7 +44,39 @@ Route::middleware('auth:marketing')->group(function () {
     Route::post('/settings/test', [SettingsController::class, 'test'])
         ->middleware('throttle:5,1')
         ->name('settings.test');
+
+    // Import de contacts (avant les routes /contacts/{contact})
+    Route::prefix('contacts/import')->name('imports.')->controller(ImportController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/modele', 'modele')->name('modele');
+        Route::get('/{import}', 'show')->whereNumber('import')->name('show');
+        Route::delete('/{import}', 'destroy')->whereNumber('import')->name('destroy');
+        Route::get('/{import}/correspondance', 'correspondance')->whereNumber('import')->name('correspondance');
+        Route::post('/{import}/correspondance', 'enregistrerCorrespondance')->whereNumber('import')->name('correspondance.store');
+        Route::get('/{import}/options', 'options')->whereNumber('import')->name('options');
+        Route::post('/{import}/options', 'lancer')->whereNumber('import')->name('lancer');
+        Route::get('/{import}/progression', 'progression')->whereNumber('import')->name('progression');
+        Route::get('/{import}/rejets', 'rejets')->whereNumber('import')->name('rejets');
+    });
+
+    // Contacts
+    Route::get('/contacts/export', [ContactController::class, 'export'])->name('contacts.export');
+    Route::post('/contacts/actions', [ContactController::class, 'actions'])->name('contacts.actions');
+    Route::resource('contacts', ContactController::class)->whereNumber('contact');
+    Route::post('/contacts/{contact}/desabonner', [ContactController::class, 'desabonner'])->whereNumber('contact')->name('contacts.desabonner');
+    Route::post('/contacts/{contact}/associer', [ContactController::class, 'ajouter'])->whereNumber('contact')->name('contacts.associer');
+    Route::delete('/contacts/{contact}/tags/{tag}', [ContactController::class, 'retirerTag'])->whereNumber(['contact', 'tag'])->name('contacts.tags.retirer');
+    Route::delete('/contacts/{contact}/listes/{liste}', [ContactController::class, 'retirerListe'])->whereNumber(['contact', 'liste'])->name('contacts.listes.retirer');
+
+    // Tags & listes
+    Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
+    Route::post('/tags', [TagController::class, 'store'])->name('tags.store');
+    Route::put('/tags/{tag}', [TagController::class, 'update'])->whereNumber('tag')->name('tags.update');
+    Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->whereNumber('tag')->name('tags.destroy');
+    Route::post('/listes', [ListeController::class, 'store'])->name('listes.store');
+    Route::put('/listes/{liste}', [ListeController::class, 'update'])->whereNumber('liste')->name('listes.update');
+    Route::delete('/listes/{liste}', [ListeController::class, 'destroy'])->whereNumber('liste')->name('listes.destroy');
 });
 
-// ===== ROUTES PUBLIQUES (sans authentification) =====
-// Désinscription, suivi des ouvertures / clics et pages de tunnels /p/... : ajoutés aux étapes suivantes.
+// Les routes publiques (désinscription, suivi, tunnels /p/...) sont dans routes/marketing-public.php.

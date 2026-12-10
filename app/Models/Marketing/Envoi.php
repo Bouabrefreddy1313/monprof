@@ -4,6 +4,7 @@ namespace App\Models\Marketing;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Journal des e-mails marketing envoyés (campagnes, séquences, tests).
@@ -18,11 +19,18 @@ class Envoi extends Model
 
     protected $table = 'mkt_envois';
 
-    protected $fillable = ['type', 'reference_id', 'email', 'sujet', 'statut', 'erreur', 'envoye_at'];
+    protected $fillable = ['type', 'reference_id', 'contact_id', 'email', 'sujet', 'statut', 'erreur', 'envoye_at', 'ouvert_at', 'clique_at'];
 
     protected $casts = [
         'envoye_at' => 'datetime',
+        'ouvert_at' => 'datetime',
+        'clique_at' => 'datetime',
     ];
+
+    public function contact(): BelongsTo
+    {
+        return $this->belongsTo(Contact::class, 'contact_id')->withTrashed();
+    }
 
     public function scopeReussis(Builder $query): Builder
     {

@@ -38,6 +38,71 @@ Alpine.store('confirmation', {
     },
 });
 
+/**
+ * Sélection multiple dans un tableau (actions groupées).
+ * Usage : x-data="selection([1, 2, 3])" — ids des lignes de la page.
+ */
+Alpine.data('selection', (idsPage = []) => ({
+    idsPage,
+    choisis: [],
+    modale: null,
+
+    get toutCoche() {
+        return this.idsPage.length > 0 && this.idsPage.every((id) => this.choisis.includes(id));
+    },
+
+    basculerTout() {
+        this.choisis = this.toutCoche ? [] : [...this.idsPage];
+    },
+
+    vider() {
+        this.choisis = [];
+        this.modale = null;
+    },
+
+    /** Envoie le formulaire d'actions groupées avec l'action demandée. */
+    lancer(action) {
+        const formulaire = this.$refs.formulaireActions;
+        formulaire.querySelector('[name="action"]').value = action;
+        this.modale = null;
+        formulaire.requestSubmit();
+    },
+}));
+
+/**
+ * Suivi d'un import en cours (interroge le serveur toutes les 3 secondes).
+ * Usage : x-data="suiviImport('/marketing/contacts/import/1/progression', {...état initial})"
+ */
+Alpine.data('suiviImport', (url, etat) => ({
+    etat,
+    minuteur: null,
+
+    init() {
+        if (!this.etat.fini) {
+            this.minuteur = setInterval(() => this.actualiser(), 3000);
+        }
+    },
+
+    async actualiser() {
+        try {
+            const reponse = await fetch(url, { headers: { Accept: 'application/json' } });
+            if (!reponse.ok) return;
+            this.etat = await reponse.json();
+            if (this.etat.fini) {
+                clearInterval(this.minuteur);
+                // Recharge la page pour afficher le rapport complet.
+                setTimeout(() => window.location.reload(), 800);
+            }
+        } catch (e) {
+            // Réseau indisponible : nouvel essai au prochain passage.
+        }
+    },
+
+    destroy() {
+        clearInterval(this.minuteur);
+    },
+}));
+
 document.addEventListener('submit', (evenement) => {
     const formulaire = evenement.target;
 

@@ -39,6 +39,11 @@ class RouteServiceProvider extends ServiceProvider
                 ->name('marketing.')
                 ->group(base_path('routes/marketing.php'));
 
+            // Marketing : pages publiques (désinscription, suivi, tunnels)
+            Route::middleware('web')
+                ->name('marketing.public.')
+                ->group(base_path('routes/marketing-public.php'));
+
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
         });

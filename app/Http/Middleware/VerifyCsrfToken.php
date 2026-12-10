@@ -13,5 +13,7 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         'particuliers/api/diagnostic/*',
+        // Marketing : désinscription en un clic depuis Gmail / Outlook (protégée par le jeton du contact)
+        'desinscription/*',
     ];
 }
