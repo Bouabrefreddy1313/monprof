@@ -63,6 +63,63 @@
                 </div>
             </form>
 
+            {{-- Programmation : plage horaire, jours, notifications --}}
+            <form method="POST" action="{{ route('marketing.settings.programmation') }}" class="mkt-carte" novalidate>
+                @csrf
+                @method('PUT')
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                    <div>
+                        <h2 class="font-semibold text-slate-900">Programmation des e-mails</h2>
+                        <p class="mt-0.5 text-sm text-slate-500">Heure d'Abidjan. En dehors de la plage, les e-mails attendent automatiquement le prochain créneau autorisé.</p>
+                    </div>
+                    <x-marketing::badge couleur="bleu" :point="false">{{ $programmation['libelle'] }}</x-marketing::badge>
+                </div>
+                <div class="grid grid-cols-1 gap-5 p-5 md:grid-cols-2">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="plage_debut" class="mkt-label">Envois à partir de</label>
+                            <input id="plage_debut" name="plage_debut" type="time" value="{{ old('plage_debut', $programmation['debut']) }}" @disabled(! $estAdmin)
+                                   @class(['mkt-input disabled:bg-slate-50', 'mkt-input-erreur' => $errors->has('plage_debut')])>
+                        </div>
+                        <div>
+                            <label for="plage_fin" class="mkt-label">Jusqu'à</label>
+                            <input id="plage_fin" name="plage_fin" type="time" value="{{ old('plage_fin', $programmation['fin']) }}" @disabled(! $estAdmin)
+                                   @class(['mkt-input disabled:bg-slate-50', 'mkt-input-erreur' => $errors->has('plage_fin')])>
+                        </div>
+                        @error('plage_debut')<p class="mkt-erreur col-span-2">{{ $message }}</p>@enderror
+                        @error('plage_fin')<p class="mkt-erreur col-span-2">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="email_notifications" class="mkt-label">E-mail des notifications</label>
+                        <input id="email_notifications" name="email_notifications" type="email" value="{{ old('email_notifications', $programmation['email']) }}" @disabled(! $estAdmin)
+                               placeholder="admin@exemple.com" @class(['mkt-input disabled:bg-slate-50', 'mkt-input-erreur' => $errors->has('email_notifications')])>
+                        @error('email_notifications')
+                            <p class="mkt-erreur">{{ $message }}</p>
+                        @else
+                            <p class="mt-1.5 text-xs text-slate-500">Reçoit un e-mail quand une campagne programmée démarre et quand elle est terminée (hors plafond marketing).</p>
+                        @enderror
+                    </div>
+                    <fieldset class="md:col-span-2">
+                        <legend class="mkt-label">Jours autorisés</legend>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach (\App\Services\Marketing\PlageEnvoi::JOURS as $num => $jour)
+                                <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm has-[:checked]:border-orange-300 has-[:checked]:bg-orange-50/60">
+                                    <input type="checkbox" name="jours_envoi[]" value="{{ $num }}" @checked(in_array($num, old('jours_envoi', $programmation['jours'])))
+                                           @disabled(! $estAdmin) class="h-4 w-4 rounded border-slate-300 text-orange-500 focus:ring-orange-500">
+                                    {{ $jour }}
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('jours_envoi')<p class="mkt-erreur">{{ $message }}</p>@enderror
+                    </fieldset>
+                </div>
+                @if ($estAdmin)
+                    <div class="flex justify-end border-t border-slate-100 bg-slate-50/60 px-5 py-4">
+                        <x-marketing::bouton icone="coche">Enregistrer la programmation</x-marketing::bouton>
+                    </div>
+                @endif
+            </form>
+
             {{-- E-mail de test --}}
             <div class="mkt-carte">
                 <div class="border-b border-slate-100 px-5 py-4">

@@ -7,7 +7,9 @@
         <x-admin::icone nom="fleche-gauche" class="h-4 w-4" /> Retour aux commandes
     </a>
     <button type="button" onclick="window.print()" class="adm-btn-secondaire"><x-admin::icone nom="imprimante" class="h-4 w-4" /> Imprimer la facture</button>
-    <a href="{{ route('admin.commandes.edit', [$commande['source'], $commande['id']]) }}" class="adm-btn-bleu"><x-admin::icone nom="crayon" class="h-4 w-4" /> Modifier</a>
+    @can('commandes.modifier')
+        <a href="{{ route('admin.commandes.edit', [$commande['source'], $commande['id']]) }}" class="adm-btn-bleu"><x-admin::icone nom="crayon" class="h-4 w-4" /> Modifier</a>
+    @endcan
 @endsection
 
 @section('contenu')
@@ -80,8 +82,41 @@
 
     {{-- Actions + données --}}
     <aside class="space-y-6 adm-pas-imprimer">
+        {{-- Suivi du traitement + traçabilité --}}
+        <div class="adm-carte p-5">
+            <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Traitement</h2>
+            @if ($traitePar)
+                <p class="mt-2 text-sm font-semibold text-marque-bleu">{{ $traitePar }}</p>
+            @endif
+            @can('commandes.traiter')
+                <form method="POST" action="{{ route('admin.commandes.traitement', [$c['source'], $c['id']]) }}" class="mt-3 flex gap-2">
+                    @csrf @method('PATCH')
+                    <label for="etat-traitement" class="sr-only">Statut de traitement</label>
+                    <select id="etat-traitement" name="etat" class="adm-champ">
+                        @foreach (\App\Services\Admin\Commandes\Traitement::ETATS as $cleEtat => $libelleEtat)
+                            <option value="{{ $cleEtat }}" @selected($traitement === $cleEtat)>{{ $libelleEtat }}</option>
+                        @endforeach
+                    </select>
+                    <button class="adm-btn-bleu">Enregistrer</button>
+                </form>
+            @else
+                <p class="mt-2 text-sm">{{ \App\Services\Admin\Commandes\Traitement::ETATS[$traitement] }}</p>
+            @endcan
+            @if ($historique->isNotEmpty())
+                <ul class="mt-4 space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
+                    @foreach ($historique as $h)
+                        <li><strong class="text-slate-800">{{ $h->libelle }}</strong><br>par {{ $h->auteur }} le {{ \Illuminate\Support\Carbon::parse($h->created_at)->format('d/m/Y à H:i') }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+
         <div class="adm-carte p-5">
             <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-500">Paiement</h2>
+            @cannot('commandes.valider-paiement')
+                <p class="mt-3 text-sm text-slate-500">Statut : {{ $S::libelle($c['statut']) }}</p>
+            @endcannot
+            @can('commandes.valider-paiement')
             <div class="mt-4 space-y-2">
                 @foreach ([$S::VALIDE => ['coche', 'Valider le paiement', 'bg-emerald-600 hover:bg-emerald-700 text-white'], $S::ATTENTE => ['horloge', 'Mettre en attente', 'bg-orange-500 hover:bg-orange-600 text-white'], $S::ANNULE => ['interdit', 'Annuler', 'bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50']] as $valeur => [$icone, $libelle, $classes])
                     @if ($c['statut'] !== $valeur)
@@ -93,13 +128,14 @@
                     @endif
                 @endforeach
             </div>
-            @if ($equipe->estAdmin())
+            @endcan
+            @can('commandes.supprimer')
                 <form method="POST" action="{{ route('admin.commandes.destroy', [$c['source'], $c['id']]) }}" class="mt-4 border-t border-slate-100 pt-4"
                       onsubmit="return confirm('Supprimer définitivement la commande {{ $c['numero'] }} ? Cette action est irréversible.')">
                     @csrf @method('DELETE')
                     <button class="adm-btn w-full text-red-600 hover:bg-red-50"><x-admin::icone nom="corbeille" class="h-4 w-4" /> Supprimer la commande</button>
                 </form>
-            @endif
+            @endcan
         </div>
 
         <div class="adm-carte p-5">

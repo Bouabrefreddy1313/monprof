@@ -8,25 +8,23 @@ use Illuminate\Support\Facades\Auth;
 /**
  * Membre de l'équipe connecté au dashboard /admin.
  *
- * Un seul écran de connexion, plusieurs tables de comptes (rien n'est fusionné en base) :
- *  - super_admins  (garde superadmin) -> rôle superadmin
- *  - admins        (garde admin)      -> rôle admin
- *  - comm          (garde comm)       -> rôle commercial
+ * Deux rôles (config/roles.php) : admin (tout) et commercial (Gestion commerciale).
+ * Un seul écran de connexion, plusieurs tables de comptes :
+ *  - admins       (garde admin)      -> rôle lu dans la colonne admins.role (admin | commercial)
+ *  - super_admins (garde superadmin) -> rôle admin (+ accès aux réglages réservés aux super-admins)
+ *  - comm         (garde comm)       -> rôle commercial (ancienne table, reprise dans admins par la migration)
  *  - pro_users avec role = commercial (garde entreprise) -> rôle commercial
+ * Un compte désactivé (colonne actif = 0) n'est plus reconnu, même avec une session ouverte.
  */
 final class Equipe
 {
-    public const SUPERADMIN = 'superadmin';
     public const ADMIN = 'admin';
     public const COMMERCIAL = 'commercial';
+    /** @deprecated conservé pour compatibilité : un super-admin a le rôle admin (voir estSuperAdmin()). */
+    public const SUPERADMIN = 'superadmin';
 
     /** Gardes essayées à la connexion, dans cet ordre. */
-    public const GARDES = [
-        'superadmin' => self::SUPERADMIN,
-        'admin' => self::ADMIN,
-        'comm' => self::COMMERCIAL,
-        'entreprise' => self::COMMERCIAL,
-    ];
+    public const GARDES = ['superadmin', 'admin', 'comm', 'entreprise'];
 
     public function __construct(
         public readonly string $garde,
@@ -38,20 +36,34 @@ final class Equipe
     /** Membre connecté, ou null. */
     public static function connecte(): ?self
     {
-        foreach (self::GARDES as $garde => $role) {
+        foreach (self::GARDES as $garde) {
             $compte = Auth::guard($garde)->user();
             if ($compte && self::compteAutorise($garde, $compte)) {
-                return new self($garde, $role, $compte);
+                return new self($garde, self::roleDe($garde, $compte), $compte);
             }
         }
 
         return null;
     }
 
-    /** Un compte pro_users n'entre dans l'admin que s'il est commercial. */
+    /** Rôle d'un compte selon sa table. */
+    public static function roleDe(string $garde, Authenticatable $compte): string
+    {
+        return match ($garde) {
+            'superadmin' => self::ADMIN,
+            'admin' => array_key_exists((string) ($compte->role ?? ''), config('roles.roles')) ? $compte->role : self::ADMIN,
+            default => self::COMMERCIAL,
+        };
+    }
+
+    /** Un compte pro_users n'entre que s'il est commercial ; un compte désactivé n'entre pas. */
     public static function compteAutorise(string $garde, Authenticatable $compte): bool
     {
-        return $garde !== 'entreprise' || ($compte->role ?? null) === 'commercial';
+        if ($garde === 'entreprise' && ($compte->role ?? null) !== 'commercial') {
+            return false;
+        }
+
+        return ! (isset($compte->actif) && ! $compte->actif);
     }
 
     public function nom(): string
@@ -66,21 +78,31 @@ final class Equipe
 
     public function roleLibelle(): string
     {
-        return match ($this->role) {
-            self::SUPERADMIN => 'Super-administrateur',
-            self::ADMIN => 'Administrateur',
-            default => 'Commercial',
-        };
+        return config("roles.roles.{$this->role}.libelle", ucfirst($this->role));
+    }
+
+    /** Le membre a-t-il l'un de ces rôles ? (ex. aRole('admin', 'commercial')) */
+    public function aRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
+
+    /** Permission de config/roles.php (« * » = toutes). */
+    public function peut(string $permission): bool
+    {
+        $permissions = config("roles.roles.{$this->role}.permissions", []);
+
+        return in_array('*', $permissions, true) || in_array($permission, $permissions, true);
     }
 
     public function estAdmin(): bool
     {
-        return in_array($this->role, [self::ADMIN, self::SUPERADMIN], true);
+        return $this->role === self::ADMIN;
     }
 
     public function estSuperAdmin(): bool
     {
-        return $this->role === self::SUPERADMIN;
+        return $this->garde === 'superadmin';
     }
 
     public function initiales(): string

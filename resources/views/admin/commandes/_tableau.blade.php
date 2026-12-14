@@ -29,9 +29,9 @@
         <button type="submit" name="action" value="{{ $S::VALIDE }}" class="adm-btn adm-btn-sm bg-emerald-600 text-white hover:bg-emerald-700"><x-admin::icone nom="coche" class="h-4 w-4" /> Valider le paiement</button>
         <button type="submit" name="action" value="{{ $S::ATTENTE }}" class="adm-btn adm-btn-sm bg-orange-500 text-white hover:bg-orange-600"><x-admin::icone nom="horloge" class="h-4 w-4" /> Mettre en attente</button>
         <button type="submit" name="action" value="{{ $S::ANNULE }}" class="adm-btn-secondaire adm-btn-sm text-red-700"><x-admin::icone nom="interdit" class="h-4 w-4" /> Annuler</button>
-        @if ($equipe->estAdmin())
+        @can('commandes.supprimer')
             <button type="submit" name="action" value="supprimer" class="adm-btn adm-btn-sm text-red-600 hover:bg-red-100"><x-admin::icone nom="corbeille" class="h-4 w-4" /> Supprimer</button>
-        @endif
+        @endcan
         <button type="button" @click="choisis = []; tous = false" class="ml-auto text-xs font-bold text-slate-500 hover:text-slate-700">Tout décocher</button>
     </div>
 </form>
@@ -115,7 +115,13 @@
                         <td class="whitespace-nowrap text-xs font-semibold text-slate-600">{{ $c['categorie_libelle'] ?? '—' }}</td>
                     @endif
                     <td class="whitespace-nowrap text-right font-extrabold text-marque-bleu">{{ number_format((float) $c['montant'], 0, ',', ' ') }}</td>
-                    <td><x-admin::statut :statut="$c['statut']" :brut="$c['statut_brut']" /></td>
+                    <td>
+                        <x-admin::statut :statut="$c['statut']" :brut="$c['statut_brut']" />
+                        @php($etatTraitement = \App\Services\Admin\Commandes\Traitement::de($c['source'], (int) $c['id']))
+                        @if ($etatTraitement !== 'a_traiter')
+                            <span class="adm-badge mt-1 {{ \App\Services\Admin\Commandes\Traitement::BADGES[$etatTraitement] }}">{{ \App\Services\Admin\Commandes\Traitement::ETATS[$etatTraitement] }}</span>
+                        @endif
+                    </td>
                     <td class="whitespace-nowrap text-xs text-slate-500">{{ $c['date']?->format('d/m/Y') ?? '—' }}<div>{{ $c['date']?->format('H:i') }}</div></td>
                     <td class="whitespace-nowrap text-right">
                         <div class="inline-flex items-center gap-0.5">
@@ -133,10 +139,12 @@
                                     </form>
                                 @endif
                             @endforeach
+                            @can('commandes.modifier')
                             <a href="{{ route('admin.commandes.edit', [$c['source'], $c['id']]) }}" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-marque-bleu" title="Modifier">
                                 <x-admin::icone nom="crayon" class="h-4 w-4" /><span class="sr-only">Modifier</span>
                             </a>
-                            @if ($equipe->estAdmin())
+                            @endcan
+                            @can('commandes.supprimer')
                                 <form method="POST" action="{{ route('admin.commandes.destroy', [$c['source'], $c['id']]) }}"
                                       onsubmit="return confirm('Supprimer définitivement la commande {{ $c['numero'] }} ? Cette action est irréversible.')">
                                     @csrf @method('DELETE')
@@ -144,7 +152,7 @@
                                         <x-admin::icone nom="corbeille" class="h-4 w-4" /><span class="sr-only">Supprimer</span>
                                     </button>
                                 </form>
-                            @endif
+                            @endcan
                         </div>
                     </td>
                 </tr>

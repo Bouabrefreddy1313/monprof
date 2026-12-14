@@ -5,6 +5,7 @@ namespace App\Jobs\Marketing;
 use App\Mail\Marketing\SequenceMail;
 use App\Models\Marketing\EmailSend;
 use App\Services\Marketing\EnvoiEmail;
+use App\Services\Marketing\PlageEnvoi;
 use App\Services\Marketing\QuotaEnvoi;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -71,7 +72,7 @@ class EnvoyerEmailSequence implements ShouldQueue
         }
 
         // Plafond journalier atteint : reporté (replanifié demain par marketing:sequences).
-        if (QuotaEnvoi::atteint()) {
+        if (QuotaEnvoi::atteint() || ! PlageEnvoi::estAutorise(now())) { // ou hors plage horaire : prochain créneau
             $envoi->forceFill(['programme_pour' => null])->save();
 
             return;

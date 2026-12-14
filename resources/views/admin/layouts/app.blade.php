@@ -7,7 +7,7 @@
         @section('contenu') ... @endsection
 --}}
 @php
-    $menu = \App\Services\Admin\Menu::pour($equipe);
+    $groupesMenu = \App\Services\Admin\Menu::groupes($equipe);
     $notificationsNonLues = \Illuminate\Support\Facades\Schema::hasTable('notifications')
         ? \Illuminate\Support\Facades\DB::table('notifications')->whereNull('read_at')->count()
         : 0;
@@ -37,7 +37,7 @@
     <aside class="adm-pas-imprimer fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-marque-bleu transition-transform duration-200 lg:translate-x-0"
            :class="menuOuvert ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" aria-label="Menu du dashboard">
         <div class="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5">
-            <a href="{{ route('admin.commandes.index') }}" class="flex items-center gap-3">
+            <a href="{{ route('admin.accueil') }}" class="flex items-center gap-3">
                 <img src="{{ asset('asset/img/logo.png') }}" alt="" class="h-9 w-9 rounded-xl bg-white p-1">
                 <span class="leading-tight">
                     <span class="block text-sm font-black text-white">MonProfChezMoi</span>
@@ -51,25 +51,33 @@
         </div>
 
         <nav class="flex-1 overflow-y-auto px-3 py-4">
-            <ul class="space-y-1">
-                @foreach ($menu as $item)
-                    <li>
-                        <a href="{{ $item['url'] }}"
-                           @class([
-                               'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition',
-                               'bg-white/10 text-white' => $item['actif'],
-                               'text-slate-300 hover:bg-white/5 hover:text-white' => ! $item['actif'],
-                           ])
-                           @if ($item['actif']) aria-current="page" @endif>
-                            @if ($item['actif'])
-                                <span class="absolute inset-y-2 left-0 w-1 rounded-r-full bg-marque-orange"></span>
-                            @endif
-                            <x-admin::icone :nom="$item['icone']" @class(['h-5 w-5', 'text-marque-orange' => $item['actif'], 'text-slate-400 group-hover:text-slate-200' => ! $item['actif']]) />
-                            <span class="flex-1">{{ $item['libelle'] }}</span>
-                        </a>
-                    </li>
-                @endforeach
-            </ul>
+            @foreach ($groupesMenu as $groupe)
+                @if ($groupe['titre'])
+                    <div class="mx-3 mb-3 mt-5 border-t border-white/10 pt-4">
+                        <p class="text-[11px] font-black uppercase tracking-[0.14em] text-marque-orange">{{ $groupe['titre'] }}</p>
+                        <p class="mt-0.5 text-xs font-semibold text-slate-400">{{ $groupe['sous_titre'] }}</p>
+                    </div>
+                @endif
+                <ul class="space-y-1">
+                    @foreach ($groupe['items'] as $item)
+                        <li>
+                            <a href="{{ $item['url'] }}"
+                               @class([
+                                   'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition',
+                                   'bg-white/10 text-white' => $item['actif'],
+                                   'text-slate-300 hover:bg-white/5 hover:text-white' => ! $item['actif'],
+                               ])
+                               @if ($item['actif']) aria-current="page" @endif>
+                                @if ($item['actif'])
+                                    <span class="absolute inset-y-2 left-0 w-1 rounded-r-full bg-marque-orange"></span>
+                                @endif
+                                <x-admin::icone :nom="$item['icone']" @class(['h-5 w-5', 'text-marque-orange' => $item['actif'], 'text-slate-400 group-hover:text-slate-200' => ! $item['actif']]) />
+                                <span class="flex-1">{{ $item['libelle'] }}</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            @endforeach
         </nav>
 
         <div class="border-t border-white/10 p-4 text-xs text-slate-400">
@@ -104,7 +112,11 @@
                 <span class="hidden h-9 w-9 items-center justify-center rounded-full bg-marque-orange-clair text-sm font-black text-marque-orange sm:flex">{{ $equipe->initiales() }}</span>
                 <span class="hidden leading-tight sm:block">
                     <span class="block max-w-[12rem] truncate text-sm font-extrabold text-marque-bleu">{{ $equipe->nom() }}</span>
-                    <span class="block text-xs font-semibold text-slate-500">{{ $equipe->roleLibelle() }}</span>
+                    <span @class([
+                        'mt-0.5 inline-flex rounded-full px-2 py-0.5 text-[11px] font-extrabold ring-1',
+                        'bg-marque-bleu-clair text-marque-bleu-vif ring-blue-600/20' => $equipe->estAdmin(),
+                        'bg-marque-orange-clair text-marque-orange-fonce ring-orange-600/20' => ! $equipe->estAdmin(),
+                    ])>{{ $equipe->roleLibelle() }}</span>
                 </span>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf

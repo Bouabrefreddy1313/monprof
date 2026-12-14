@@ -229,7 +229,6 @@ final class Registre
             [
                 'cle' => 'pro-formateurs', 'bouton' => "Ajouter un formateur", 'rubrique' => 'formations', 'groupe' => 'Entreprises',
                 'titre' => 'Formateurs', 'singulier' => 'formateur', 'table' => 'pro_formateurs',
-                'commercial' => true, // les commerciaux gèrent aussi les formateurs (comme dans leur ancien dashboard)
                 'colonnes' => [
                     'photo' => ['label' => 'Photo', 'type' => 'image', 'dossier' => 'formateurs', 'stockage' => 'nom'],
                     'nom' => ['label' => 'Formateur', 'principal' => true],
@@ -708,6 +707,7 @@ final class Registre
             // ===================== PROSPECTION =====================
             [
                 'cle' => 'rappels', 'bouton' => "Ajouter une demande de rappel", 'rubrique' => 'leads',
+                'commercial' => true, // Gestion commerciale : un commercial peut ajouter / modifier un lead (pas le supprimer)
                 'titre' => 'Demandes de rappel', 'singulier' => 'demande de rappel', 'table' => 'rappels',
                 'colonnes' => [
                     'nom' => ['label' => 'Nom', 'principal' => true],
@@ -782,23 +782,6 @@ final class Registre
                 'masquer_dans_detail' => ['api_key', 'secret_key'],
             ],
             [
-                'cle' => 'admins', 'bouton' => "Ajouter un administrateur", 'rubrique' => 'parametres',
-                'titre' => 'Administrateurs', 'singulier' => 'administrateur', 'table' => 'admins',
-                'colonnes' => [
-                    'name' => ['label' => 'Nom', 'principal' => true],
-                    'email' => ['label' => 'E-mail', 'type' => 'email'],
-                    'created_at' => ['label' => 'Créé le', 'type' => 'date'],
-                ],
-                'champs' => [
-                    'name' => ['label' => 'Nom', 'regles' => 'required|string|max:255'],
-                    'email' => ['label' => 'E-mail', 'type' => 'email', 'regles' => 'required|email|max:255|unique:admins,email'],
-                    'password' => ['label' => 'Mot de passe', 'type' => 'motdepasse', 'regles' => 'required|string|min:8', 'aide' => 'Laisser vide pour ne pas le changer.'],
-                ],
-                'recherche' => ['name', 'email'], 'tri' => ['name', 'asc'],
-                'role' => 'superadmin',
-                'masquer_dans_detail' => ['password', 'remember_token'],
-            ],
-            [
                 'cle' => 'super-admins', 'bouton' => "Ajouter un super-administrateur", 'rubrique' => 'parametres',
                 'titre' => 'Super-administrateurs', 'singulier' => 'super-administrateur', 'table' => 'super_admins',
                 'colonnes' => [
@@ -814,23 +797,6 @@ final class Registre
                 'recherche' => ['name', 'email'], 'tri' => ['name', 'asc'],
                 'role' => 'superadmin',
                 'masquer_dans_detail' => ['password', 'remember_token'],
-            ],
-            [
-                'cle' => 'commerciaux', 'bouton' => "Ajouter un commercial", 'rubrique' => 'parametres',
-                'titre' => 'Commerciaux', 'singulier' => 'commercial', 'table' => 'comm',
-                'colonnes' => [
-                    'name' => ['label' => 'Nom', 'principal' => true],
-                    'email' => ['label' => 'E-mail', 'type' => 'email'],
-                    'created_at' => ['label' => 'Créé le', 'type' => 'date'],
-                ],
-                'champs' => [
-                    'name' => ['label' => 'Nom', 'regles' => 'required|string|max:255'],
-                    'email' => ['label' => 'E-mail', 'type' => 'email', 'regles' => 'required|email|max:255|unique:comm,email'],
-                    'password' => ['label' => 'Mot de passe', 'type' => 'motdepasse', 'regles' => 'required|string|min:8', 'aide' => 'Laisser vide pour ne pas le changer.'],
-                ],
-                'recherche' => ['name', 'email'], 'tri' => ['name', 'asc'],
-                'role' => 'superadmin',
-                'masquer_dans_detail' => ['password'],
             ],
         ];
     }

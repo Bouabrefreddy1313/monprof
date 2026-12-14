@@ -61,6 +61,9 @@ class DashboardController extends Controller
             'campagnes' => $this->dernieresCampagnes(),
             'tunnels' => $this->meilleursTunnels($debut),
             'etapes' => $etapes,
+            'prochains' => Campagne::where('statut', 'programmee')->orderBy('programmee_le')->limit(5)->get()
+                ->each(fn (Campagne $c) => $c->setAttribute('estimation', \App\Services\Marketing\Ciblage::compter($c->ciblage ?? []))),
+            'enRetard' => Campagne::where('statut', 'en_pause')->whereNull('envoyee_le')->whereNotNull('programmee_le')->orderBy('programmee_le')->get(),
         ]);
     }
 

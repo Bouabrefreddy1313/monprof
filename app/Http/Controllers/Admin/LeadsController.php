@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Services\Admin\Journal;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Lead;
@@ -71,6 +72,7 @@ class LeadsController extends Controller
             'diagnostic' => $source === 'diagnostic'
                 ? Lead::with(['session.answers.question', 'coursRecommande', 'assignee'])->find($id) : null,
             'admins' => Admin::orderBy('name')->get(),
+            'traitePar' => Journal::dernier('lead', "$source:$id"),
         ]);
     }
 
@@ -79,6 +81,7 @@ class LeadsController extends Controller
         $request->validate(['statut' => ['required', Rule::in(array_keys(LeadService::STATUTS))]]);
         $this->leads->trouver($source, $id);
         $this->leads->changerStatut($source, $id, $request->statut);
+        Journal::noter('lead.statut', 'lead', "$source:$id", 'Statut : « ' . LeadService::STATUTS[$request->statut] . ' »');
 
         return back()->with('succes', 'Statut : « ' . LeadService::STATUTS[$request->statut] . ' ».');
     }
@@ -88,6 +91,7 @@ class LeadsController extends Controller
         $request->validate(['notes' => ['nullable', 'string', 'max:5000']]);
         $this->leads->trouver($source, $id);
         $this->leads->noter($source, $id, (string) $request->notes);
+        Journal::noter('lead.note', 'lead', "$source:$id");
 
         return back()->with('succes', 'Notes enregistrées.');
     }
@@ -110,6 +114,7 @@ class LeadsController extends Controller
         }
 
         $this->leads->enregistrerRelance($source, $id, 'email', $v['sujet'], $v['message'], $this->auteur($request));
+        Journal::noter('lead.relance', 'lead', "$source:$id", 'Relance par e-mail : « ' . $v['sujet'] . ' »');
 
         return back()->with('succes', "E-mail de relance envoyé à {$lead['email']}.");
     }
@@ -123,6 +128,7 @@ class LeadsController extends Controller
         $this->leads->trouver($source, $id);
         $v = $request->validate(['canal' => ['required', Rule::in(['sms', 'whatsapp', 'appel'])], 'message' => 'nullable|string|max:5000']);
         $this->leads->enregistrerRelance($source, $id, $v['canal'], null, $v['message'] ?? null, $this->auteur($request));
+        Journal::noter('lead.relance', 'lead', "$source:$id", 'Relance par ' . ['sms' => 'SMS', 'whatsapp' => 'WhatsApp', 'appel' => 'appel'][$v['canal']]);
 
         return $request->expectsJson() ? response()->json(['ok' => true]) : back()->with('succes', 'Relance enregistrée.');
     }
@@ -132,6 +138,7 @@ class LeadsController extends Controller
     {
         $lead = $this->leads->trouver($source, $id);
         $this->leads->changerStatut($source, $id, 'converti');
+        Journal::noter('lead.converti', 'lead', "$source:$id");
 
         if ($request->boolean('creer_compte') && $lead['email'] && ! $lead['client_id']) {
             $userId = DB::table('users')->insertGetId([
@@ -141,7 +148,12 @@ class LeadsController extends Controller
             // Le client choisit lui-même son mot de passe grâce au lien reçu par e-mail
             rescue(fn () => Password::broker('users')->sendResetLink(['email' => $lead['email']]));
 
-            return redirect()->route('admin.clients.show', ['particuliers', $userId])
+            // La fiche client est dans la Gestion opérationnelle : un commercial reste sur la fiche du lead
+            $suite = \App\Services\Admin\Equipe::connecte()?->estAdmin()
+                ? redirect()->route('admin.clients.show', ['particuliers', $userId])
+                : back();
+
+            return $suite
                 ->with('succes', "{$lead['nom']} est devenu client : compte créé et lien pour choisir son mot de passe envoyé.");
         }
 

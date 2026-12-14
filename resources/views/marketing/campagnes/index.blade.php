@@ -4,6 +4,7 @@
 @section('sous-titre', 'E-mails envoyés à un groupe de contacts, un par un, en respectant vos limites d\'envoi.')
 
 @section('actions')
+    <x-marketing::bouton variante="secondaire" icone="calendrier" :href="route('marketing.calendrier')">Calendrier</x-marketing::bouton>
     <x-marketing::bouton icone="plus" :href="route('marketing.campagnes.create')">Nouvelle campagne</x-marketing::bouton>
 @endsection
 
@@ -53,10 +54,13 @@
                                 $lien = $campagne->statut === 'brouillon' ? route('marketing.campagnes.parametres', $campagne) : route('marketing.campagnes.show', $campagne);
                                 $tauxOuverture = \App\Services\Marketing\Format::pourcent($campagne->nb_ouverts, $campagne->nb_envoyes);
                                 $tauxClic = \App\Services\Marketing\Format::pourcent($campagne->nb_cliques, $campagne->nb_envoyes);
-                                $date = match ($campagne->statut) {
-                                    'programmee' => 'Prévue le ' . $campagne->programmee_le?->format('d/m/Y H:i'),
-                                    'brouillon' => 'Modifiée le ' . $campagne->updated_at->format('d/m/Y'),
-                                    default => 'Envoyée le ' . $campagne->envoyee_le?->format('d/m/Y H:i'),
+                                $F = \App\Services\Marketing\Fuseau::class;
+                                $date = match (true) {
+                                    $campagne->statut === 'programmee' => 'Prévue le ' . $F::local($campagne->programmee_le)?->format('d/m/Y H:i') . ' (' . $F::compteARebours($campagne->programmee_le) . ')'
+                                        . ($campagne->estRecurrente() ? ' · répétée' : ''),
+                                    $campagne->estEnRetard() => 'En retard : prévue le ' . $F::local($campagne->programmee_le)?->format('d/m/Y H:i'),
+                                    $campagne->statut === 'brouillon' => 'Modifiée le ' . $campagne->updated_at->format('d/m/Y'),
+                                    default => 'Envoyée le ' . $F::local($campagne->envoyee_le)?->format('d/m/Y H:i'),
                                 };
                             @endphp
                             <tr class="hover:bg-slate-50/70">

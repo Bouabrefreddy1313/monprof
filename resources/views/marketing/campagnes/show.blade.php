@@ -25,6 +25,24 @@
         <x-marketing::icone nom="fleche-gauche" class="h-4 w-4" /> Toutes les campagnes
     </a>
 
+    @php($F = \App\Services\Marketing\Fuseau::class)
+
+    {{-- Campagne programmée qui n'est pas partie (cron arrêté plus de 24 h) --}}
+    @if ($campagne->estEnRetard())
+        <div class="mb-6 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between" role="alert">
+            <p class="flex items-start gap-2 font-medium"><x-marketing::icone nom="alerte" class="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                Cette campagne aurait dû partir le {{ $F::long($campagne->programmee_le) }}. Elle n'a pas été envoyée automatiquement (plus de 24 h de retard) — l'envoyer maintenant ?</p>
+            <div class="flex shrink-0 gap-2">
+                <form method="POST" action="{{ route('marketing.campagnes.envoyer-maintenant', $campagne) }}"
+                      data-confirmer="La campagne part maintenant, avec le ciblage recalculé à l'instant." data-confirmer-titre="Envoyer maintenant ?" data-confirmer-bouton="Envoyer maintenant" data-confirmer-variante="primaire">
+                    @csrf
+                    <x-marketing::bouton icone="avion" class="px-3 py-1.5">Envoyer maintenant</x-marketing::bouton>
+                </form>
+                <x-marketing::bouton variante="secondaire" icone="horloge" class="px-3 py-1.5" :href="route('marketing.calendrier')">Reprogrammer</x-marketing::bouton>
+            </div>
+        </div>
+    @endif
+
     {{-- En-tête --}}
     <div class="mkt-carte mb-6 p-5">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -35,10 +53,17 @@
                 </div>
                 <p class="mt-1 text-sm text-slate-500">
                     @if ($campagne->statut === 'programmee')
-                        Programmée le {{ $campagne->programmee_le->format('d/m/Y à H:i') }}
+                        Programmée le {{ $F::long($campagne->programmee_le) }} ({{ $F::compteARebours($campagne->programmee_le) }}) · heure d'Abidjan
+                        @if ($campagne->libelleRecurrence()) <br><span class="font-medium text-violet-700">{{ $campagne->libelleRecurrence() }}</span> @endif
+                    @elseif ($campagne->estEnRetard())
+                        Prévue le {{ $F::long($campagne->programmee_le) }} — non partie
                     @else
-                        Envoi démarré le {{ $campagne->envoyee_le?->format('d/m/Y à H:i') }}
-                        @if ($campagne->terminee_le) · terminé le {{ $campagne->terminee_le->format('d/m/Y à H:i') }} @endif
+                        Envoi démarré le {{ $F::court($campagne->envoyee_le) }}
+                        @if ($campagne->terminee_le) · terminé le {{ $F::court($campagne->terminee_le) }} @endif
+                        @if ($campagne->annulee_le) · annulée le {{ $F::court($campagne->annulee_le) }} @endif
+                    @endif
+                    @if ($campagne->parent)
+                        <br>Occurrence de la campagne récurrente <a href="{{ route('marketing.campagnes.show', $campagne->parent) }}" class="mkt-lien">{{ $campagne->parent->nom }}</a>
                     @endif
                 </p>
             </div>
@@ -48,13 +73,39 @@
                         @csrf
                         <x-marketing::bouton variante="secondaire" icone="pause">Mettre en pause</x-marketing::bouton>
                     </form>
-                @elseif ($campagne->statut === 'en_pause')
+                @elseif ($campagne->statut === 'en_pause' && ! $campagne->estEnRetard())
                     <form method="POST" action="{{ route('marketing.campagnes.reprendre', $campagne) }}">
                         @csrf
                         <x-marketing::bouton icone="lecture">Reprendre</x-marketing::bouton>
                     </form>
                 @elseif ($campagne->statut === 'programmee')
-                    <x-marketing::bouton variante="secondaire" icone="crayon" :href="route('marketing.campagnes.envoi', $campagne)">Modifier la programmation</x-marketing::bouton>
+                    <x-marketing::bouton variante="secondaire" icone="crayon" :href="route('marketing.campagnes.parametres', $campagne)">Modifier</x-marketing::bouton>
+                    <x-marketing::bouton variante="secondaire" icone="horloge" :href="route('marketing.campagnes.envoi', $campagne)">Reprogrammer</x-marketing::bouton>
+                    <form method="POST" action="{{ route('marketing.campagnes.envoyer-maintenant', $campagne) }}"
+                          data-confirmer="La campagne part maintenant, avec le ciblage recalculé à l'instant." data-confirmer-titre="Envoyer maintenant ?" data-confirmer-bouton="Envoyer maintenant" data-confirmer-variante="primaire">
+                        @csrf
+                        <x-marketing::bouton icone="avion">Envoyer maintenant</x-marketing::bouton>
+                    </form>
+                    @if ($campagne->estRecurrente())
+                        <form method="POST" action="{{ route('marketing.campagnes.arreter-recurrence', $campagne) }}"
+                              data-confirmer="Plus aucune occurrence ne sera envoyée. Les occurrences déjà envoyées restent dans la liste." data-confirmer-titre="Arrêter la récurrence ?" data-confirmer-bouton="Arrêter" data-confirmer-variante="danger">
+                            @csrf
+                            <x-marketing::bouton variante="secondaire" icone="interdit">Arrêter la récurrence</x-marketing::bouton>
+                        </form>
+                    @else
+                        <form method="POST" action="{{ route('marketing.campagnes.annuler', $campagne) }}"
+                              data-confirmer="La campagne redevient un brouillon." data-confirmer-titre="Annuler la programmation ?" data-confirmer-bouton="Annuler la programmation" data-confirmer-variante="danger">
+                            @csrf
+                            <x-marketing::bouton variante="secondaire" icone="croix">Annuler la programmation</x-marketing::bouton>
+                        </form>
+                    @endif
+                @endif
+                @if (in_array($campagne->statut, ['en_cours', 'en_pause'], true) && ! $campagne->estEnRetard())
+                    <form method="POST" action="{{ route('marketing.campagnes.annuler-envoi', $campagne) }}"
+                          data-confirmer="Les e-mails pas encore partis ne partiront pas. Cette action est définitive." data-confirmer-titre="Annuler la campagne ?" data-confirmer-bouton="Annuler la campagne" data-confirmer-variante="danger">
+                        @csrf
+                        <x-marketing::bouton variante="danger" icone="croix">Annuler la campagne</x-marketing::bouton>
+                    </form>
                 @endif
                 <form method="POST" action="{{ route('marketing.campagnes.dupliquer', $campagne) }}">
                     @csrf

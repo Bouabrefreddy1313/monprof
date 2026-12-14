@@ -3,7 +3,7 @@
 @section('titre', 'Bons')
 
 @section('actions')
-    @if ($onglet === 'disponibles')
+    @if ($onglet === 'disponibles' && $equipe->peut('bons.gerer'))
         <a href="{{ route('admin.bons.create', 'entreprises') }}" class="adm-btn-primaire"><x-admin::icone nom="plus" class="h-4 w-4" /> Ajouter un bon de formation entreprise</a>
         <a href="{{ route('admin.bons.create', 'cadeaux') }}" class="adm-btn-primaire"><x-admin::icone nom="plus" class="h-4 w-4" /> Ajouter un bon cadeau particulier</a>
     @elseif ($onglet === 'utilises')

@@ -16,6 +16,7 @@
         ['libelle' => 'Contacts', 'icone' => 'personnes', 'route' => 'marketing.contacts.index', 'actif' => ['marketing.contacts.*', 'marketing.imports.*']],
         ['libelle' => 'Tags & listes', 'icone' => 'etiquette', 'route' => 'marketing.tags.index', 'actif' => 'marketing.tags.*'],
         ['libelle' => 'Campagnes', 'icone' => 'avion', 'route' => 'marketing.campagnes.index', 'actif' => 'marketing.campagnes.*'],
+        ['libelle' => 'Calendrier', 'icone' => 'calendrier', 'route' => 'marketing.calendrier', 'actif' => 'marketing.calendrier*'],
         ['libelle' => 'Séquences', 'icone' => 'eclair', 'route' => 'marketing.sequences.index', 'actif' => 'marketing.sequences.*'],
         ['libelle' => 'Tunnels', 'icone' => 'entonnoir', 'route' => 'marketing.tunnels.index', 'actif' => 'marketing.tunnels.*'],
     ];

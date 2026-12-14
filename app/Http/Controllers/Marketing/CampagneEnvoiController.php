@@ -16,7 +16,10 @@ use App\Services\Marketing\EnvoiCampagnes;
 use App\Services\Marketing\EnvoiSequences;
 use App\Services\Marketing\EnvoiTest;
 use App\Services\Marketing\Format;
+use App\Services\Marketing\Fuseau;
+use App\Services\Marketing\PlageEnvoi;
 use App\Services\Marketing\Parametres;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -60,26 +63,116 @@ class CampagneEnvoiController extends Controller
         $campagne->ciblage = array_merge($campagne->ciblage ?? [], ['limiter' => $request->validated('depassement') === 'limiter']);
 
         if ($request->validated('quand') === 'programmer') {
-            $campagne->forceFill(['statut' => 'programmee', 'programmee_le' => Carbon::parse($request->validated('programmee_le'))])->save();
+            $date = Fuseau::depuisSaisie($request->validated('programmee_le'));
+            if ($erreur = self::erreurDate($date)) {
+                return back()->withInput()->withErrors(['programmee_le' => $erreur]);
+            }
+
+            $repeter = $request->boolean('repeter');
+            $fin = $request->validated('fin_recurrence');
+            if ($repeter && $fin && $fin < Fuseau::local($date)->toDateString()) {
+                return back()->withInput()->withErrors(['fin_recurrence' => 'La date de fin doit être après la première date d\'envoi.']);
+            }
+
+            $campagne->forceFill([
+                'statut' => 'programmee',
+                'programmee_le' => $date,
+                'recurrence' => $repeter ? ['frequence' => $request->validated('frequence'), 'jour' => Fuseau::local($date)->day, 'fin' => $fin ?: null] : null,
+                'recurrence_active' => $repeter,
+            ])->save();
 
             return redirect()->route('marketing.campagnes.show', $campagne)
-                ->with('succes', 'Campagne programmée le ' . $campagne->programmee_le->format('d/m/Y à H:i') . '.');
+                ->with('succes', 'Campagne programmée le ' . Fuseau::long($date) . ' (heure d\'Abidjan).' . ($repeter ? ' Elle sera répétée : ' . lcfirst((string) $campagne->libelleRecurrence()) . '.' : ''))
+                ->with('info', self::avertissementPlage($date));
         }
 
-        $campagne->forceFill(['programmee_le' => null])->save();
+        $campagne->forceFill(['programmee_le' => null, 'recurrence' => null, 'recurrence_active' => false])->save();
         $total = EnvoiCampagnes::demarrer($campagne);
 
         return redirect()->route('marketing.campagnes.show', $campagne)
-            ->with('succes', 'Envoi lancé pour ' . $total . ' destinataire' . ($total > 1 ? 's' : '') . '. Les e-mails partent un par un, en arrière-plan.');
+            ->with('succes', 'Envoi lancé pour ' . $total . ' destinataire' . ($total > 1 ? 's' : '') . '. Les e-mails partent un par un, en arrière-plan.')
+            ->with('info', self::avertissementPlage(now()));
+    }
+
+    /** « Envoyer maintenant » une campagne programmée ou en retard (le ciblage est recalculé maintenant). */
+    public function envoyerMaintenant(Campagne $campagne): RedirectResponse
+    {
+        if ($campagne->statut === 'programmee' && $campagne->estRecurrente()) {
+            $campagne->forceFill(['programmee_le' => now()])->save(); // cette occurrence part maintenant, la suivante reste prévue
+            $copie = EnvoiCampagnes::lancerOccurrence($campagne->fresh());
+
+            return redirect()->route('marketing.campagnes.show', $copie ?? $campagne)->with('succes', 'Occurrence envoyée maintenant. La récurrence continue.');
+        }
+
+        $reservee = Campagne::whereKey($campagne->id)
+            ->where(fn ($q) => $q->where('statut', 'programmee')->orWhere(fn ($q) => $q->where('statut', 'en_pause')->whereNull('envoyee_le')))
+            ->update(['statut' => 'en_cours', 'updated_at' => now()]);
+        if (! $reservee) {
+            return back()->with('erreur', 'Cette campagne n\'est plus programmée : elle a peut-être déjà démarré.');
+        }
+        $total = EnvoiCampagnes::demarrer($campagne->fresh());
+
+        return redirect()->route('marketing.campagnes.show', $campagne)
+            ->with('succes', 'Envoi lancé pour ' . $total . ' destinataire' . ($total > 1 ? 's' : '') . '.')
+            ->with('info', self::avertissementPlage(now()));
+    }
+
+    /**
+     * Reprogrammer (formulaire ou glisser-déposer du calendrier). JSON pour le calendrier.
+     * Hors plage horaire : sans « confirmer », renvoie un avertissement et le prochain créneau proposé.
+     */
+    public function reprogrammer(Request $request, Campagne $campagne): JsonResponse|RedirectResponse
+    {
+        $donnees = $request->validate(['programmee_le' => ['required', 'date_format:Y-m-d\TH:i'], 'confirmer' => ['nullable', 'boolean']],
+            ['programmee_le.required' => 'Indiquez la nouvelle date.', 'programmee_le.date_format' => 'Cette date n\'est pas valide.']);
+        $date = Fuseau::depuisSaisie($donnees['programmee_le']);
+
+        $erreur = ! ($campagne->statut === 'programmee' || $campagne->estEnRetard())
+            ? 'Seule une campagne programmée (pas encore partie) peut être reprogrammée.'
+            : self::erreurDate($date);
+        if ($erreur) {
+            return $request->expectsJson() ? response()->json(['message' => $erreur], 422) : back()->with('erreur', $erreur);
+        }
+
+        if (! PlageEnvoi::estAutorise($date) && ! $request->boolean('confirmer')) {
+            $proposition = PlageEnvoi::prochainCreneau($date);
+            $message = self::avertissementPlage($date);
+
+            return $request->expectsJson()
+                ? response()->json(['hors_plage' => true, 'message' => $message, 'proposition' => Fuseau::pourChamp($proposition), 'proposition_libelle' => Fuseau::long($proposition)], 409)
+                : back()->with('erreur', $message);
+        }
+
+        $campagne->forceFill(['statut' => 'programmee', 'programmee_le' => $date])->save();
+        $message = 'Campagne reprogrammée le ' . Fuseau::long($date) . '.';
+
+        return $request->expectsJson() ? response()->json(['message' => $message]) : back()->with('succes', $message);
     }
 
     public function annulerProgrammation(Campagne $campagne): RedirectResponse
     {
-        if ($campagne->statut === 'programmee') {
-            $campagne->forceFill(['statut' => 'brouillon', 'programmee_le' => null])->save();
+        if ($campagne->statut === 'programmee' || $campagne->estEnRetard()) {
+            $campagne->forceFill(['statut' => 'brouillon', 'programmee_le' => null, 'recurrence_active' => false])->save();
         }
 
         return redirect()->route('marketing.campagnes.envoi', $campagne)->with('succes', 'Programmation annulée : la campagne est de nouveau un brouillon.');
+    }
+
+    public function arreterRecurrence(Campagne $campagne): RedirectResponse
+    {
+        if ($campagne->estRecurrente()) {
+            $campagne->forceFill(['recurrence_active' => false, 'statut' => 'brouillon', 'programmee_le' => null])->save();
+        }
+
+        return back()->with('succes', 'Récurrence arrêtée : plus aucune occurrence ne sera envoyée. Les envois déjà faits restent dans les campagnes.');
+    }
+
+    /** Annuler une campagne en cours ou en pause : les e-mails pas encore partis ne partiront pas. */
+    public function annuler(Campagne $campagne): RedirectResponse
+    {
+        $annules = EnvoiCampagnes::annuler($campagne);
+
+        return back()->with('succes', 'Campagne annulée : ' . $annules . ' e-mail' . ($annules > 1 ? 's' : '') . ' non envoyé' . ($annules > 1 ? 's' : '') . '.');
     }
 
     public function pause(Campagne $campagne): RedirectResponse
@@ -93,12 +186,33 @@ class CampagneEnvoiController extends Controller
 
     public function reprendre(Campagne $campagne): RedirectResponse
     {
+        if ($campagne->estEnRetard()) {
+            return $this->envoyerMaintenant($campagne);
+        }
         if ($campagne->statut === 'en_pause') {
             $campagne->forceFill(['statut' => 'en_cours'])->save();
             EnvoiCampagnes::planifierLot($campagne);
         }
 
         return back()->with('succes', 'Campagne reprise : les envois continuent.');
+    }
+
+    /** Date de programmation refusée : passée ou à plus de 6 mois. */
+    private static function erreurDate(Carbon $date): ?string
+    {
+        return match (true) {
+            $date->lte(now()) => 'La date d\'envoi doit être dans le futur.',
+            $date->gt(now()->addMonthsNoOverflow(6)) => 'La date d\'envoi ne peut pas dépasser 6 mois.',
+            default => null,
+        };
+    }
+
+    /** Avertissement si l'heure est hors plage : les e-mails attendront le prochain créneau. */
+    private static function avertissementPlage(\DateTimeInterface $date): ?string
+    {
+        return PlageEnvoi::estAutorise($date) ? null
+            : 'Attention : ' . Fuseau::court($date) . ' est hors de la plage d\'envoi (' . PlageEnvoi::libelle() . '). '
+                . 'Les e-mails partiront au prochain créneau autorisé : ' . Fuseau::long(PlageEnvoi::prochainCreneau($date)) . '.';
     }
 
     /** Page de résultats. */

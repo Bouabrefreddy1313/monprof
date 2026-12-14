@@ -5,7 +5,9 @@ namespace App\Jobs\Marketing;
 use App\Mail\Marketing\CampagneMail;
 use App\Models\Marketing\EmailSend;
 use App\Services\Marketing\EnvoiEmail;
+use App\Services\Marketing\PlageEnvoi;
 use App\Services\Marketing\QuotaEnvoi;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -38,6 +40,21 @@ class EnvoyerEmailCampagne implements ShouldQueue
 
     public function handle(): void
     {
+        // Un même envoi n'est jamais traité deux fois en parallèle (job relancé, double planification).
+        $verrou = Cache::lock('mkt-envoi-' . $this->envoiId, 300);
+        if (! $verrou->get()) {
+            return;
+        }
+
+        try {
+            $this->envoyer();
+        } finally {
+            $verrou->release();
+        }
+    }
+
+    private function envoyer(): void
+    {
         $envoi = EmailSend::with(['campagne', 'contact'])->find($this->envoiId);
         if (! $envoi || $envoi->statut !== 'en_attente') {
             return;
@@ -46,7 +63,14 @@ class EnvoyerEmailCampagne implements ShouldQueue
         $campagne = $envoi->campagne;
         $contact = $envoi->contact;
 
-        // Campagne en pause (ou annulée) : l'e-mail sera replanifié à la reprise.
+        // Campagne annulée : l'e-mail ne partira pas.
+        if ($campagne && $campagne->statut === 'annulee') {
+            $envoi->forceFill(['statut' => 'annule', 'erreur' => 'Non envoyé : campagne annulée.'])->save();
+
+            return;
+        }
+
+        // Campagne en pause : l'e-mail sera replanifié à la reprise.
         if (! $campagne || $campagne->statut !== 'en_cours') {
             $envoi->forceFill(['programme_pour' => null])->save();
 
@@ -60,8 +84,9 @@ class EnvoyerEmailCampagne implements ShouldQueue
             return;
         }
 
-        // Plafond journalier atteint : reporté (replanifié demain par marketing:campagnes).
-        if (QuotaEnvoi::atteint()) {
+        // Plafond journalier atteint ou hors plage horaire : reporté au prochain créneau
+        // (replanifié automatiquement par marketing:lancer-programmees).
+        if (QuotaEnvoi::atteint() || ! PlageEnvoi::estAutorise(now())) {
             $envoi->forceFill(['programme_pour' => null])->save();
 
             return;

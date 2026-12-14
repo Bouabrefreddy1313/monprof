@@ -36,11 +36,7 @@ class AccesAdmin
         };
 
         if (! $autorise) {
-            if ($request->isMethod('GET')) {
-                return redirect()->route('admin.commandes.index')
-                    ->with('erreur', "Cette page est réservée aux administrateurs.");
-            }
-            abort(403, 'Action réservée aux administrateurs.');
+            return VerifierRole::refus($request);
         }
 
         $request->attributes->set('equipe', $equipe);

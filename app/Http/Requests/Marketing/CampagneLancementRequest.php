@@ -15,8 +15,12 @@ class CampagneLancementRequest extends FormRequest
     {
         return [
             'quand' => ['required', 'in:maintenant,programmer'],
-            'programmee_le' => ['required_if:quand,programmer', 'nullable', 'date', 'after:now'],
+            // Heure d'Abidjan : convertie et bornée (pas dans le passé, 6 mois au plus) dans le contrôleur
+            'programmee_le' => ['required_if:quand,programmer', 'nullable', 'date_format:Y-m-d\TH:i'],
             'depassement' => ['nullable', 'in:etaler,limiter'],
+            'repeter' => ['nullable', 'boolean'],
+            'frequence' => ['nullable', 'required_if:repeter,1', 'in:semaine,mois'],
+            'fin_recurrence' => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 
@@ -26,8 +30,10 @@ class CampagneLancementRequest extends FormRequest
             'quand.required' => 'Choisissez quand envoyer la campagne.',
             'quand.in' => 'Ce choix n\'existe pas.',
             'programmee_le.required_if' => 'Indiquez la date et l\'heure d\'envoi.',
-            'programmee_le.date' => 'Cette date n\'est pas valide.',
-            'programmee_le.after' => 'La date d\'envoi doit être dans le futur.',
+            'programmee_le.date_format' => 'Cette date n\'est pas valide.',
+            'frequence.required_if' => 'Choisissez la fréquence de répétition.',
+            'frequence.in' => 'Cette fréquence n\'existe pas.',
+            'fin_recurrence.date_format' => 'La date de fin n\'est pas valide.',
             'depassement.in' => 'Ce choix n\'existe pas.',
         ];
     }

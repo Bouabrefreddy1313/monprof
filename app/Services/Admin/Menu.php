@@ -5,7 +5,8 @@ namespace App\Services\Admin;
 use App\Services\Admin\Ressources\Registre;
 
 /**
- * Sidebar et onglets des rubriques du dashboard /admin (11 rubriques, dans l'ordre demandé).
+ * Sidebar et onglets des rubriques du dashboard /admin : Tableau de bord, puis deux groupes
+ * (Gestion commerciale : admin + commercial ; Gestion opérationnelle : admin), voir GROUPES.
  *
  * Une rubrique = un élément de la sidebar. Elle a soit une page propre (route), soit des onglets :
  *   ['ressource', cle, groupe?]                      : table gérée par le moteur générique (Registre)
@@ -22,15 +23,19 @@ final class Menu
         $tarifs = 'Programmes et tarifs';
 
         return [
+            'tableau' => ['Tableau de bord', 'grille', null, 'admin.accueil'],
+            // ----- GESTION COMMERCIALE (admin + commercial)
             'commandes' => ['Commandes – À traiter', 'panier', null, 'admin.commandes.index'],
-            'leads' => ['Nouveaux leads – À relancer', 'cible', 'admin', [
+            'leads' => ['Nouveaux leads – À relancer', 'cible', null, [
                 ['route', 'Leads SMS', 'admin.prospects.index', ['canal' => 'sms'], 'À relancer'],
                 ['route', 'Leads e-mail', 'admin.prospects.index', ['canal' => 'email'], 'À relancer'],
                 ['ressource', 'rappels', 'Listes'],
                 ['ressource', 'newsletter', 'Listes'],
-                ['route', 'Envoyer une campagne e-mail', 'admin.newsletter.campagne', [], 'Listes'],
+                ['route', 'Envoyer une campagne e-mail', 'admin.newsletter.campagne', [], 'Listes', 'admin'],
                 ['ressource', 'notifications', 'Listes'],
             ]],
+            'bons' => ['Bons', 'ticket', null, 'admin.bons.index'],
+            // ----- GESTION OPÉRATIONNELLE (administrateurs)
             'soutien' => ['Soutien scolaire', 'livre', 'admin', [
                 ['route', 'Primaire', 'admin.tarifs.index', ['rubrique' => 'soutien', 'niveau' => 'primaire'], $tarifs],
                 ['route', 'Collège', 'admin.tarifs.index', ['rubrique' => 'soutien', 'niveau' => 'college'], $tarifs],
@@ -41,7 +46,7 @@ final class Menu
                 ['ressource', 'commandes-cours', 'Suivi'],
                 ['ressource', 'demandes-soutien', 'Suivi'],
             ]],
-            'formations' => ['Formations', 'chapeau', null, [ // commerciaux : Formateurs et Demandes de devis
+            'formations' => ['Formations', 'chapeau', 'admin', [
                 ['ressource', 'formations', 'Particuliers'], ['ressource', 'sous-formations', 'Particuliers'], ['ressource', 'cours', 'Particuliers'],
                 ['ressource', 'reservations', 'Particuliers'], ['ressource', 'videos', 'Particuliers'], ['ressource', 'matieres', 'Particuliers'],
                 ['ressource', 'lecons', 'Particuliers'],
@@ -56,7 +61,6 @@ final class Menu
                 ['ressource', 'activites'],
                 ['route', 'Tarifs des activités', 'admin.tarifs.index', ['rubrique' => 'activites']],
             ]],
-            'bons' => ['Bons', 'ticket', null, 'admin.bons.index'],
             'clients' => ['Clients et utilisateurs', 'personnes', 'admin', 'admin.clients.index'],
             'avis' => ['Avis', 'etoile', 'admin', [['ressource', 'avis'], ['ressource', 'liens-evaluation']]],
             'telechargements' => ['Téléchargements', 'telechargement', 'admin', [
@@ -65,12 +69,38 @@ final class Menu
             'statistiques' => ['Statistiques', 'graphique', 'admin', 'admin.statistiques'],
             'parametres' => ['Paramètres', 'reglages', 'admin', [
                 ['route', 'Informations du site', 'admin.parametres.site', []],
+                ['route', 'Comptes du dashboard', 'admin.comptes.index', []],
                 ['ressource', 'paiement'],
-                ['ressource', 'admins'], ['ressource', 'super-admins'], ['ressource', 'commerciaux'],
+                ['ressource', 'super-admins'],
                 ['route', 'Diagnostic', 'admin.parametres.diagnostic', []],
                 ['route', 'Liens utiles', 'admin.parametres.liens', []],
             ]],
         ];
+    }
+
+    /** Groupes de la sidebar : cle => [titre, sous-titre, rubriques]. Le tableau de bord est au-dessus des groupes. */
+    public const GROUPES = [
+        'commercial' => ['Gestion commerciale', 'Espace commercial', ['commandes', 'leads', 'bons']],
+        'operationnel' => ['Gestion opérationnelle', 'Administration & Fonctionnement',
+            ['soutien', 'formations', 'activites', 'avis', 'clients', 'telechargements', 'statistiques', 'parametres']],
+    ];
+
+    /**
+     * Sidebar groupée pour ce membre : [['titre' => null|..., 'sous_titre' => ..., 'items' => [...]], ...].
+     * Un groupe sans rubrique visible (ex. Gestion opérationnelle pour un commercial) n'apparaît pas du tout.
+     */
+    public static function groupes(Equipe $equipe): array
+    {
+        $items = collect(self::pour($equipe))->keyBy('cle');
+        $groupes = [['titre' => null, 'sous_titre' => null, 'items' => $items->only('tableau')->values()->all()]];
+        foreach (self::GROUPES as [$titre, $sousTitre, $cles]) {
+            $visibles = collect($cles)->map(fn ($c) => $items->get($c))->filter()->values()->all();
+            if ($visibles) {
+                $groupes[] = ['titre' => $titre, 'sous_titre' => $sousTitre, 'items' => $visibles];
+            }
+        }
+
+        return $groupes;
     }
 
     /** Rubriques visibles par ce membre de l'équipe (sidebar). */
@@ -119,6 +149,9 @@ final class Menu
                     ];
                     break;
                 case 'route':
+                    if (($o[5] ?? null) === 'admin' && ! $equipe->estAdmin()) {
+                        continue 2;
+                    }
                     $onglets[] = [
                         'libelle' => $o[1], 'groupe' => $o[4] ?? null, 'url' => route($o[2], $o[3]),
                         'actif' => $req->routeIs(str_replace('.index', '.*', $o[2]))
@@ -138,6 +171,7 @@ final class Menu
         $req = request();
 
         return match (true) {
+            $req->routeIs('admin.accueil') => 'tableau',
             $req->routeIs('admin.commandes.*') => 'commandes',
             $req->routeIs('admin.prospects.*', 'admin.leads.*', 'admin.newsletter.*', 'admin.notifications.*') => 'leads',
             $req->routeIs('admin.bons.*') => 'bons',
@@ -150,7 +184,7 @@ final class Menu
                 default => 'soutien',
             },
             $req->routeIs('admin.statistiques') => 'statistiques',
-            $req->routeIs('admin.parametres.*') => 'parametres',
+            $req->routeIs('admin.parametres.*', 'admin.comptes.*') => 'parametres',
             default => null,
         };
     }

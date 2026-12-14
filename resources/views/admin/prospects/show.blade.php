@@ -23,6 +23,7 @@
                 <div>
                     <h2 class="text-lg font-black text-marque-bleu">{{ $lead['nom'] }}</h2>
                     <p class="text-sm text-slate-500">{{ $lead['origine'] }} · reçu le {{ $lead['date']?->format('d/m/Y à H:i') ?? '—' }}</p>
+                    @if ($traitePar)<p class="mt-1 text-sm font-semibold text-marque-bleu">{{ $traitePar }}</p>@endif
                 </div>
                 <span class="adm-badge {{ $S::BADGES[$lead['statut']] ?? '' }}">{{ $S::STATUTS[$lead['statut']] }}</span>
             </div>
@@ -32,7 +33,7 @@
                 <div><dt class="text-xs font-extrabold uppercase text-slate-500">Préférence / précision</dt><dd>{{ $lead['preference'] ?: '—' }}</dd></div>
                 <div><dt class="text-xs font-extrabold uppercase text-slate-500">Intéressé par</dt><dd class="font-semibold">{{ $lead['interet'] ?: '—' }}</dd></div>
             </dl>
-            @if ($lead['client_id'])
+            @if ($lead['client_id'] && $equipe->estAdmin())
                 <a href="{{ route('admin.clients.show', ['particuliers', $lead['client_id']]) }}" class="adm-btn-secondaire adm-btn-sm mt-4"><x-admin::icone nom="personnes" class="h-4 w-4" /> Voir sa fiche client</a>
             @endif
         </section>

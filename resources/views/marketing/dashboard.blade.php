@@ -35,6 +35,43 @@
         </div>
     </div>
 
+    {{-- Campagnes programmées qui ne sont pas parties (cron arrêté plus de 24 h) --}}
+    @foreach ($enRetard as $campagne)
+        <div class="mb-4 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between" role="alert">
+            <p class="flex items-start gap-2"><x-marketing::icone nom="alerte" class="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                <span>« {{ $campagne->nom }} » aurait dû partir le {{ \App\Services\Marketing\Fuseau::long($campagne->programmee_le) }} — l'envoyer maintenant ?</span></p>
+            <x-marketing::bouton variante="secondaire" class="shrink-0 px-3 py-1.5" :href="route('marketing.campagnes.show', $campagne)">Voir la campagne</x-marketing::bouton>
+        </div>
+    @endforeach
+
+    {{-- Prochains envois --}}
+    <div class="mkt-carte mb-6" x-data="{ maintenant: Date.now() }" x-init="setInterval(() => maintenant = Date.now(), 30000)">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+            <h2 class="flex items-center gap-2 font-semibold text-slate-900"><x-marketing::icone nom="calendrier" class="h-5 w-5 text-orange-500" /> Prochains envois</h2>
+            <a href="{{ route('marketing.calendrier') }}" class="mkt-lien text-sm">Voir le calendrier</a>
+        </div>
+        @if ($prochains->isEmpty())
+            <p class="px-5 py-6 text-sm text-slate-500">Aucune campagne programmée. <a href="{{ route('marketing.campagnes.create') }}" class="mkt-lien">Créer une campagne</a></p>
+        @else
+            <ul class="divide-y divide-slate-100">
+                @foreach ($prochains as $campagne)
+                    <li>
+                        <a href="{{ route('marketing.campagnes.show', $campagne) }}" class="flex flex-col gap-1 px-5 py-3 hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between">
+                            <span class="min-w-0">
+                                <span class="block truncate font-medium text-slate-800">{{ $campagne->estRecurrente() ? '↻ ' : '' }}{{ $campagne->nom }}</span>
+                                <span class="text-xs text-slate-500">{{ \App\Services\Marketing\Fuseau::long($campagne->programmee_le) }} · {{ $campagne->estimation }} destinataire{{ $campagne->estimation > 1 ? 's' : '' }}</span>
+                            </span>
+                            <x-marketing::badge couleur="violet" :point="false" class="shrink-0" x-data="{ cible: {{ $campagne->programmee_le->getTimestamp() * 1000 }} }"
+                                x-text="(() => { const m = Math.round((cible - maintenant) / 60000); if (m < 1) return 'imminent'; if (m < 60) return 'dans ' + m + ' min'; if (m < 1440) return 'dans ' + Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0'); return 'dans ' + Math.floor(m / 1440) + ' j ' + Math.floor((m % 1440) / 60) + ' h'; })()">
+                                {{ \App\Services\Marketing\Fuseau::compteARebours($campagne->programmee_le) }}
+                            </x-marketing::badge>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
+
     {{-- Chiffres clés --}}
     <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
         @foreach ($indicateurs as $indicateur)

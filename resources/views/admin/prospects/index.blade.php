@@ -4,7 +4,7 @@
 @section('titre', 'Nouveaux leads – À relancer')
 
 @section('actions')
-    @if ($filtres['canal'] === 'email')
+    @if ($filtres['canal'] === 'email' && $equipe->estAdmin())
         <a href="{{ route('admin.newsletter.campagne') }}" class="adm-btn-secondaire"><x-admin::icone nom="document" class="h-4 w-4" /> Envoyer une campagne à la newsletter</a>
     @endif
     <a href="{{ route('admin.prospects.export', request()->query()) }}" class="adm-btn-secondaire"><x-admin::icone nom="export" class="h-4 w-4" /> Exporter ces leads (CSV)</a>

@@ -189,6 +189,7 @@ class BonController extends Controller
         }
 
         UtilisationBon::create(['bon_id' => $bon->id, 'nom_client' => $request->nom_client, 'formation' => $request->formation]);
+        \App\Services\Admin\Journal::noter('bon.utilise', 'bon', 'pro_bons:' . $bon->id, 'Bon ' . $bon->code_unique . ' utilisé par ' . $request->nom_client);
 
         return redirect()->route('admin.bons.index', ['onglet' => 'utilises'])->with('succes', 'Utilisation du bon enregistrée.');
     }

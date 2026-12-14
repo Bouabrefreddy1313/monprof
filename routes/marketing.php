@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Marketing\Auth\ConnexionController;
 use App\Http\Controllers\Marketing\Auth\MotDePasseController;
+use App\Http\Controllers\Marketing\CalendrierController;
 use App\Http\Controllers\Marketing\CampagneController;
 use App\Http\Controllers\Marketing\CampagneEnvoiController;
 use App\Http\Controllers\Marketing\ContactController;
@@ -43,6 +44,8 @@ Route::middleware('guest:marketing')->group(function () {
 // ===== DASHBOARD =====
 Route::middleware('auth:marketing')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/calendrier', [CalendrierController::class, 'index'])->name('calendrier');
+    Route::get('/calendrier/evenements', [CalendrierController::class, 'evenements'])->name('calendrier.evenements');
     Route::post('/logout', [ConnexionController::class, 'destroy'])->name('logout');
     Route::get('/profil', [ProfilController::class, 'edit'])->name('profil');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
@@ -50,6 +53,7 @@ Route::middleware('auth:marketing')->group(function () {
     // Paramètres email
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::put('/settings/programmation', [SettingsController::class, 'programmation'])->name('settings.programmation');
     Route::post('/settings/test', [SettingsController::class, 'test'])
         ->middleware('throttle:5,1')
         ->name('settings.test');
@@ -102,6 +106,10 @@ Route::middleware('auth:marketing')->group(function () {
             Route::post('/{campagne}/test', 'test')->middleware('throttle:5,1')->name('test');
             Route::post('/{campagne}/envoi', 'lancer')->name('lancer');
             Route::post('/{campagne}/annuler-programmation', 'annulerProgrammation')->name('annuler');
+            Route::post('/{campagne}/envoyer-maintenant', 'envoyerMaintenant')->name('envoyer-maintenant');
+            Route::post('/{campagne}/reprogrammer', 'reprogrammer')->name('reprogrammer');
+            Route::post('/{campagne}/arreter-recurrence', 'arreterRecurrence')->name('arreter-recurrence');
+            Route::post('/{campagne}/annuler', 'annuler')->name('annuler-envoi');
             Route::post('/{campagne}/pause', 'pause')->name('pause');
             Route::post('/{campagne}/reprendre', 'reprendre')->name('reprendre');
             Route::post('/{campagne}/taguer', 'taguer')->name('taguer');

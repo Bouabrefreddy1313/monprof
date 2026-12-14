@@ -181,6 +181,11 @@ class CampagneController extends Controller
             'plafond' => Parametres::get('daily_limit'),
             'delai' => Parametres::get('delay_seconds'),
             'jours' => EnvoiCampagnes::joursNecessaires($nombre),
+            'duree' => EnvoiCampagnes::dureeEstimee($nombre),
+            'plage' => ['debut' => \App\Services\Marketing\PlageEnvoi::debut(), 'fin' => \App\Services\Marketing\PlageEnvoi::fin(),
+                'jours' => \App\Services\Marketing\PlageEnvoi::jours(), 'libelle' => \App\Services\Marketing\PlageEnvoi::libelle()],
+            'maintenantLocal' => \App\Services\Marketing\Fuseau::maintenant()->format('Y-m-d\TH:i'),
+            'maxLocal' => \App\Services\Marketing\Fuseau::maintenant()->addMonthsNoOverflow(6)->format('Y-m-d\TH:i'),
             'etapesManquantes' => collect([1, 2, 3])->reject(fn ($e) => $campagne->etapeCompletee($e))->all(),
         ]);
     }

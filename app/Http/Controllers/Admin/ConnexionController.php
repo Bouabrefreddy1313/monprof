@@ -8,7 +8,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -22,7 +24,7 @@ class ConnexionController extends Controller
     public function formulaire(): View|RedirectResponse
     {
         if (Equipe::connecte()) {
-            return redirect()->route('admin.commandes.index');
+            return redirect()->route('admin.accueil');
         }
 
         return view('admin.auth.login');
@@ -43,10 +45,27 @@ class ConnexionController extends Controller
         }
 
         $souvenir = $request->boolean('remember');
+        $email = $identifiants['email'];
 
-        foreach (Equipe::GARDES as $garde => $role) {
+        // Compte désactivé dans Paramètres › Comptes du dashboard : refusé, sans essayer les autres tables
+        // (un commercial repris de l'ancienne table comm ne doit pas pouvoir y revenir).
+        foreach (['admins', 'super_admins'] as $table) {
+            $inactif = Schema::hasColumn($table, 'actif') ? DB::table($table)->where('email', $email)->where('actif', false)->first() : null;
+            // Message explicite seulement si le mot de passe est bon (sinon : erreur générique, rien n'est révélé)
+            if ($inactif && Hash::check($identifiants['password'], $inactif->password)) {
+                RateLimiter::hit($cle, 60);
+                throw ValidationException::withMessages(['email' => 'Ce compte est désactivé. Contactez un administrateur.']);
+            }
+        }
+        $dansAdmins = DB::table('admins')->where('email', $email)->exists();
+
+        foreach (Equipe::GARDES as $garde) {
             // Un compte pro_users n'est essayé que s'il est commercial (on ne connecte pas un client entreprise ici).
-            if ($garde === 'entreprise' && ! DB::table('pro_users')->where('email', $identifiants['email'])->where('role', 'commercial')->exists()) {
+            if ($garde === 'entreprise' && ! DB::table('pro_users')->where('email', $email)->where('role', 'commercial')->exists()) {
+                continue;
+            }
+            // Ancienne table comm : seulement si le compte n'a pas été repris dans admins.
+            if ($garde === 'comm' && $dansAdmins) {
                 continue;
             }
 
@@ -54,8 +73,12 @@ class ConnexionController extends Controller
             if (Auth::guard($garde)->attempt($identifiants, $souvenir && $garde !== 'comm')) {
                 RateLimiter::clear($cle);
                 $request->session()->regenerate();
+                $table = ['admin' => 'admins', 'superadmin' => 'super_admins'][$garde] ?? null;
+                if ($table && Schema::hasColumn($table, 'derniere_connexion_at')) {
+                    DB::table($table)->where('id', Auth::guard($garde)->id())->update(['derniere_connexion_at' => now()]);
+                }
 
-                return redirect()->intended(route('admin.commandes.index'));
+                return redirect()->intended(route('admin.accueil'));
             }
         }
 
@@ -68,7 +91,7 @@ class ConnexionController extends Controller
 
     public function deconnecter(Request $request): RedirectResponse
     {
-        foreach (array_keys(Equipe::GARDES) as $garde) {
+        foreach (Equipe::GARDES as $garde) {
             $compte = Auth::guard($garde)->user();
             if ($compte && Equipe::compteAutorise($garde, $compte)) {
                 Auth::guard($garde)->logout();

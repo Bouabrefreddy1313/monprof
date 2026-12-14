@@ -5,6 +5,8 @@ import forms from '@tailwindcss/forms';
 export default {
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
+        // Pages d'erreur 404 / 500 de Laravel (sinon leurs classes ne sont incluses que si elles ont déjà été compilées)
+        './vendor/laravel/framework/src/Illuminate/Foundation/Exceptions/views/*.blade.php',
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
         // Le dashboard /marketing a sa propre configuration (tailwind.marketing.config.js)

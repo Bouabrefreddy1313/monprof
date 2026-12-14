@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Services\Admin\Commandes\Categorie;
 use App\Services\Admin\Commandes\CommandeService;
 use App\Services\Admin\Commandes\Statut;
+use App\Services\Admin\Commandes\Traitement;
+use App\Services\Admin\Journal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -60,6 +62,9 @@ class CommandeController extends Controller
         return view('admin.commandes.show', [
             'commande' => $this->commandes->trouver($source, $id),
             'brut' => $this->commandes->source($source)->brut($id),
+            'traitement' => Traitement::de($source, $id),
+            'traitePar' => Journal::dernier('commande', "$source:$id"),
+            'historique' => Journal::historique('commande', "$source:$id"),
         ]);
     }
 
@@ -90,6 +95,7 @@ class CommandeController extends Controller
 
         $valeurs = $request->validate($regles);
         $src->modifier($id, $valeurs);
+        Journal::noter('commande.modifiee', 'commande', "$source:$id", null, array_keys($valeurs));
 
         return redirect()->route('admin.commandes.show', [$source, $id])->with('succes', 'Commande modifiée.');
     }
@@ -100,8 +106,33 @@ class CommandeController extends Controller
         $commande = $this->commandes->trouver($source, $id);
 
         $this->commandes->source($source)->ecrireStatut($id, $request->statut);
+        self::journaliserStatut($source, $id, $request->statut, $commande['statut'] ?? null);
 
         return back()->with('succes', "Commande {$commande['numero']} : statut « " . Statut::libelle($request->statut) . ' ».');
+    }
+
+    /** Statut de traitement (à traiter, en cours, contacté, traitée) : admin et commercial. */
+    public function traitement(Request $request, string $source, int $id): RedirectResponse
+    {
+        $request->validate(['etat' => ['required', Rule::in(array_keys(Traitement::ETATS))]]);
+        $commande = $this->commandes->trouver($source, $id);
+        Traitement::ecrire($source, $id, $request->etat);
+        Journal::noter('commande.traitement', 'commande', "$source:$id", 'Traitement : « ' . Traitement::ETATS[$request->etat] . ' »');
+
+        return back()->with('succes', "Commande {$commande['numero']} : « " . Traitement::ETATS[$request->etat] . ' ».');
+    }
+
+    private static function journaliserStatut(string $source, int $id, string $statut, ?string $avant): void
+    {
+        if ($statut === $avant) {
+            return;
+        }
+        $action = match ($statut) {
+            Statut::VALIDE => 'commande.paiement_valide',
+            Statut::ANNULE => 'commande.paiement_annule',
+            default => 'commande.paiement_attente',
+        };
+        Journal::noter($action, 'commande', "$source:$id", null, ['avant' => $avant, 'apres' => $statut]);
     }
 
     /**
@@ -124,8 +155,8 @@ class CommandeController extends Controller
             'lignes.*' => ['required', 'string', 'regex:/^[a-z\-]+:\d+$/'],
         ], ['lignes.required' => 'Cochez au moins une commande.']);
 
-        $equipe = $request->attributes->get('equipe');
-        abort_if($donnees['action'] === 'supprimer' && ! $equipe?->estAdmin(), 403, 'Suppression réservée aux administrateurs.');
+        // Supprimer : administrateurs ; valider / mettre en attente / annuler : permission « valider un paiement »
+        $this->authorize($donnees['action'] === 'supprimer' ? 'commandes.supprimer' : 'commandes.valider-paiement');
 
         $faites = 0;
         $erreurs = 0;
@@ -133,7 +164,14 @@ class CommandeController extends Controller
             [$cle, $id] = explode(':', $ligne);
             try {
                 $source = $this->commandes->source($cle);
-                $donnees['action'] === 'supprimer' ? $source->supprimer((int) $id) : $source->ecrireStatut((int) $id, $donnees['action']);
+                if ($donnees['action'] === 'supprimer') {
+                    $source->supprimer((int) $id);
+                    Journal::noter('commande.supprimee', 'commande', "$cle:$id");
+                } else {
+                    $avant = rescue(fn () => $this->commandes->trouver($cle, (int) $id)['statut'] ?? null, null, false);
+                    $source->ecrireStatut((int) $id, $donnees['action']);
+                    self::journaliserStatut($cle, (int) $id, $donnees['action'], $avant);
+                }
                 $faites++;
             } catch (\Throwable $e) {
                 report($e);
@@ -151,6 +189,7 @@ class CommandeController extends Controller
     {
         $commande = $this->commandes->trouver($source, $id);
         $this->commandes->source($source)->supprimer($id);
+        Journal::noter('commande.supprimee', 'commande', "$source:$id", 'Commande ' . $commande['numero'] . ' supprimée');
 
         return back()->with('succes', "Commande {$commande['numero']} supprimée.");
     }

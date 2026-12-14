@@ -39,6 +39,26 @@ class Parametres
         ],
     ];
 
+    /** Paramètres texte (programmation) : valeur en base, sinon config/marketing.php. */
+    public const TEXTES = ['plage_debut', 'plage_fin', 'jours_envoi', 'email_notifications'];
+
+    public static function texte(string $cle): ?string
+    {
+        $base = self::enBase()[$cle] ?? null;
+
+        return $base !== null && $base !== '' ? (string) $base : (config("marketing.{$cle}") !== null ? (string) config("marketing.{$cle}") : null);
+    }
+
+    /** @param array<string, string|null> $valeurs */
+    public static function enregistrerTextes(array $valeurs): void
+    {
+        foreach (array_intersect_key($valeurs, array_flip(self::TEXTES)) as $cle => $valeur) {
+            Setting::updateOrCreate(['cle' => $cle], ['valeur' => $valeur === null ? null : (string) $valeur]);
+        }
+
+        Cache::forget(self::CLE_CACHE);
+    }
+
     public static function get(string $cle): int
     {
         return self::tous()[$cle];

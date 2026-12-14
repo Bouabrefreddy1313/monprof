@@ -23,7 +23,7 @@ $redirections = [
     'particuliers/superadmin/dashboard' => ['particuliers.superadmin.dashboard', '/admin'],
     'particuliers/admin/login' => ['particuliers.admin.login.form', '/admin/login'],
     'particuliers/superadmin/login' => ['particuliers.superadmin.login.form', '/admin/login'],
-    'particuliers/admin/register' => ['particuliers.admin.register.form', '/admin/gestion/admins/ajouter'],
+    'particuliers/admin/register' => ['particuliers.admin.register.form', '/admin/parametres/comptes/ajouter'],
     'particuliers/superadmin/register' => ['particuliers.superadmin.register.form', '/admin/gestion/super-admins/ajouter'],
     'particuliers/admin/leads' => ['particuliers.admin.leads.index', '/admin/leads'],
     'particuliers/admin/leads/export' => ['particuliers.admin.leads.export', '/admin/leads/export'],
@@ -155,5 +155,15 @@ foreach (Route::getRoutes()->getRoutes() as $route) {
             // Créer un compte admin ou commercial : super-administrateurs uniquement
             $route->middleware(in_array($route->uri(), $creationComptes, true) ? 'admin.acces:superadmin' : 'admin.acces:admin');
         }
+    }
+}
+
+/*
+| La table admins contient aussi des commerciaux (colonne role, config/roles.php) : les anciennes routes
+| protégées par auth:admin restent réservées aux administrateurs.
+*/
+foreach (Route::getRoutes()->getRoutes() as $route) {
+    if (in_array('auth:admin', (array) $route->middleware(), true) && ! str_starts_with($route->uri(), 'admin')) {
+        $route->middleware('role:admin');
     }
 }

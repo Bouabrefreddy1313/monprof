@@ -31,8 +31,9 @@ class Kernel extends ConsoleKernel
             ->everyMinute()
             ->withoutOverlapping(5);
 
-        // Campagnes marketing : démarre les campagnes programmées et met en file le lot suivant.
-        $schedule->command('marketing:campagnes')
+        // Campagnes marketing : lance les campagnes programmées (et récurrentes) et met en file le lot suivant,
+        // dans la plage horaire autorisée. Remplace marketing:campagnes (toujours disponible à la main).
+        $schedule->command('marketing:lancer-programmees')
             ->everyMinute()
             ->withoutOverlapping(5);
 

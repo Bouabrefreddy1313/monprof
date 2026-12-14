@@ -76,6 +76,7 @@ class Kernel extends HttpKernel
 
         // Dashboard unique /admin
         'admin.acces' => \App\Http\Middleware\AccesAdmin::class,
+        'role' => \App\Http\Middleware\VerifierRole::class, // rôles du dashboard /admin (config/roles.php)
     ];
     
     protected $routeMiddleware = [

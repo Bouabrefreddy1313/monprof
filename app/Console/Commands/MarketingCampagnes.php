@@ -6,8 +6,8 @@ use App\Services\Marketing\EnvoiCampagnes;
 use Illuminate\Console\Command;
 
 /**
- * Lancée chaque minute par le planificateur : démarre les campagnes programmées
- * et met en file d'attente le lot suivant des campagnes en cours.
+ * Ancien nom de marketing:lancer-programmees (même traitement). N'est plus planifiée :
+ * c'est marketing:lancer-programmees qui tourne chaque minute.
  */
 class MarketingCampagnes extends Command
 {
